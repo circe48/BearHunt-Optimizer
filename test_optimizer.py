@@ -1,0 +1,385 @@
+"""
+Test script for Bear Hunt March Optimizer
+"""
+
+def solve_binary_matrix(row_sums, col_targets):
+    """
+    Solves 0-1 matrix with given row sums and column sums using Ryser's algorithm / greedy.
+    row_sums: list of length R (e.g. 3)
+    col_targets: list of length M
+    """
+    R = len(row_sums)
+    M = len(col_targets)
+    
+    # Track remaining column capacity
+    rem_col = list(col_targets)
+    matrix = [[0] * M for _ in range(R)]
+    
+    # Process rows in order of largest row sum to smallest (or specified priority)
+    row_indices = sorted(range(R), key=lambda r: row_sums[r], reverse=True)
+    
+    for r in row_indices:
+        needed = row_sums[r]
+        if needed == 0:
+            continue
+        
+        # Sort available columns (where matrix[r][c] is 0 and rem_col[c] > 0) by rem_col[c] descending
+        candidates = [c for c in range(M) if rem_col[c] > 0]
+        candidates.sort(key=lambda c: rem_col[c], reverse=True)
+        
+        if len(candidates) < needed:
+            raise ValueError(f"Cannot satisfy row {r}: needed {needed}, candidates {len(candidates)}")
+        
+        chosen = candidates[:needed]
+        for c in chosen:
+            matrix[r][c] = 1
+            rem_col[c] -= 1
+            
+    # Verify column sums
+    for c in range(M):
+        actual_col = sum(matrix[r][c] for r in range(R))
+        if actual_col != col_targets[c]:
+            raise ValueError(f"Col {c} mismatch: got {actual_col}, expected {col_targets[c]}")
+            
+    return matrix
+
+
+def optimize_marches(infantry, cavalry, archers, march_count, max_troops_per_march, archer_threshold_pct=100/3):
+    total_capacity = march_count * max_troops_per_march
+    total_available = infantry + cavalry + archers
+    
+    threshold_archers = total_capacity * (archer_threshold_pct / 100.0)
+    
+    mode = "BALANCED" if archers <= threshold_archers else "ARCHER_PRIORITY"
+    
+    # Primary Objective: Maximize usable archer count
+    deployed_archers = min(archers, total_capacity)
+    reserve_archers = archers - deployed_archers
+    
+    # Secondary Objective: Use as many total troops as march capacity permits
+    total_deployed = min(total_available, total_capacity)
+    needed_non_archers = total_deployed - deployed_archers
+    
+    # Quaternary Objective: Fill remaining capacity targeting 50/50 Infantry/Cavalry
+    # with scarce pool fully deployed (0 unnecessary reserve)
+    available_non_archers = infantry + cavalry
+    if available_non_archers == 0 or needed_non_archers == 0:
+        deployed_infantry = 0
+        deployed_cavalry = 0
+    else:
+        # Ideal 50% target for infantry (break odd remainder to larger available pool)
+        if needed_non_archers % 2 == 1:
+            ideal_inf = (needed_non_archers + 1) // 2 if infantry >= cavalry else needed_non_archers // 2
+        else:
+            ideal_inf = needed_non_archers // 2
+
+        min_inf = max(0, needed_non_archers - cavalry)
+        max_inf = min(infantry, needed_non_archers)
+        deployed_infantry = max(min_inf, min(max_inf, ideal_inf))
+        deployed_cavalry = needed_non_archers - deployed_infantry
+        
+    reserve_infantry = infantry - deployed_infantry
+    reserve_cavalry = cavalry - deployed_cavalry
+    total_reserve = reserve_infantry + reserve_cavalry + reserve_archers
+    
+    # Apportionment across marches
+    # Troop types: 0: Infantry, 1: Cavalry, 2: Archers
+    deployed_types = [deployed_infantry, deployed_cavalry, deployed_archers]
+    base_types = [d // march_count for d in deployed_types]
+    rem_types = [d % march_count for d in deployed_types]
+    
+    base_march_total = total_deployed // march_count
+    rem_march_total = total_deployed % march_count
+    
+    # Column targets: for i < rem_march_total, march gets base_march_total + 1
+    # Base sum per march from base_types:
+    base_sum = sum(base_types)
+    K = base_march_total - base_sum
+    
+    col_targets = []
+    for i in range(march_count):
+        if i < rem_march_total:
+            col_targets.append(K + 1)
+        else:
+            col_targets.append(K)
+            
+    # Solve 0-1 binary remainder matrix
+    matrix = solve_binary_matrix(rem_types, col_targets)
+    
+    marches = []
+    for i in range(march_count):
+        m_inf = base_types[0] + matrix[0][i]
+        m_cav = base_types[1] + matrix[1][i]
+        m_arc = base_types[2] + matrix[2][i]
+        m_total = m_inf + m_cav + m_arc
+        marches.append({
+            "number": i + 1,
+            "infantry": m_inf,
+            "cavalry": m_cav,
+            "archers": m_arc,
+            "total": m_total
+        })
+        
+    # Metrics
+    archer_cap_share = (deployed_archers / total_capacity * 100) if total_capacity > 0 else 0
+    archer_dep_share = (deployed_archers / total_deployed * 100) if total_deployed > 0 else 0
+    archer_utilization = (deployed_archers / archers * 100) if archers > 0 else 100
+    ref_80_archers = round(total_capacity * 0.8)
+    
+    res = {
+        "mode": mode,
+        "totalCapacity": total_capacity,
+        "totalAvailable": total_available,
+        "totalDeployed": total_deployed,
+        "reserve": {
+            "infantry": reserve_infantry,
+            "cavalry": reserve_cavalry,
+            "archers": reserve_archers,
+            "total": total_reserve
+        },
+        "marches": marches,
+        "metrics": {
+            "archerCapacityShare": archer_cap_share,
+            "archerDeployedShare": archer_dep_share,
+            "archerUtilization": archer_utilization,
+            "thresholdArchers": threshold_archers,
+            "reference80Percent": ref_80_archers
+        }
+    }
+    
+    # Internal Validation
+    sum_inf = sum(m["infantry"] for m in marches)
+    sum_cav = sum(m["cavalry"] for m in marches)
+    sum_arc = sum(m["archers"] for m in marches)
+    
+    assert sum_inf == deployed_infantry, f"Inf sum mismatch: {sum_inf} != {deployed_infantry}"
+    assert sum_cav == deployed_cavalry, f"Cav sum mismatch: {sum_cav} != {deployed_cavalry}"
+    assert sum_arc == deployed_archers, f"Arc sum mismatch: {sum_arc} != {deployed_archers}"
+    
+    totals = [m["total"] for m in marches]
+    assert max(totals) - min(totals) <= 1, f"March size variance > 1: {totals}"
+    assert max(totals) <= max_troops_per_march, f"March size exceeds max: {max(totals)} > {max_troops_per_march}"
+    
+    return res
+
+if __name__ == "__main__":
+    print("--- Running Full Regression Test Suite ---")
+    
+    # Test A: User Example
+    print("Test A: User Example")
+    tA = optimize_marches(104249, 103627, 107603, 5, 80000)
+    assert tA["mode"] == "BALANCED"
+    assert tA["totalDeployed"] == 315479
+    assert tA["reserve"]["total"] == 0
+    print("Test A PASSED")
+    
+    # Test B: 150K Archer
+    print("Test B: 150K Archer")
+    tB = optimize_marches(150000, 150000, 150000, 5, 80000)
+    assert tB["mode"] == "ARCHER_PRIORITY"
+    assert tB["totalDeployed"] == 400000
+    assert sum(m["archers"] for m in tB["marches"]) == 150000
+    assert all(m["archers"] == 30000 for m in tB["marches"])
+    assert all(m["infantry"] == 25000 for m in tB["marches"])
+    assert all(m["cavalry"] == 25000 for m in tB["marches"])
+    assert tB["reserve"]["archers"] == 0
+    assert tB["reserve"]["total"] == 50000
+    print("Test B PASSED")
+    
+    # Test C: 240K Archer
+    print("Test C: 240K Archer")
+    tC = optimize_marches(100000, 100000, 240000, 5, 80000)
+    assert tC["mode"] == "ARCHER_PRIORITY"
+    assert all(m["archers"] == 48000 for m in tC["marches"])
+    assert all(m["infantry"] == 16000 for m in tC["marches"])
+    assert all(m["cavalry"] == 16000 for m in tC["marches"])
+    assert tC["reserve"]["archers"] == 0
+    print("Test C PASSED")
+    
+    # Test D: 320K Archer (10/10/80)
+    print("Test D: 320K Archer")
+    tD = optimize_marches(50000, 50000, 320000, 5, 80000)
+    assert tD["mode"] == "ARCHER_PRIORITY"
+    assert all(m["archers"] == 64000 for m in tD["marches"])
+    assert all(m["infantry"] == 8000 for m in tD["marches"])
+    assert all(m["cavalry"] == 8000 for m in tD["marches"])
+    print("Test D PASSED")
+    
+    # Test E: 400K capacity with 450K total troops
+    print("Test E: Capacity Cap")
+    tE = optimize_marches(150000, 150000, 150000, 5, 80000)
+    assert tE["totalDeployed"] == 400000
+    assert tE["reserve"]["total"] == 50000
+    assert all(m["total"] == 80000 for m in tE["marches"])
+    print("Test E PASSED")
+    
+    # Test F: 5 x 100K capacity (Dynamic 100K rule)
+    print("Test F: 5 x 100K capacity")
+    tF = optimize_marches(100000, 100000, 400000, 5, 100000)
+    assert tF["totalCapacity"] == 500000
+    assert tF["mode"] == "ARCHER_PRIORITY"
+    assert all(m["archers"] == 80000 for m in tF["marches"])
+    assert all(m["infantry"] == 10000 for m in tF["marches"])
+    assert all(m["cavalry"] == 10000 for m in tF["marches"])
+    assert all(m["total"] == 100000 for m in tF["marches"])
+    print("Test F PASSED")
+    
+    # Test G: 4 marches x 80K
+    print("Test G: 4 marches")
+    tG = optimize_marches(80000, 80000, 160000, 4, 80000)
+    assert tG["totalCapacity"] == 320000
+    assert len(tG["marches"]) == 4
+    assert all(m["total"] == 80000 for m in tG["marches"])
+    print("Test G PASSED")
+    
+    # Test H: 1 march x 80K
+    print("Test H: 1 march")
+    tH = optimize_marches(20000, 20000, 40000, 1, 80000)
+    assert tH["totalCapacity"] == 80000
+    assert len(tH["marches"]) == 1
+    assert tH["marches"][0]["total"] == 80000
+    print("Test H PASSED")
+    
+    # Test I: Zero troop types
+    print("Test I: Zero troop types")
+    tI1 = optimize_marches(0, 0, 0, 5, 80000)
+    assert tI1["totalDeployed"] == 0
+    assert all(m["total"] == 0 for m in tI1["marches"])
+    tI2 = optimize_marches(0, 50000, 100000, 5, 80000)
+    assert tI2["reserve"]["infantry"] == 0
+    assert sum(m["infantry"] for m in tI2["marches"]) == 0
+    print("Test I PASSED")
+    
+    # Test J: Archer count greater than total capacity
+    print("Test J: Archers > capacity")
+    tJ = optimize_marches(50000, 50000, 450000, 5, 80000)
+    assert tJ["reserve"]["archers"] == 50000
+    assert tJ["totalDeployed"] == 400000
+    assert all(m["archers"] == 80000 for m in tJ["marches"])
+    assert all(m["infantry"] == 0 for m in tJ["marches"])
+    assert all(m["cavalry"] == 0 for m in tJ["marches"])
+    print("Test J PASSED")
+    
+    # Test K: Total troops less than one full march
+    print("Test K: Total troops < one march")
+    tK = optimize_marches(5000, 5000, 5000, 5, 80000)
+    assert tK["totalDeployed"] == 15000
+    assert all(m["total"] == 3000 for m in tK["marches"])
+    print("Test K PASSED")
+    
+    # Test L: Total troops between 1 and multiple march capacities
+    print("Test L: Troops between 1 and multiple marches")
+    tL = optimize_marches(30000, 30000, 40000, 5, 80000)
+    assert tL["totalDeployed"] == 100000
+    assert all(m["total"] == 20000 for m in tL["marches"])
+    print("Test L PASSED")
+    
+    # Test M: Very large troop counts
+    print("Test M: Very large troop counts")
+    tM = optimize_marches(2000000, 2000000, 3000000, 5, 80000)
+    assert tM["totalDeployed"] == 400000
+    assert tM["reserve"]["total"] == 6600000
+    assert all(m["total"] == 80000 for m in tM["marches"])
+    print("Test M PASSED")
+    
+    # Stress test with 1000 random inputs
+    print("--- Running Random Stress Test (1,000 cases) ---")
+    import random
+    random.seed(42)
+    for trial in range(1000):
+        inf = random.randint(0, 500000)
+        cav = random.randint(0, 500000)
+        arc = random.randint(0, 500000)
+        m_count = random.randint(1, 8)
+        cap = random.choice([50000, 75000, 80000, 100000, 125000, 150000])
+        thresh = random.choice([25.0, 33.333333333333336, 40.0, 50.0])
+        res = optimize_marches(inf, cav, arc, m_count, cap, thresh)
+        
+    print("1,000 random cases passed successfully with ZERO invariant violations!")
+
+    # Targeted Adversarial Tests for New Non-Archer Rule
+    print("--- Running Targeted Adversarial Tests for Non-Archer Rule ---")
+    
+    # Adv 1: 500k Inf / 250k Cav / 240k Arc (5 x 80k) -> 50/50 split of remaining 160k
+    print("Adv 1: Both abundant non-archers (500k Inf / 250k Cav / 240k Arc)")
+    adv1 = optimize_marches(500000, 250000, 240000, 5, 80000)
+    assert adv1["totalDeployed"] == 400000
+    assert sum(m["archers"] for m in adv1["marches"]) == 240000
+    assert sum(m["infantry"] for m in adv1["marches"]) == 80000
+    assert sum(m["cavalry"] for m in adv1["marches"]) == 80000
+    assert all(m["archers"] == 48000 for m in adv1["marches"])
+    assert all(m["infantry"] == 16000 for m in adv1["marches"])
+    assert all(m["cavalry"] == 16000 for m in adv1["marches"])
+    print("Adv 1 PASSED (Exact 20/20/60 formation achieved)")
+
+    # Adv 2: 1M Inf / 1K Cav / 150k Arc (5 x 80k) -> Scarce Cav 100% deployed
+    print("Adv 2: Scarce Cav (1M Inf / 1K Cav / 150k Arc)")
+    adv2 = optimize_marches(1000000, 1000, 150000, 5, 80000)
+    assert adv2["totalDeployed"] == 400000
+    assert sum(m["archers"] for m in adv2["marches"]) == 150000
+    assert sum(m["cavalry"] for m in adv2["marches"]) == 1000  # ALL deployed!
+    assert adv2["reserve"]["cavalry"] == 0                     # ZERO reserve!
+    assert sum(m["infantry"] for m in adv2["marches"]) == 249000
+    assert all(m["archers"] == 30000 for m in adv2["marches"])
+    assert all(m["cavalry"] == 200 for m in adv2["marches"])
+    assert all(m["infantry"] == 49800 for m in adv2["marches"])
+    print("Adv 2 PASSED (Scarce Cav has 0 reserve)")
+
+    # Adv 3: 1K Inf / 1M Cav / 150k Arc (5 x 80k) -> Scarce Inf 100% deployed
+    print("Adv 3: Scarce Inf (1K Inf / 1M Cav / 150k Arc)")
+    adv3 = optimize_marches(1000, 1000000, 150000, 5, 80000)
+    assert adv3["totalDeployed"] == 400000
+    assert sum(m["archers"] for m in adv3["marches"]) == 150000
+    assert sum(m["infantry"] for m in adv3["marches"]) == 1000  # ALL deployed!
+    assert adv3["reserve"]["infantry"] == 0                    # ZERO reserve!
+    assert sum(m["cavalry"] for m in adv3["marches"]) == 249000
+    assert all(m["archers"] == 30000 for m in adv3["marches"])
+    assert all(m["infantry"] == 200 for m in adv3["marches"])
+    assert all(m["cavalry"] == 49800 for m in adv3["marches"])
+    print("Adv 3 PASSED (Scarce Inf has 0 reserve)")
+
+    # Adv 4: 10 Inf / 10 Cav / 300k Arc (5 x 80k) -> Under capacity
+    print("Adv 4: Minimal non-archers under capacity (10 Inf / 10 Cav / 300k Arc)")
+    adv4 = optimize_marches(10, 10, 300000, 5, 80000)
+    assert adv4["totalDeployed"] == 300020
+    assert adv4["reserve"]["total"] == 0
+    assert sum(m["infantry"] for m in adv4["marches"]) == 10
+    assert sum(m["cavalry"] for m in adv4["marches"]) == 10
+    assert sum(m["archers"] for m in adv4["marches"]) == 300000
+    assert all(m["total"] == 60004 for m in adv4["marches"])
+    print("Adv 4 PASSED")
+
+    # Adv 5: 300k Inf / 300k Cav / 300k Arc (5 x 80k) -> 50/50 of remaining 100k
+    print("Adv 5: Symmetric 300k each")
+    adv5 = optimize_marches(300000, 300000, 300000, 5, 80000)
+    assert adv5["totalDeployed"] == 400000
+    assert sum(m["archers"] for m in adv5["marches"]) == 300000
+    assert sum(m["infantry"] for m in adv5["marches"]) == 50000
+    assert sum(m["cavalry"] for m in adv5["marches"]) == 50000
+    assert all(m["archers"] == 60000 for m in adv5["marches"])
+    assert all(m["infantry"] == 10000 for m in adv5["marches"])
+    assert all(m["cavalry"] == 10000 for m in adv5["marches"])
+    print("Adv 5 PASSED (12.5 / 12.5 / 75 formation)")
+
+    # Adv 6: Boundary 33.3333% threshold continuity check
+    print("Adv 6: Threshold boundary continuity")
+    adv6a = optimize_marches(200000, 200000, 133333, 5, 80000)
+    adv6b = optimize_marches(200000, 200000, 133334, 5, 80000)
+    assert adv6a["totalDeployed"] == 400000 and adv6b["totalDeployed"] == 400000
+    assert sum(m["archers"] for m in adv6a["marches"]) == 133333
+    assert sum(m["archers"] for m in adv6b["marches"]) == 133334
+    print("Adv 6 PASSED")
+
+    # Adv 7: Boundary 80% reference target (10/10/80)
+    print("Adv 7: 80% target boundary (10/10/80)")
+    adv7a = optimize_marches(100000, 100000, 319999, 5, 80000)
+    adv7b = optimize_marches(100000, 100000, 320000, 5, 80000)
+    adv7c = optimize_marches(100000, 100000, 320001, 5, 80000)
+    assert all(m["archers"] == 64000 for m in adv7b["marches"])
+    assert all(m["infantry"] == 8000 for m in adv7b["marches"])
+    assert all(m["cavalry"] == 8000 for m in adv7b["marches"])
+    print("Adv 7 PASSED (10/10/80 emerges naturally)")
+
+    print("\nALL 20 REGRESSION AND ADVERSARIAL TESTS + 1,000 STRESS TESTS PASSED SUCCESSFULLY!")
+
+

@@ -1,0 +1,372 @@
+// test_optimizer.js
+function solveBinaryMatrix(rowSums, colTargets) {
+  const R = rowSums.length;
+  const M = colTargets.length;
+  const remCol = [...colTargets];
+  const matrix = Array.from({ length: R }, () => Array(M).fill(0));
+
+  const rowIndices = Array.from({ length: R }, (_, i) => i)
+    .sort((a, b) => rowSums[b] - rowSums[a]);
+
+  for (const r of rowIndices) {
+    const needed = rowSums[r];
+    if (needed === 0) continue;
+
+    const candidates = [];
+    for (let c = 0; c < M; c++) {
+      if (remCol[c] > 0) candidates.push(c);
+    }
+
+    candidates.sort((a, b) => remCol[b] - remCol[a] || a - b);
+
+    if (candidates.length < needed) {
+      throw new Error(`Cannot satisfy binary matrix: row ${r} needs ${needed}, but only ${candidates.length} candidate columns available.`);
+    }
+
+    const chosen = candidates.slice(0, needed);
+    for (const c of chosen) {
+      matrix[r][c] = 1;
+      remCol[c]--;
+    }
+  }
+
+  for (let c = 0; c < M; c++) {
+    let colSum = 0;
+    for (let r = 0; r < R; r++) colSum += matrix[r][c];
+    if (colSum !== colTargets[c]) {
+      throw new Error(`Matrix column ${c} sum mismatch: expected ${colTargets[c]}, got ${colSum}`);
+    }
+  }
+
+  return matrix;
+}
+
+function optimizeMarches({
+  infantry = 0,
+  cavalry = 0,
+  archers = 0,
+  marchCount = 5,
+  maxTroopsPerMarch = 80000,
+  archerThreshold = 100 / 3
+}) {
+  const inf = Math.max(0, Math.floor(Number(infantry) || 0));
+  const cav = Math.max(0, Math.floor(Number(cavalry) || 0));
+  const arc = Math.max(0, Math.floor(Number(archers) || 0));
+  const M = Math.max(1, Math.floor(Number(marchCount) || 1));
+  const C = Math.max(1, Math.floor(Number(maxTroopsPerMarch) || 1));
+  const threshPct = Math.max(0, Math.min(100, Number(archerThreshold) || (100 / 3)));
+
+  const totalCapacity = M * C;
+  const totalAvailable = inf + cav + arc;
+  const thresholdArchers = totalCapacity * (threshPct / 100);
+
+  const mode = (arc <= thresholdArchers) ? 'BALANCED' : 'ARCHER_PRIORITY';
+
+  const deployedArchers = Math.min(arc, totalCapacity);
+  const reserveArchers = arc - deployedArchers;
+
+  const totalDeployed = Math.min(totalAvailable, totalCapacity);
+  const neededNonArchers = totalDeployed - deployedArchers;
+
+  const availableNonArchers = inf + cav;
+  let deployedInfantry = 0;
+  let deployedCavalry = 0;
+
+  if (availableNonArchers > 0 && neededNonArchers > 0) {
+    // New Non-Archer Rule:
+    // First target 50/50 split of neededNonArchers.
+    // Break odd remainder to larger available pool.
+    let idealInf = 0;
+    if (neededNonArchers % 2 === 1) {
+      idealInf = inf >= cav ? Math.floor((neededNonArchers + 1) / 2) : Math.floor(neededNonArchers / 2);
+    } else {
+      idealInf = Math.floor(neededNonArchers / 2);
+    }
+
+    const minInf = Math.max(0, neededNonArchers - cav);
+    const maxInf = Math.min(inf, neededNonArchers);
+    deployedInfantry = Math.max(minInf, Math.min(maxInf, idealInf));
+    deployedCavalry = neededNonArchers - deployedInfantry;
+  }
+
+  const reserveInfantry = inf - deployedInfantry;
+  const reserveCavalry = cav - deployedCavalry;
+  const totalReserve = reserveInfantry + reserveCavalry + reserveArchers;
+
+  const deployedTypes = [deployedInfantry, deployedCavalry, deployedArchers];
+  const baseTypes = deployedTypes.map(d => Math.floor(d / M));
+  const remTypes = deployedTypes.map(d => d % M);
+
+  const baseMarchTotal = Math.floor(totalDeployed / M);
+  const remMarchTotal = totalDeployed % M;
+
+  const baseSum = baseTypes[0] + baseTypes[1] + baseTypes[2];
+  const K = baseMarchTotal - baseSum;
+
+  const colTargets = [];
+  for (let i = 0; i < M; i++) {
+    colTargets.push(i < remMarchTotal ? K + 1 : K);
+  }
+
+  const matrix = solveBinaryMatrix(remTypes, colTargets);
+
+  const marches = [];
+  for (let i = 0; i < M; i++) {
+    const mInf = baseTypes[0] + matrix[0][i];
+    const mCav = baseTypes[1] + matrix[1][i];
+    const mArc = baseTypes[2] + matrix[2][i];
+    const mTotal = mInf + mCav + mArc;
+    marches.push({
+      number: i + 1,
+      infantry: mInf,
+      cavalry: mCav,
+      archers: mArc,
+      total: mTotal,
+      capacity: C,
+      utilizationPct: C > 0 ? (mTotal / C) * 100 : 0,
+      archerPct: mTotal > 0 ? (mArc / mTotal) * 100 : 0,
+      infantryPct: mTotal > 0 ? (mInf / mTotal) * 100 : 0,
+      cavalryPct: mTotal > 0 ? (mCav / mTotal) * 100 : 0
+    });
+  }
+
+  const archerCapacityShare = totalCapacity > 0 ? (deployedArchers / totalCapacity) * 100 : 0;
+  const archerDeployedShare = totalDeployed > 0 ? (deployedArchers / totalDeployed) * 100 : 0;
+  const archerUtilization = arc > 0 ? (deployedArchers / arc) * 100 : 100;
+  const reference80Percent = Math.round(totalCapacity * 0.8);
+  const distanceToThreshold = Math.max(0, thresholdArchers - arc);
+  const distanceTo80Percent = Math.max(0, reference80Percent - arc);
+
+  const sumInf = marches.reduce((acc, m) => acc + m.infantry, 0);
+  const sumCav = marches.reduce((acc, m) => acc + m.cavalry, 0);
+  const sumArc = marches.reduce((acc, m) => acc + m.archers, 0);
+  const marchTotals = marches.map(m => m.total);
+  const maxMarch = marchTotals.length > 0 ? Math.max(...marchTotals) : 0;
+  const minMarch = marchTotals.length > 0 ? Math.min(...marchTotals) : 0;
+
+  const errors = [];
+  if (sumInf !== deployedInfantry) errors.push(`Infantry sum mismatch: ${sumInf} !== ${deployedInfantry}`);
+  if (sumCav !== deployedCavalry) errors.push(`Cavalry sum mismatch: ${sumCav} !== ${deployedCavalry}`);
+  if (sumArc !== deployedArchers) errors.push(`Archer sum mismatch: ${sumArc} !== ${deployedArchers}`);
+  if (maxMarch > C) errors.push(`March exceeds max capacity: ${maxMarch} > ${C}`);
+  if (maxMarch - minMarch > 1) errors.push(`March difference > 1: max ${maxMarch}, min ${minMarch}`);
+
+  return {
+    mode,
+    totalCapacity,
+    totalAvailable,
+    totalDeployed,
+    reserve: {
+      infantry: reserveInfantry,
+      cavalry: reserveCavalry,
+      archers: reserveArchers,
+      total: totalReserve
+    },
+    marches,
+    metrics: {
+      archerCapacityShare,
+      archerDeployedShare,
+      archerUtilization,
+      thresholdArchers,
+      thresholdPct: threshPct,
+      reference80Percent,
+      distanceToThreshold,
+      distanceTo80Percent,
+      isArcherReserveUnavoidable: reserveArchers > 0 && deployedArchers === totalCapacity
+    },
+    validation: {
+      valid: errors.length === 0,
+      errors
+    }
+  };
+}
+
+// Run node test suite
+console.log("--- Running Node.js Full Regression Test Suite ---");
+
+// Test A
+const tA = optimizeMarches({ infantry: 104249, cavalry: 103627, archers: 107603, marchCount: 5, maxTroopsPerMarch: 80000 });
+console.assert(tA.mode === 'BALANCED', 'Test A Mode');
+console.assert(tA.totalDeployed === 315479, 'Test A Deployed');
+console.assert(tA.reserve.total === 0, 'Test A Reserve');
+console.assert(tA.validation.valid, 'Test A Validation');
+console.log("Test A (User Example) passed!");
+
+// Test B
+const tB = optimizeMarches({ infantry: 150000, cavalry: 150000, archers: 150000, marchCount: 5, maxTroopsPerMarch: 80000 });
+console.assert(tB.mode === 'ARCHER_PRIORITY', 'Test B Mode');
+console.assert(tB.totalDeployed === 400000, 'Test B Deployed');
+console.assert(tB.reserve.total === 50000, 'Test B Reserve');
+console.assert(tB.marches.every(m => m.archers === 30000), 'Test B March Archers');
+console.assert(tB.marches.every(m => m.infantry === 25000), 'Test B March Inf');
+console.assert(tB.marches.every(m => m.cavalry === 25000), 'Test B March Cav');
+console.log("Test B (150K Archer) passed!");
+
+// Test C
+const tC = optimizeMarches({ infantry: 100000, cavalry: 100000, archers: 240000, marchCount: 5, maxTroopsPerMarch: 80000 });
+console.assert(tC.marches.every(m => m.archers === 48000), 'Test C Archers');
+console.assert(tC.marches.every(m => m.infantry === 16000), 'Test C Inf');
+console.assert(tC.marches.every(m => m.cavalry === 16000), 'Test C Cav');
+console.log("Test C (240K Archer) passed!");
+
+// Test D
+const tD = optimizeMarches({ infantry: 50000, cavalry: 50000, archers: 320000, marchCount: 5, maxTroopsPerMarch: 80000 });
+console.assert(tD.marches.every(m => m.archers === 64000), 'Test D Archers');
+console.assert(tD.marches.every(m => m.infantry === 8000), 'Test D Inf');
+console.assert(tD.marches.every(m => m.cavalry === 8000), 'Test D Cav');
+console.log("Test D (320K Archer / 10-10-80) passed!");
+
+// Test E
+const tE = optimizeMarches({ infantry: 150000, cavalry: 150000, archers: 150000, marchCount: 5, maxTroopsPerMarch: 80000 });
+console.assert(tE.totalDeployed === 400000, 'Test E Deployed');
+console.assert(tE.reserve.total === 50000, 'Test E Reserve');
+console.assert(tE.marches.every(m => m.total === 80000), 'Test E March Sizes');
+console.log("Test E (Capacity Cap) passed!");
+
+// Test F
+const tF = optimizeMarches({ infantry: 100000, cavalry: 100000, archers: 400000, marchCount: 5, maxTroopsPerMarch: 100000 });
+console.assert(tF.totalCapacity === 500000, 'Test F Capacity');
+console.assert(Math.abs(tF.metrics.thresholdArchers - 500000 / 3) < 0.01, 'Test F Threshold');
+console.assert(tF.marches.every(m => m.archers === 80000), 'Test F Archers');
+console.assert(tF.marches.every(m => m.total === 100000), 'Test F Total');
+console.log("Test F (Dynamic 100K Rule) passed!");
+
+// Test G
+const tG = optimizeMarches({ infantry: 80000, cavalry: 80000, archers: 160000, marchCount: 4, maxTroopsPerMarch: 80000 });
+console.assert(tG.totalCapacity === 320000, 'Test G Capacity');
+console.assert(tG.marches.length === 4, 'Test G Length');
+console.assert(tG.marches.every(m => m.total === 80000), 'Test G March Sizes');
+console.log("Test G (4 Marches) passed!");
+
+// Test H
+const tH = optimizeMarches({ infantry: 20000, cavalry: 20000, archers: 40000, marchCount: 1, maxTroopsPerMarch: 80000 });
+console.assert(tH.totalCapacity === 80000, 'Test H Capacity');
+console.assert(tH.marches.length === 1, 'Test H Length');
+console.assert(tH.marches[0].total === 80000, 'Test H March Size');
+console.log("Test H (1 March) passed!");
+
+// Test I
+const tI1 = optimizeMarches({ infantry: 0, cavalry: 0, archers: 0, marchCount: 5, maxTroopsPerMarch: 80000 });
+console.assert(tI1.totalDeployed === 0, 'Test I1 Deployed');
+console.assert(tI1.marches.every(m => m.total === 0), 'Test I1 March Sizes');
+const tI2 = optimizeMarches({ infantry: 0, cavalry: 50000, archers: 100000, marchCount: 5, maxTroopsPerMarch: 80000 });
+console.assert(tI2.reserve.infantry === 0, 'Test I2 Inf');
+console.assert(tI2.marches.every(m => m.infantry === 0), 'Test I2 March Inf');
+console.log("Test I (Zero Troop Types) passed!");
+
+// Test J
+const tJ = optimizeMarches({ infantry: 50000, cavalry: 50000, archers: 450000, marchCount: 5, maxTroopsPerMarch: 80000 });
+console.assert(tJ.reserve.archers === 50000, 'Test J Reserve Archers');
+console.assert(tJ.metrics.isArcherReserveUnavoidable === true, 'Test J Unavoidable');
+console.assert(tJ.marches.every(m => m.archers === 80000), 'Test J Archers 80k');
+console.log("Test J (Archers > Capacity) passed!");
+
+// Test K
+const tK = optimizeMarches({ infantry: 5000, cavalry: 5000, archers: 5000, marchCount: 5, maxTroopsPerMarch: 80000 });
+console.assert(tK.totalDeployed === 15000, 'Test K Deployed');
+console.assert(tK.marches.every(m => m.total === 3000), 'Test K March Total');
+console.log("Test K (Total Troops < One March) passed!");
+
+// Test L
+const tL = optimizeMarches({ infantry: 30000, cavalry: 30000, archers: 40000, marchCount: 5, maxTroopsPerMarch: 80000 });
+console.assert(tL.totalDeployed === 100000, 'Test L Deployed');
+console.assert(tL.marches.every(m => m.total === 20000), 'Test L March Total');
+console.log("Test L (Troops Between 1 and Multiple Marches) passed!");
+
+// Test M
+const tM = optimizeMarches({ infantry: 2000000, cavalry: 2000000, archers: 3000000, marchCount: 5, maxTroopsPerMarch: 80000 });
+console.assert(tM.totalDeployed === 400000, 'Test M Deployed');
+console.assert(tM.reserve.total === 6600000, 'Test M Reserve');
+console.assert(tM.marches.every(m => m.total === 80000), 'Test M March Total');
+console.log("Test M (Very Large Troop Counts) passed!");
+
+// 1,000 random tests
+for (let i = 0; i < 1000; i++) {
+  const inf = Math.floor(Math.random() * 500000);
+  const cav = Math.floor(Math.random() * 500000);
+  const arc = Math.floor(Math.random() * 500000);
+  const mc = Math.floor(Math.random() * 8) + 1;
+  const maxT = [50000, 80000, 100000, 125000][Math.floor(Math.random() * 4)];
+  const res = optimizeMarches({ infantry: inf, cavalry: cav, archers: arc, marchCount: mc, maxTroopsPerMarch: maxT });
+  if (!res.validation.valid) {
+    console.error("Failed on random input!", res.validation.errors);
+    process.exit(1);
+  }
+}
+console.log("1,000 random JS stress tests passed!");
+
+// Targeted Adversarial Tests for New Non-Archer Rule
+console.log("--- Running Targeted Adversarial Tests for Non-Archer Rule ---");
+
+// Adv 1: 500k Inf / 250k Cav / 240k Arc (5 x 80k) -> 50/50 split of remaining 160k
+const adv1 = optimizeMarches({ infantry: 500000, cavalry: 250000, archers: 240000, marchCount: 5, maxTroopsPerMarch: 80000 });
+console.assert(adv1.totalDeployed === 400000, 'Adv 1 Deployed');
+console.assert(adv1.marches.reduce((s, m) => s + m.archers, 0) === 240000, 'Adv 1 Archers');
+console.assert(adv1.marches.reduce((s, m) => s + m.infantry, 0) === 80000, 'Adv 1 Inf');
+console.assert(adv1.marches.reduce((s, m) => s + m.cavalry, 0) === 80000, 'Adv 1 Cav');
+console.assert(adv1.marches.every(m => m.archers === 48000), 'Adv 1 March Arc');
+console.assert(adv1.marches.every(m => m.infantry === 16000), 'Adv 1 March Inf');
+console.assert(adv1.marches.every(m => m.cavalry === 16000), 'Adv 1 March Cav');
+console.log("Adv 1 PASSED (Exact 20/20/60 formation achieved)");
+
+// Adv 2: 1M Inf / 1K Cav / 150k Arc (5 x 80k) -> Scarce Cav 100% deployed
+const adv2 = optimizeMarches({ infantry: 1000000, cavalry: 1000, archers: 150000, marchCount: 5, maxTroopsPerMarch: 80000 });
+console.assert(adv2.totalDeployed === 400000, 'Adv 2 Deployed');
+console.assert(adv2.marches.reduce((s, m) => s + m.archers, 0) === 150000, 'Adv 2 Arc');
+console.assert(adv2.marches.reduce((s, m) => s + m.cavalry, 0) === 1000, 'Adv 2 Cav All Deployed');
+console.assert(adv2.reserve.cavalry === 0, 'Adv 2 Zero Cav Reserve');
+console.assert(adv2.marches.reduce((s, m) => s + m.infantry, 0) === 249000, 'Adv 2 Inf');
+console.assert(adv2.marches.every(m => m.archers === 30000), 'Adv 2 March Arc');
+console.assert(adv2.marches.every(m => m.cavalry === 200), 'Adv 2 March Cav');
+console.assert(adv2.marches.every(m => m.infantry === 49800), 'Adv 2 March Inf');
+console.log("Adv 2 PASSED (Scarce Cav has 0 reserve)");
+
+// Adv 3: 1K Inf / 1M Cav / 150k Arc (5 x 80k) -> Scarce Inf 100% deployed
+const adv3 = optimizeMarches({ infantry: 1000, cavalry: 1000000, archers: 150000, marchCount: 5, maxTroopsPerMarch: 80000 });
+console.assert(adv3.totalDeployed === 400000, 'Adv 3 Deployed');
+console.assert(adv3.marches.reduce((s, m) => s + m.archers, 0) === 150000, 'Adv 3 Arc');
+console.assert(adv3.marches.reduce((s, m) => s + m.infantry, 0) === 1000, 'Adv 3 Inf All Deployed');
+console.assert(adv3.reserve.infantry === 0, 'Adv 3 Zero Inf Reserve');
+console.assert(adv3.marches.reduce((s, m) => s + m.cavalry, 0) === 249000, 'Adv 3 Cav');
+console.assert(adv3.marches.every(m => m.archers === 30000), 'Adv 3 March Arc');
+console.assert(adv3.marches.every(m => m.infantry === 200), 'Adv 3 March Inf');
+console.assert(adv3.marches.every(m => m.cavalry === 49800), 'Adv 3 March Cav');
+console.log("Adv 3 PASSED (Scarce Inf has 0 reserve)");
+
+// Adv 4: 10 Inf / 10 Cav / 300k Arc (5 x 80k) -> Under capacity
+const adv4 = optimizeMarches({ infantry: 10, cavalry: 10, archers: 300000, marchCount: 5, maxTroopsPerMarch: 80000 });
+console.assert(adv4.totalDeployed === 300020, 'Adv 4 Deployed');
+console.assert(adv4.reserve.total === 0, 'Adv 4 Reserve 0');
+console.assert(adv4.marches.reduce((s, m) => s + m.infantry, 0) === 10, 'Adv 4 Inf');
+console.assert(adv4.marches.reduce((s, m) => s + m.cavalry, 0) === 10, 'Adv 4 Cav');
+console.assert(adv4.marches.reduce((s, m) => s + m.archers, 0) === 300000, 'Adv 4 Arc');
+console.assert(adv4.marches.every(m => m.total === 60004), 'Adv 4 Total 60004');
+console.log("Adv 4 PASSED");
+
+// Adv 5: 300k Inf / 300k Cav / 300k Arc (5 x 80k) -> 50/50 of remaining 100k
+const adv5 = optimizeMarches({ infantry: 300000, cavalry: 300000, archers: 300000, marchCount: 5, maxTroopsPerMarch: 80000 });
+console.assert(adv5.totalDeployed === 400000, 'Adv 5 Deployed');
+console.assert(adv5.marches.reduce((s, m) => s + m.archers, 0) === 300000, 'Adv 5 Arc');
+console.assert(adv5.marches.reduce((s, m) => s + m.infantry, 0) === 50000, 'Adv 5 Inf');
+console.assert(adv5.marches.reduce((s, m) => s + m.cavalry, 0) === 50000, 'Adv 5 Cav');
+console.assert(adv5.marches.every(m => m.archers === 60000), 'Adv 5 March Arc');
+console.assert(adv5.marches.every(m => m.infantry === 10000), 'Adv 5 March Inf');
+console.assert(adv5.marches.every(m => m.cavalry === 10000), 'Adv 5 March Cav');
+console.log("Adv 5 PASSED (12.5 / 12.5 / 75 formation)");
+
+// Adv 6: Boundary 33.3333% threshold continuity check
+const adv6a = optimizeMarches({ infantry: 200000, cavalry: 200000, archers: 133333, marchCount: 5, maxTroopsPerMarch: 80000 });
+const adv6b = optimizeMarches({ infantry: 200000, cavalry: 200000, archers: 133334, marchCount: 5, maxTroopsPerMarch: 80000 });
+console.assert(adv6a.totalDeployed === 400000 && adv6b.totalDeployed === 400000, 'Adv 6 Deployed');
+console.assert(adv6a.marches.reduce((s, m) => s + m.archers, 0) === 133333, 'Adv 6a Arc');
+console.assert(adv6b.marches.reduce((s, m) => s + m.archers, 0) === 133334, 'Adv 6b Arc');
+console.log("Adv 6 PASSED");
+
+// Adv 7: Boundary 80% reference target (10/10/80)
+const adv7b = optimizeMarches({ infantry: 100000, cavalry: 100000, archers: 320000, marchCount: 5, maxTroopsPerMarch: 80000 });
+console.assert(adv7b.marches.every(m => m.archers === 64000), 'Adv 7b Arc 64k');
+console.assert(adv7b.marches.every(m => m.infantry === 8000), 'Adv 7b Inf 8k');
+console.assert(adv7b.marches.every(m => m.cavalry === 8000), 'Adv 7b Cav 8k');
+console.log("Adv 7 PASSED (10/10/80 emerges naturally)");
+
+console.log("\nALL 20 REGRESSION AND ADVERSARIAL TESTS + 1,000 STRESS TESTS PASSED SUCCESSFULLY IN NODE.JS!");

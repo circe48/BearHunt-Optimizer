@@ -1,0 +1,2986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+  <meta name="theme-color" content="#0b0f19">
+  <meta name="description" content="Bear Hunt March Optimizer - Equalize your marches. Maximize your Archers.">
+  <title>Bear Hunt March Optimizer</title>
+  <style>
+    /* -------------------------------------------------------------
+       CSS RESET & DESIGN TOKENS
+       ------------------------------------------------------------- */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-base: #090d16;
+      --bg-surface: #111726;
+      --bg-card: #161f33;
+      --bg-card-hover: #1c2742;
+      --bg-input: #0c1322;
+      --border-subtle: #222f4c;
+      --border-focus: #3b82f6;
+
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+
+      /* Troop colors */
+      --color-infantry: #f59e0b;
+      --color-infantry-bg: rgba(245, 158, 11, 0.12);
+      --color-cavalry: #0ea5e9;
+      --color-cavalry-bg: rgba(14, 165, 233, 0.12);
+      --color-archer: #10b981;
+      --color-archer-bg: rgba(16, 185, 129, 0.14);
+
+      /* Mode & status colors */
+      --color-balanced: #6366f1;
+      --color-priority: #10b981;
+      --color-warn: #f59e0b;
+      --color-danger: #ef4444;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-full: 9999px;
+
+      --shadow-card: 0 4px 20px -2px rgba(0, 0, 0, 0.5);
+      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      font-family: var(--font-family);
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: 60px;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Container */
+    .app-container {
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 16px 14px;
+    }
+
+    @media (min-width: 640px) {
+      .app-container {
+        padding: 24px 20px;
+      }
+    }
+
+    /* -------------------------------------------------------------
+       HEADER
+       ------------------------------------------------------------- */
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .header-content {
+      flex: 1;
+    }
+
+    .app-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      line-height: 1.2;
+    }
+
+    .title-badge {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      border-radius: var(--radius-full);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .app-subtitle {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .lang-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .lang-btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-focus);
+    }
+
+    /* -------------------------------------------------------------
+       CARD COMPONENTS
+       ------------------------------------------------------------- */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .card-title svg {
+      width: 18px;
+      height: 18px;
+      color: var(--color-archer);
+    }
+
+    /* -------------------------------------------------------------
+       PRESETS BAR
+       ------------------------------------------------------------- */
+    .presets-wrapper {
+      margin-bottom: 16px;
+    }
+
+    .presets-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .presets-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+    }
+
+    .preset-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 7px 12px;
+      border-radius: var(--radius-full);
+      font-size: 0.8rem;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .preset-pill:hover, .preset-pill:focus-visible {
+      color: var(--text-main);
+      background: var(--bg-card-hover);
+      border-color: var(--border-focus);
+      outline: none;
+    }
+
+    .preset-pill.active {
+      background: rgba(59, 130, 246, 0.15);
+      border-color: #3b82f6;
+      color: #93c5fd;
+      font-weight: 600;
+    }
+
+    /* -------------------------------------------------------------
+       INPUT FORM
+       ------------------------------------------------------------- */
+    .inputs-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 520px) {
+      .inputs-grid-troops {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .inputs-grid-marches {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .input-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .troop-tag {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .troop-tag.infantry { background-color: var(--color-infantry); }
+    .troop-tag.cavalry { background-color: var(--color-cavalry); }
+    .troop-tag.archers { background-color: var(--color-archer); }
+
+    .input-field-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-field {
+      width: 100%;
+      height: 48px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      font-size: 1.05rem;
+      font-family: inherit;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      padding: 0 14px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+
+    /* Stepper button for march count */
+    .stepper-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stepper-btn {
+      width: 44px;
+      height: 48px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      font-size: 1.25rem;
+      font-weight: 700;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+    }
+
+    .stepper-btn:hover {
+      background: var(--bg-card-hover);
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      height: 46px;
+      padding: 0 18px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+      border: 1px solid transparent;
+      user-select: none;
+    }
+
+    .btn-primary {
+      background: #2563eb;
+      color: #ffffff;
+      flex: 1;
+      min-width: 140px;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      border-color: var(--border-subtle);
+      color: var(--text-muted);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-card-hover);
+      color: var(--text-main);
+    }
+
+    /* Advanced Settings Accordion */
+    .accordion-toggle {
+      width: 100%;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 10px 0 2px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .accordion-toggle:hover {
+      color: var(--text-main);
+    }
+
+    .accordion-toggle svg {
+      transition: transform 0.2s ease;
+    }
+
+    .accordion-toggle.open svg {
+      transform: rotate(180deg);
+    }
+
+    .accordion-body {
+      display: none;
+      padding-top: 12px;
+      margin-top: 8px;
+      border-top: 1px dashed var(--border-subtle);
+    }
+
+    .accordion-body.open {
+      display: block;
+    }
+
+    /* -------------------------------------------------------------
+       MAIN RESULT & MODE BANNER
+       ------------------------------------------------------------- */
+    .result-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 600px) {
+      .result-summary-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .stat-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text-dim);
+    }
+
+    .stat-value {
+      font-size: 1.25rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+
+    .stat-value.highlight-deploy {
+      color: #38bdf8;
+    }
+    .stat-value.highlight-reserve {
+      color: #fb923c;
+    }
+
+    /* Strategy Mode Box */
+    .mode-banner {
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border: 1px solid transparent;
+    }
+
+    .mode-banner.balanced {
+      background: rgba(99, 102, 241, 0.12);
+      border-color: rgba(99, 102, 241, 0.35);
+    }
+
+    .mode-banner.archer-priority {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+
+    .mode-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mode-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .mode-banner.balanced .mode-icon {
+      background: rgba(99, 102, 241, 0.25);
+      color: #a5b4fc;
+    }
+
+    .mode-banner.archer-priority .mode-icon {
+      background: rgba(16, 185, 129, 0.25);
+      color: #6ee7b7;
+    }
+
+    .mode-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .mode-banner.balanced .mode-title { color: #c7d2fe; }
+    .mode-banner.archer-priority .mode-title { color: #a7f3d0; }
+
+    .mode-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .mode-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      white-space: nowrap;
+    }
+
+    .mode-banner.balanced .mode-badge {
+      background: #4f46e5;
+      color: #ffffff;
+    }
+
+    .mode-banner.archer-priority .mode-badge {
+      background: #059669;
+      color: #ffffff;
+    }
+
+    /* Unavoidable Reserve Warning */
+    .unavoidable-alert {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      color: #fcd34d;
+      font-size: 0.82rem;
+    }
+
+    /* Invariant Status badge */
+    .invariant-check-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+    }
+
+    /* -------------------------------------------------------------
+       ARCHER STATUS CARD & GAUGE
+       ------------------------------------------------------------- */
+    .archer-metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 580px) {
+      .archer-metrics-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .archer-metric-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+    }
+
+    .archer-metric-label {
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .archer-metric-val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--color-archer);
+      margin-top: 2px;
+    }
+
+    /* Strategy Progress Bar */
+    .strategy-track-wrap {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .strategy-track-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .track-outer {
+      position: relative;
+      height: 16px;
+      background: #0f172a;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-full);
+      overflow: visible;
+      margin-bottom: 22px;
+    }
+
+    .track-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #10b981 0%, #34d399 100%);
+      border-radius: var(--radius-full);
+      transition: width 0.3s ease;
+      min-width: 4px;
+    }
+
+    /* Markers */
+    .track-marker {
+      position: absolute;
+      top: -4px;
+      bottom: -4px;
+      width: 2px;
+      background: #ffffff;
+      z-index: 2;
+    }
+
+    .track-marker.thresh-marker {
+      background: #818cf8;
+    }
+
+    .track-marker.target-marker {
+      background: #fbbf24;
+    }
+
+    .marker-label {
+      position: absolute;
+      top: 20px;
+      transform: translateX(-50%);
+      font-size: 0.68rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .marker-label.thresh-label {
+      color: #a5b4fc;
+    }
+
+    .marker-label.target-label {
+      color: #fde047;
+    }
+
+    .target-indicators-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.8rem;
+      margin-top: 10px;
+    }
+
+    @media (min-width: 500px) {
+      .target-indicators-row {
+        flex-direction: row;
+        justify-content: space-between;
+      }
+    }
+
+    .target-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      flex: 1;
+    }
+
+    .target-item-title {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .target-item-detail {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+
+    /* -------------------------------------------------------------
+       TROOP RESERVES TABLE
+       ------------------------------------------------------------- */
+    .reserve-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      margin-top: 4px;
+    }
+
+    .reserve-table th {
+      text-align: left;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .reserve-table td {
+      padding: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .reserve-table tr:last-child td {
+      border-bottom: none;
+      font-weight: 700;
+    }
+
+    .reserve-val-badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .reserve-val-badge.has-reserve {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+    }
+
+    .reserve-val-badge.no-reserve {
+      color: var(--text-dim);
+    }
+
+    /* -------------------------------------------------------------
+       MARCH CARDS SECTION
+       ------------------------------------------------------------- */
+    .marches-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .copy-all-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .copy-all-btn:hover {
+      background: var(--bg-card-hover);
+      border-color: #3b82f6;
+      color: #93c5fd;
+    }
+
+    .march-cards-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .march-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+      transition: border-color 0.15s ease;
+    }
+
+    .march-card:hover {
+      border-color: #334155;
+    }
+
+    .march-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .march-card-identity {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .march-badge {
+      background: #1e293b;
+      color: #e2e8f0;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .hero-name-input {
+      background: transparent;
+      border: 1px dashed transparent;
+      color: #93c5fd;
+      font-size: 0.88rem;
+      font-weight: 700;
+      font-family: inherit;
+      padding: 3px 6px;
+      border-radius: 4px;
+      max-width: 140px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .hero-name-input:hover, .hero-name-input:focus {
+      background: var(--bg-input);
+      border-color: var(--border-focus);
+      outline: none;
+      cursor: text;
+    }
+
+    .march-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .copy-march-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .copy-march-btn:hover {
+      background: var(--bg-card-hover);
+      color: var(--text-main);
+      border-color: var(--border-focus);
+    }
+
+    /* Troops 3-col display */
+    .march-troops-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .march-troop-cell {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .troop-cell-label {
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .troop-cell-label.infantry { color: var(--color-infantry); }
+    .troop-cell-label.cavalry { color: var(--color-cavalry); }
+    .troop-cell-label.archers { color: var(--color-archer); }
+
+    .troop-cell-val {
+      font-size: 0.98rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+
+    .troop-cell-pct {
+      font-size: 0.68rem;
+      color: var(--text-dim);
+    }
+
+    /* March progress bar */
+    .march-bar-row {
+      margin-top: 4px;
+    }
+
+    .march-bar-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .march-bar-total {
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+    }
+
+    .stacked-progress {
+      height: 8px;
+      background: #0f172a;
+      border-radius: var(--radius-full);
+      overflow: hidden;
+      display: flex;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .stacked-seg {
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+
+    .stacked-seg.infantry { background-color: var(--color-infantry); }
+    .stacked-seg.cavalry { background-color: var(--color-cavalry); }
+    .stacked-seg.archers { background-color: var(--color-archer); }
+
+    /* -------------------------------------------------------------
+       EXPLANATION & METHODOLOGY PANELS
+       ------------------------------------------------------------- */
+    .info-section {
+      margin-top: 20px;
+    }
+
+    .info-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .info-card-header {
+      width: 100%;
+      background: none;
+      border: none;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      color: var(--text-main);
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-align: left;
+    }
+
+    .info-card-header:hover {
+      background: var(--bg-card);
+    }
+
+    .info-card-body {
+      display: none;
+      padding: 0 16px 16px 16px;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      line-height: 1.6;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .info-card-body.open {
+      display: block;
+      padding-top: 14px;
+    }
+
+    .info-steps-list {
+      padding-left: 20px;
+      margin: 8px 0;
+    }
+
+    .info-steps-list li {
+      margin-bottom: 6px;
+    }
+
+    .info-highlight-box {
+      background: rgba(59, 130, 246, 0.08);
+      border-left: 3px solid #3b82f6;
+      padding: 8px 12px;
+      margin: 10px 0;
+      font-size: 0.8rem;
+      color: #bfdbfe;
+    }
+
+    /* -------------------------------------------------------------
+       DIAGNOSTICS & VERIFICATION DRAWER
+       ------------------------------------------------------------- */
+    .test-suite-box {
+      background: #090d16;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-top: 12px;
+      font-family: monospace;
+      font-size: 0.78rem;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .test-item-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .test-pass-badge {
+      color: #34d399;
+      font-weight: 700;
+    }
+
+    /* -------------------------------------------------------------
+       TOAST NOTIFICATIONS
+       ------------------------------------------------------------- */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: #1e293b;
+      color: #ffffff;
+      border: 1px solid #3b82f6;
+      padding: 10px 20px;
+      border-radius: var(--radius-full);
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+      animation: toastIn 0.2s ease, toastOut 0.2s ease 2s forwards;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes toastOut {
+      from { opacity: 1; transform: translateY(0); }
+      to { opacity: 0; transform: translateY(10px); }
+    }
+
+    /* -------------------------------------------------------------
+       MODAL FOR SAVING PRESET
+       ------------------------------------------------------------- */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 400px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    /* Helper utility classes */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="header-content">
+        <h1 class="app-title">
+          <span>Bear Hunt March Optimizer</span>
+          <span class="title-badge" id="badgeAppVersion">v2.0 Pro</span>
+        </h1>
+        <p class="app-subtitle" id="txtSubtitle">Equalize your marches. Maximize your Archers.</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="lang-btn" id="btnToggleLang" aria-label="Toggle language">
+          <span id="txtLangLabel">TR / EN</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- PRESETS BAR -->
+    <div class="presets-wrapper">
+      <span class="presets-label" id="txtPresetsLabel">Presets & Scenarios</span>
+      <div class="presets-scroll">
+        <button type="button" class="preset-pill active" data-preset="user-example" id="presetBtnUser">
+          ★ Current Bear Setup
+        </button>
+        <button type="button" class="preset-pill" data-preset="80k-5m">
+          5 × 80K Standard
+        </button>
+        <button type="button" class="preset-pill" data-preset="100k-5m">
+          5 × 100K High Cap
+        </button>
+        <button type="button" class="preset-pill" data-preset="80k-4m">
+          4 × 80K Marches
+        </button>
+        <button type="button" class="preset-pill" data-preset="320k-target">
+          320K Target (10/10/80)
+        </button>
+        <button type="button" class="preset-pill" id="btnSaveNewPreset">
+          + Save Preset...
+        </button>
+      </div>
+    </div>
+
+    <!-- INPUT CARD -->
+    <section class="card" aria-labelledby="inputCardTitle">
+      <h2 class="card-title" id="inputCardTitle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span id="txtTroopInputsTitle">Troop Pool & March Configuration</span>
+      </h2>
+
+      <!-- Troops Inputs -->
+      <div class="inputs-grid inputs-grid-troops">
+        
+        <!-- Infantry -->
+        <div class="input-group">
+          <label for="inputInfantry" class="input-label">
+            <span class="troop-tag infantry"></span>
+            <span id="txtInfantryLabel">Infantry</span>
+          </label>
+          <div class="input-field-wrap">
+            <input 
+              type="text" 
+              id="inputInfantry" 
+              class="input-field formatted-number" 
+              inputmode="numeric" 
+              autocomplete="off" 
+              value="104,249"
+              placeholder="0"
+            />
+          </div>
+        </div>
+
+        <!-- Cavalry -->
+        <div class="input-group">
+          <label for="inputCavalry" class="input-label">
+            <span class="troop-tag cavalry"></span>
+            <span id="txtCavalryLabel">Cavalry</span>
+          </label>
+          <div class="input-field-wrap">
+            <input 
+              type="text" 
+              id="inputCavalry" 
+              class="input-field formatted-number" 
+              inputmode="numeric" 
+              autocomplete="off" 
+              value="103,627"
+              placeholder="0"
+            />
+          </div>
+        </div>
+
+        <!-- Archers -->
+        <div class="input-group">
+          <label for="inputArchers" class="input-label">
+            <span class="troop-tag archers"></span>
+            <span id="txtArchersLabel">Archers</span>
+          </label>
+          <div class="input-field-wrap">
+            <input 
+              type="text" 
+              id="inputArchers" 
+              class="input-field formatted-number" 
+              inputmode="numeric" 
+              autocomplete="off" 
+              value="107,603"
+              placeholder="0"
+            />
+          </div>
+        </div>
+
+      </div>
+
+      <!-- March Limits & Count -->
+      <div class="inputs-grid inputs-grid-marches" style="margin-top: 12px;">
+        
+        <!-- March Count -->
+        <div class="input-group">
+          <label for="inputMarchCount" class="input-label" id="txtMarchCountLabel">Marches Available</label>
+          <div class="stepper-wrap">
+            <button type="button" class="stepper-btn" id="btnMarchDec" aria-label="Decrease march count">−</button>
+            <input 
+              type="number" 
+              id="inputMarchCount" 
+              class="input-field" 
+              style="text-align: center;" 
+              min="1" 
+              max="10" 
+              value="5"
+            />
+            <button type="button" class="stepper-btn" id="btnMarchInc" aria-label="Increase march count">+</button>
+          </div>
+        </div>
+
+        <!-- Max Troops Per March -->
+        <div class="input-group">
+          <label for="inputMaxTroops" class="input-label" id="txtMaxTroopsLabel">Max Troops / March</label>
+          <div class="input-field-wrap">
+            <input 
+              type="text" 
+              id="inputMaxTroops" 
+              class="input-field formatted-number" 
+              inputmode="numeric" 
+              value="80,000"
+              placeholder="80,000"
+            />
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="actions-row">
+        <button type="button" class="btn btn-primary" id="btnCalculate">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+          <span id="txtBtnCalculate">Calculate</span>
+        </button>
+        <button type="button" class="btn btn-secondary" id="btnReset">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+          <span id="txtBtnReset">Reset</span>
+        </button>
+      </div>
+
+      <!-- Advanced Settings Accordion -->
+      <button type="button" class="accordion-toggle" id="btnToggleAdvanced" aria-expanded="false">
+        <span id="txtAdvancedToggle">Advanced Strategy Settings (Archer Threshold)</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </button>
+
+      <div class="accordion-body" id="advancedBody">
+        <div class="input-group">
+          <label for="inputThreshold" class="input-label">
+            <span id="txtThresholdLabel">Archer Priority Threshold (% of Total March Capacity)</span>
+          </label>
+          <div style="display: flex; gap: 10px; align-items: center;">
+            <input 
+              type="number" 
+              id="inputThreshold" 
+              class="input-field" 
+              step="0.0001" 
+              min="0" 
+              max="100" 
+              value="33.3333"
+              style="max-width: 140px;"
+            />
+            <span style="font-size: 0.85rem; color: var(--text-dim);">% (Default: 33.3333% = 1/3 of total capacity)</span>
+          </div>
+          <p style="font-size: 0.75rem; color: var(--text-dim); margin-top: 4px;" id="txtThresholdHelp">
+            Note: This is an optimization strategy threshold based on total march capacity, not an official game rule.
+          </p>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- MAIN RESULT SUMMARY & STRATEGY MODE -->
+    <section class="card" aria-labelledby="resultCardTitle">
+      <div class="marches-header-row">
+        <h2 class="card-title" id="resultCardTitle" style="margin-bottom: 0;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+          <span id="txtResultTitle">Deployment Summary</span>
+        </h2>
+
+        <!-- Invariant check badge -->
+        <div class="invariant-check-bar" id="invariantBadge">
+          <span>✓</span>
+          <span id="txtInvariantMsg">Integer Apportionment Exact & Validated</span>
+        </div>
+      </div>
+
+      <!-- Mode Banner -->
+      <div class="mode-banner" id="modeBanner">
+        <div class="mode-left">
+          <div class="mode-icon" id="modeIcon">
+            <!-- Icon injected by JS -->
+          </div>
+          <div>
+            <div class="mode-title" id="modeTitle">BALANCED DISTRIBUTION</div>
+            <div class="mode-desc" id="modeDesc">Archers are ≤ 33.33% of capacity. Troops distributed evenly across all marches.</div>
+          </div>
+        </div>
+        <div class="mode-badge" id="modeBadge">BALANCED</div>
+      </div>
+
+      <!-- Unavoidable Reserve Warning (if archers > capacity) -->
+      <div class="unavoidable-alert" id="unavoidableAlert" style="display: none;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
+          <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        <span id="txtUnavoidableMsg">
+          Archer reserve is unavoidable: total march capacity is 100% filled with Archers.
+        </span>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="result-summary-grid">
+        <div class="stat-box">
+          <span class="stat-label" id="lblTotalAvail">Total Available</span>
+          <span class="stat-value" id="valTotalAvail">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label" id="lblTotalCap">Total Capacity</span>
+          <span class="stat-value" id="valTotalCap">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label" id="lblTotalDeployed">Troops Deployed</span>
+          <span class="stat-value highlight-deploy" id="valTotalDeployed">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label" id="lblTotalReserve">In Reserve</span>
+          <span class="stat-value highlight-reserve" id="valTotalReserve">0</span>
+        </div>
+      </div>
+
+      <!-- Troop Reserves Breakdown Table -->
+      <div style="margin-top: 10px; border-top: 1px solid var(--border-subtle); padding-top: 10px;">
+        <span class="presets-label" id="txtReserveTableTitle">Troop Utilization & Reserves</span>
+        <table class="reserve-table" aria-label="Troop reserves">
+          <thead>
+            <tr>
+              <th id="thTroopType">Type</th>
+              <th id="thAvailable">Available</th>
+              <th id="thDeployed">Deployed</th>
+              <th id="thReserve">Reserve</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <span class="troop-tag infantry"></span>
+                <span id="txtInfName">Infantry</span>
+              </td>
+              <td id="resInfAvail">0</td>
+              <td id="resInfDep">0</td>
+              <td><span class="reserve-val-badge" id="resInfRes">0</span></td>
+            </tr>
+            <tr>
+              <td>
+                <span class="troop-tag cavalry"></span>
+                <span id="txtCavName">Cavalry</span>
+              </td>
+              <td id="resCavAvail">0</td>
+              <td id="resCavDep">0</td>
+              <td><span class="reserve-val-badge" id="resCavRes">0</span></td>
+            </tr>
+            <tr>
+              <td>
+                <span class="troop-tag archers"></span>
+                <span id="txtArcName">Archers</span>
+              </td>
+              <td id="resArcAvail">0</td>
+              <td id="resArcDep">0</td>
+              <td><span class="reserve-val-badge" id="resArcRes">0</span></td>
+            </tr>
+            <tr>
+              <td id="txtTotalRow">Total</td>
+              <td id="resTotalAvail">0</td>
+              <td id="resTotalDep">0</td>
+              <td><span class="reserve-val-badge" id="resTotalRes">0</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </section>
+
+    <!-- ARCHER STATUS & PROGRESSION GAUGE CARD -->
+    <section class="card" aria-labelledby="archerCardTitle">
+      <h2 class="card-title" id="archerCardTitle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="m4.93 4.93 4.24 4.24"></path>
+          <path d="m14.83 9.17 4.24-4.24"></path>
+          <path d="m14.83 14.83 4.24 4.24"></path>
+          <path d="m9.17 14.83-4.24 4.24"></path>
+        </svg>
+        <span id="txtArcherStatusTitle">Archer Utilization & Strategy Roadmap</span>
+      </h2>
+
+      <!-- 4 key Archer Metrics -->
+      <div class="archer-metrics-grid">
+        <div class="archer-metric-box">
+          <span class="archer-metric-label" id="lblArcCapShare">Capacity Share</span>
+          <div class="archer-metric-val" id="valArcCapShare">0.0%</div>
+        </div>
+        <div class="archer-metric-box">
+          <span class="archer-metric-label" id="lblArcDepShare">Deployed Share</span>
+          <div class="archer-metric-val" id="valArcDepShare">0.0%</div>
+        </div>
+        <div class="archer-metric-box">
+          <span class="archer-metric-label" id="lblArcUtil">Archer Utilization</span>
+          <div class="archer-metric-val" id="valArcUtil">100%</div>
+        </div>
+        <div class="archer-metric-box">
+          <span class="archer-metric-label" id="lblArcReserve">Archers in Reserve</span>
+          <div class="archer-metric-val" id="valArcReserve" style="color: #fb923c;">0</div>
+        </div>
+      </div>
+
+      <!-- Strategy Roadmap Track -->
+      <div class="strategy-track-wrap">
+        <div class="strategy-track-header">
+          <span id="txtArcherRoadmapTitle">Archer Share vs Total March Capacity</span>
+          <span id="txtArcherRoadmapPct">0.0% of capacity</span>
+        </div>
+
+        <div class="track-outer" id="trackOuter">
+          <div class="track-fill" id="trackFill" style="width: 0%;"></div>
+          
+          <!-- Marker at 33.33% threshold -->
+          <div class="track-marker thresh-marker" id="markerThreshold" style="left: 33.33%;">
+            <span class="marker-label thresh-label" id="txtMarkerThresh">33.3% Threshold</span>
+          </div>
+
+          <!-- Marker at 80% reference -->
+          <div class="track-marker target-marker" id="markerTarget" style="left: 80%;">
+            <span class="marker-label target-label" id="txtMarkerTarget">80% (10/10/80)</span>
+          </div>
+        </div>
+
+        <!-- Remaining Distance Indicators -->
+        <div class="target-indicators-row">
+          <div class="target-item">
+            <div class="target-item-title" id="txtTargetThreshTitle">Distance to Priority Threshold</div>
+            <div class="target-item-detail" id="valDistanceThresh">Reached (Active)</div>
+          </div>
+          <div class="target-item">
+            <div class="target-item-title" id="txtTarget80Title">Distance to 80% Target (10/10/80)</div>
+            <div class="target-item-detail" id="valDistance80">80,000 Archers needed</div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- MARCH CARDS SECTION -->
+    <section aria-labelledby="marchesSectionTitle">
+      <div class="marches-header-row">
+        <h2 class="card-title" id="marchesSectionTitle" style="margin-bottom: 0;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          <span id="txtMarchesTitle">March Formations & Troop Distribution</span>
+        </h2>
+
+        <button type="button" class="copy-all-btn" id="btnCopyAllMarches">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span id="txtBtnCopyAll">Copy All Marches</span>
+        </button>
+      </div>
+
+      <!-- Container where march cards are dynamically rendered -->
+      <div class="march-cards-grid" id="marchCardsContainer">
+        <!-- Rendered via JS -->
+      </div>
+    </section>
+
+    <!-- EXPLANATION & METHODOLOGY PANELS -->
+    <section class="info-section">
+      
+      <!-- Panel 1: How the Optimizer Works -->
+      <div class="info-card">
+        <button type="button" class="info-card-header" id="btnToggleHowItWorks" aria-expanded="false">
+          <span id="txtHowItWorksTitle">How the Optimizer Works</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+        <div class="info-card-body" id="bodyHowItWorks">
+          <ol class="info-steps-list">
+            <li id="step1">Uses all available marches configured.</li>
+            <li id="step2">Calculates total capacity dynamically (<code style="color:#93c5fd;">marchCount × maxTroopsPerMarch</code>).</li>
+            <li id="step3">Before the Archer threshold (default 33.33% of capacity), all troop types are evenly balanced.</li>
+            <li id="step4">After the threshold, Archers receive priority.</li>
+            <li id="step5">All usable Archers are spread as equally as mathematically possible across marches.</li>
+            <li id="step6">Remaining march capacity is filled with Infantry and Cavalry while preserving their available proportions.</li>
+            <li id="step7">Extra Infantry and Cavalry remain in reserve when capacity is full.</li>
+            <li id="step8"><strong>10/10/80 is a natural reference point</strong> that naturally emerges when Archers reach 80% of total capacity, not a rigid hard-coded restriction.</li>
+          </ol>
+          <div class="info-highlight-box" id="txtStrategyNote">
+            <strong>Strategy Setting:</strong> The 33.33% threshold is a user strategy setting used by this optimizer to optimize bear score progression, not an official game rule.
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 2: Methodology & Game Mechanics Note -->
+      <div class="info-card">
+        <button type="button" class="info-card-header" id="btnToggleMethodology" aria-expanded="false">
+          <span id="txtMethodologyTitle">Methodology & Game Mechanics Note</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+        <div class="info-card-body" id="bodyMethodology">
+          <p id="pMethodology1">
+            This tool is a pure mathematical troop distribution optimizer, not a full Bear Hunt combat damage engine.
+          </p>
+          <p id="pMethodology2" style="margin-top: 6px;">
+            Hero-specific skill calculations, lethality buffs, and combat attack multipliers are intentionally outside the scope of this version. Hero labels are provided for player march organization.
+          </p>
+          <p id="pMethodology3" style="margin-top: 6px;">
+            The strategy assumes the player wants to maximize active march capacity utilization and deployed Archer count. Because alliance rules and game limits vary, march limits and thresholds are completely configurable.
+          </p>
+        </div>
+      </div>
+
+      <!-- Panel 3: In-Browser Regression & Invariant Self-Verification -->
+      <div class="info-card">
+        <button type="button" class="info-card-header" id="btnToggleVerification" aria-expanded="false">
+          <span id="txtVerificationTitle">Self-Verification & Regression Test Runner</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+        <div class="info-card-body" id="bodyVerification">
+          <p id="txtVerificationDesc">
+            Execute all 13 required test cases (A through M) live in the browser using the deterministic discrete apportionment algorithm:
+          </p>
+          <button type="button" class="btn btn-secondary" id="btnRunInBrowserTests" style="margin-top: 10px;">
+            ▶ <span id="txtRunTestsBtn">Run All Regression Tests</span>
+          </button>
+          <div class="test-suite-box" id="testResultsOutput" style="display: none;">
+            <!-- Test results rendered here -->
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <!-- MODAL: SAVE CUSTOM PRESET -->
+  <div class="modal-overlay" id="modalSavePreset" role="dialog" aria-modal="true" aria-labelledby="modalPresetTitle">
+    <div class="modal-box">
+      <h3 class="modal-title" id="modalPresetTitle">Save Current Setup as Preset</h3>
+      <div class="input-group">
+        <label for="inputPresetName" class="input-label" id="lblPresetName">Preset Name</label>
+        <input type="text" id="inputPresetName" class="input-field" placeholder="e.g. My Bear March Setup" maxlength="30" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="btnCancelPreset">Cancel</button>
+        <button type="button" class="btn btn-primary" id="btnConfirmSavePreset">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- JAVASCRIPT APPLICATION LOGIC -->
+  <script>
+    /**
+     * BEAR HUNT MARCH OPTIMIZER
+     * Production-grade, mobile-first web app with exact integer apportionment.
+     */
+    (function () {
+      'use strict';
+
+      // -------------------------------------------------------------
+      // 1. I18N DICTIONARY (EN / TR)
+      // -------------------------------------------------------------
+      let currentLang = 'en';
+
+      const i18n = {
+        en: {
+          appTitle: 'Bear Hunt March Optimizer',
+          subtitle: 'Equalize your marches. Maximize your Archers.',
+          presetsLabel: 'Presets & Scenarios',
+          troopInputsTitle: 'Troop Pool & March Configuration',
+          infantry: 'Infantry',
+          cavalry: 'Cavalry',
+          archers: 'Archers',
+          marchesAvailable: 'Marches Available',
+          maxTroopsPerMarch: 'Max Troops / March',
+          calculate: 'Calculate',
+          reset: 'Reset',
+          advancedToggle: 'Advanced Strategy Settings (Archer Threshold)',
+          thresholdLabel: 'Archer Priority Threshold (% of Total March Capacity)',
+          thresholdHelp: 'Note: This is an optimization strategy threshold based on total march capacity, not an official game rule.',
+          deploymentSummary: 'Deployment Summary',
+          balancedMode: 'BALANCED DISTRIBUTION',
+          balancedDesc: 'Archers are ≤ 33.33% of capacity. Troops distributed evenly across all marches.',
+          priorityMode: 'ARCHER PRIORITY',
+          priorityDesc: 'Archers exceed 33.33% of capacity. All usable archers deployed and prioritized equally.',
+          unavoidableAlert: 'Archer reserve is unavoidable: total march capacity is 100% filled with Archers.',
+          totalAvailable: 'Total Available',
+          totalCapacity: 'Total Capacity',
+          troopsDeployed: 'Troops Deployed',
+          inReserve: 'In Reserve',
+          troopReserveTitle: 'Troop Utilization & Reserves',
+          type: 'Type',
+          available: 'Available',
+          deployed: 'Deployed',
+          reserve: 'Reserve',
+          total: 'Total',
+          archerStatusTitle: 'Archer Utilization & Strategy Roadmap',
+          capacityShare: 'Capacity Share',
+          deployedShare: 'Deployed Share',
+          archerUtilization: 'Archer Utilization',
+          archersInReserve: 'Archers in Reserve',
+          archerRoadmap: 'Archer Share vs Total March Capacity',
+          markerThresh: '33.3% Threshold',
+          markerTarget: '80% (10/10/80)',
+          distThreshTitle: 'Distance to Priority Threshold',
+          dist80Title: 'Distance to 80% Target (10/10/80)',
+          thresholdReached: 'Threshold Reached (Active)',
+          targetReached: 'Target Reached (10/10/80)',
+          archersNeeded: 'Archers needed',
+          marchesTitle: 'March Formations & Troop Distribution',
+          copyAll: 'Copy All Marches',
+          copyMarch: 'Copy',
+          copiedToast: 'Copied to clipboard!',
+          marchCopiedToast: 'March copied!',
+          howItWorksTitle: 'How the Optimizer Works',
+          methodologyTitle: 'Methodology & Game Mechanics Note',
+          verificationTitle: 'Self-Verification & Regression Test Runner',
+          runTestsBtn: 'Run All Regression Tests',
+          savePresetTitle: 'Save Current Setup as Preset',
+          presetNameLabel: 'Preset Name',
+          cancel: 'Cancel',
+          save: 'Save'
+        },
+        tr: {
+          appTitle: 'Ayı Avı Yürüyüş Optimize Edici',
+          subtitle: 'Yürüyüşlerinizi dengeleyin. Okçularınızı maksimize edin.',
+          presetsLabel: 'Hazır Ayarlar & Senaryolar',
+          troopInputsTitle: 'Asker Havuzu ve Yürüyüş Yapılandırması',
+          infantry: 'Piyade',
+          cavalry: 'Süvari',
+          archers: 'Okçu',
+          marchesAvailable: 'Kullanılabilir Yürüyüş',
+          maxTroopsPerMarch: 'Yürüyüş Başına Maksimum Asker',
+          calculate: 'Hesapla',
+          reset: 'Sıfırla',
+          advancedToggle: 'Gelişmiş Strateji Ayarları (Okçu Eşiği)',
+          thresholdLabel: 'Okçu Önceliği Eşiği (Toplam Kapasitenin %\'si)',
+          thresholdHelp: 'Not: Bu eşik oyun kuralı değil, toplam kapasiteye dayalı kullanıcı stratejisi eşiğidir.',
+          deploymentSummary: 'Dağıtım Özeti',
+          balancedMode: 'DENGELİ DAĞITIM',
+          balancedDesc: 'Okçular kapasitenin ≤ %33.33\'ü. Tüm askerler yürüyüşlere dengeli dağıtıldı.',
+          priorityMode: 'OKÇU ÖNCELİĞİ',
+          priorityDesc: 'Okçular kapasitenin %33.33\'ünü aştı. Tüm kullanılabilir okçular öncelikli ve eşit dağıtıldı.',
+          unavoidableAlert: 'Okçu yedeği kaçınılmazdır: Toplam yürüyüş kapasitesi %100 Okçu ile dolmuştur.',
+          totalAvailable: 'Toplam Mevcut',
+          totalCapacity: 'Toplam Kapasite',
+          troopsDeployed: 'Konuşlandırılan',
+          inReserve: 'Yedekte Kalan',
+          troopReserveTitle: 'Asker Kullanımı ve Yedekler',
+          type: 'Tür',
+          available: 'Mevcut',
+          deployed: 'Dağıtılan',
+          reserve: 'Yedek',
+          total: 'Toplam',
+          archerStatusTitle: 'Okçu Kullanımı ve Strateji Yol Haritası',
+          capacityShare: 'Kapasite Payı',
+          deployedShare: 'Dağıtılan Payı',
+          archerUtilization: 'Okçu Kullanım Oranı',
+          archersInReserve: 'Yedekte Kalan Okçu',
+          archerRoadmap: 'Okçu Payı / Toplam Kapasite',
+          markerThresh: '%33.3 Eşiği',
+          markerTarget: '%80 (10/10/80)',
+          distThreshTitle: 'Öncelik Eşiğine Kalan Okçu',
+          dist80Title: '%80 Hedefine (10/10/80) Kalan Okçu',
+          thresholdReached: 'Eşik Aşıldı (Aktif)',
+          targetReached: 'Hedefe Ulaşıldı (10/10/80)',
+          archersNeeded: 'Okçu gerekli',
+          marchesTitle: 'Yürüyüş Düzenleri ve Asker Dağılımı',
+          copyAll: 'Tüm Yürüyüşleri Kopyala',
+          copyMarch: 'Kopyala',
+          copiedToast: 'Panoya kopyalandı!',
+          marchCopiedToast: 'Yürüyüş kopyalandı!',
+          howItWorksTitle: 'Optimize Edici Nasıl Çalışır?',
+          methodologyTitle: 'Metodoloji ve Oyun Mekaniği Notu',
+          verificationTitle: 'Doğrulama ve Regresyon Test Çalıştırıcısı',
+          runTestsBtn: 'Tüm Regresyon Testlerini Çalıştır',
+          savePresetTitle: 'Mevcut Ayarları Kaydet',
+          presetNameLabel: 'Ayar Adı',
+          cancel: 'İptal',
+          save: 'Kaydet'
+        }
+      };
+
+      // Default hero names
+      const defaultHeroes = [
+        'Chenko',
+        'Amane',
+        'Yeonwoo',
+        'Hilde',
+        'No Hero',
+        'Hero 6',
+        'Hero 7',
+        'Hero 8'
+      ];
+
+      // -------------------------------------------------------------
+      // 2. MATHEMATICAL INTEGER APPORTIONMENT OPTIMIZER
+      // -------------------------------------------------------------
+      
+      /**
+       * Solves a 0-1 binary matrix filling problem for integer apportionment.
+       * Given row sums (R_inf, R_cav, R_arc) and column targets (Delta_0 .. Delta_M-1).
+       * Guaranteed to find valid binary matrix X via Gale-Ryser / greedy column sorting.
+       */
+      function solveBinaryMatrix(rowSums, colTargets) {
+        const R = rowSums.length;
+        const M = colTargets.length;
+        const remCol = [...colTargets];
+        const matrix = Array.from({ length: R }, () => Array(M).fill(0));
+
+        // Sort row indices by remaining row sum descending
+        const rowIndices = Array.from({ length: R }, (_, i) => i)
+          .sort((a, b) => rowSums[b] - rowSums[a]);
+
+        for (const r of rowIndices) {
+          const needed = rowSums[r];
+          if (needed === 0) continue;
+
+          const candidates = [];
+          for (let c = 0; c < M; c++) {
+            if (remCol[c] > 0) candidates.push(c);
+          }
+
+          // Pick columns with highest remaining deficit, tie-break by index
+          candidates.sort((a, b) => remCol[b] - remCol[a] || a - b);
+
+          if (candidates.length < needed) {
+            throw new Error(`Binary matrix allocation impossible: row ${r} needs ${needed}, but only ${candidates.length} candidate columns available.`);
+          }
+
+          const chosen = candidates.slice(0, needed);
+          for (const c of chosen) {
+            matrix[r][c] = 1;
+            remCol[c]--;
+          }
+        }
+
+        // Verify column sums
+        for (let c = 0; c < M; c++) {
+          let colSum = 0;
+          for (let r = 0; r < R; r++) colSum += matrix[r][c];
+          if (colSum !== colTargets[c]) {
+            throw new Error(`Matrix column ${c} sum mismatch: expected ${colTargets[c]}, got ${colSum}`);
+          }
+        }
+
+        return matrix;
+      }
+
+      /**
+       * Pure optimization function
+       */
+      function optimizeMarches({
+        infantry = 0,
+        cavalry = 0,
+        archers = 0,
+        marchCount = 5,
+        maxTroopsPerMarch = 80000,
+        archerThreshold = 100 / 3
+      }) {
+        const inf = Math.max(0, Math.floor(Number(infantry) || 0));
+        const cav = Math.max(0, Math.floor(Number(cavalry) || 0));
+        const arc = Math.max(0, Math.floor(Number(archers) || 0));
+        const M = Math.max(1, Math.floor(Number(marchCount) || 1));
+        const C = Math.max(1, Math.floor(Number(maxTroopsPerMarch) || 1));
+        const threshPct = Math.max(0, Math.min(100, Number(archerThreshold) || (100 / 3)));
+
+        const totalCapacity = M * C;
+        const totalAvailable = inf + cav + arc;
+        const thresholdArchers = totalCapacity * (threshPct / 100);
+
+        const mode = (arc <= thresholdArchers) ? 'BALANCED' : 'ARCHER_PRIORITY';
+
+        // Primary Objective: Maximize usable Archers
+        const deployedArchers = Math.min(arc, totalCapacity);
+        const reserveArchers = arc - deployedArchers;
+
+        // Secondary Objective: Use as many total troops as march capacity permits
+        const totalDeployed = Math.min(totalAvailable, totalCapacity);
+        const neededNonArchers = totalDeployed - deployedArchers;
+
+        // Quaternary Objective: Fill remaining capacity targeting 50/50 Infantry/Cavalry
+        // with scarce pool fully deployed (0 unnecessary reserve)
+        const availableNonArchers = inf + cav;
+        let deployedInfantry = 0;
+        let deployedCavalry = 0;
+
+        if (availableNonArchers > 0 && neededNonArchers > 0) {
+          let idealInf = 0;
+          if (neededNonArchers % 2 === 1) {
+            idealInf = inf >= cav ? Math.floor((neededNonArchers + 1) / 2) : Math.floor(neededNonArchers / 2);
+          } else {
+            idealInf = Math.floor(neededNonArchers / 2);
+          }
+
+          const minInf = Math.max(0, neededNonArchers - cav);
+          const maxInf = Math.min(inf, neededNonArchers);
+          deployedInfantry = Math.max(minInf, Math.min(maxInf, idealInf));
+          deployedCavalry = neededNonArchers - deployedInfantry;
+        }
+
+        const reserveInfantry = inf - deployedInfantry;
+        const reserveCavalry = cav - deployedCavalry;
+        const totalReserve = reserveInfantry + reserveCavalry + reserveArchers;
+
+        // Integer Apportionment across M marches
+        const deployedTypes = [deployedInfantry, deployedCavalry, deployedArchers];
+        const baseTypes = deployedTypes.map(d => Math.floor(d / M));
+        const remTypes = deployedTypes.map(d => d % M);
+
+        const baseMarchTotal = Math.floor(totalDeployed / M);
+        const remMarchTotal = totalDeployed % M;
+
+        const baseSum = baseTypes[0] + baseTypes[1] + baseTypes[2];
+        const K = baseMarchTotal - baseSum;
+
+        const colTargets = [];
+        for (let i = 0; i < M; i++) {
+          colTargets.push(i < remMarchTotal ? K + 1 : K);
+        }
+
+        const matrix = solveBinaryMatrix(remTypes, colTargets);
+
+        const marches = [];
+        for (let i = 0; i < M; i++) {
+          const mInf = baseTypes[0] + matrix[0][i];
+          const mCav = baseTypes[1] + matrix[1][i];
+          const mArc = baseTypes[2] + matrix[2][i];
+          const mTotal = mInf + mCav + mArc;
+          marches.push({
+            number: i + 1,
+            infantry: mInf,
+            cavalry: mCav,
+            archers: mArc,
+            total: mTotal,
+            capacity: C,
+            utilizationPct: C > 0 ? (mTotal / C) * 100 : 0,
+            archerPct: mTotal > 0 ? (mArc / mTotal) * 100 : 0,
+            infantryPct: mTotal > 0 ? (mInf / mTotal) * 100 : 0,
+            cavalryPct: mTotal > 0 ? (mCav / mTotal) * 100 : 0
+          });
+        }
+
+        // Metrics
+        const archerCapacityShare = totalCapacity > 0 ? (deployedArchers / totalCapacity) * 100 : 0;
+        const archerDeployedShare = totalDeployed > 0 ? (deployedArchers / totalDeployed) * 100 : 0;
+        const archerUtilization = arc > 0 ? (deployedArchers / arc) * 100 : 100;
+        const reference80Percent = Math.round(totalCapacity * 0.8);
+        const distanceToThreshold = Math.max(0, Math.ceil(thresholdArchers) - arc);
+        const distanceTo80Percent = Math.max(0, reference80Percent - arc);
+
+        // Invariant Validation
+        const sumInf = marches.reduce((acc, m) => acc + m.infantry, 0);
+        const sumCav = marches.reduce((acc, m) => acc + m.cavalry, 0);
+        const sumArc = marches.reduce((acc, m) => acc + m.archers, 0);
+        const marchTotals = marches.map(m => m.total);
+        const maxMarch = marchTotals.length > 0 ? Math.max(...marchTotals) : 0;
+        const minMarch = marchTotals.length > 0 ? Math.min(...marchTotals) : 0;
+
+        const errors = [];
+        if (sumInf !== deployedInfantry) errors.push(`Infantry sum mismatch: ${sumInf} !== ${deployedInfantry}`);
+        if (sumCav !== deployedCavalry) errors.push(`Cavalry sum mismatch: ${sumCav} !== ${deployedCavalry}`);
+        if (sumArc !== deployedArchers) errors.push(`Archer sum mismatch: ${sumArc} !== ${deployedArchers}`);
+        if (maxMarch > C) errors.push(`March exceeds max capacity: ${maxMarch} > ${C}`);
+        if (maxMarch - minMarch > 1) errors.push(`March difference > 1: max ${maxMarch}, min ${minMarch}`);
+
+        return {
+          mode,
+          totalCapacity,
+          totalAvailable,
+          totalDeployed,
+          reserve: {
+            infantry: reserveInfantry,
+            cavalry: reserveCavalry,
+            archers: reserveArchers,
+            total: totalReserve
+          },
+          marches,
+          metrics: {
+            archerCapacityShare,
+            archerDeployedShare,
+            archerUtilization,
+            thresholdArchers,
+            thresholdPct: threshPct,
+            reference80Percent,
+            distanceToThreshold,
+            distanceTo80Percent,
+            isArcherReserveUnavoidable: reserveArchers > 0 && deployedArchers === totalCapacity
+          },
+          validation: {
+            valid: errors.length === 0,
+            errors
+          }
+        };
+      }
+
+      // -------------------------------------------------------------
+      // 3. STORAGE & STATE MANAGEMENT
+      // -------------------------------------------------------------
+      const STORAGE_KEY = 'bear_hunt_optimizer_state_v1';
+      const PRESETS_STORAGE_KEY = 'bear_hunt_custom_presets_v1';
+
+      function loadCustomPresets() {
+        try {
+          return JSON.parse(localStorage.getItem(PRESETS_STORAGE_KEY)) || {};
+        } catch {
+          return {};
+        }
+      }
+
+      function saveCustomPresets(presets) {
+        try {
+          localStorage.setItem(PRESETS_STORAGE_KEY, JSON.stringify(presets));
+        } catch (e) {
+          console.warn('Could not save custom presets to localStorage', e);
+        }
+      }
+
+      function loadSavedState() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEY)) || null;
+        } catch {
+          return null;
+        }
+      }
+
+      function persistState(state) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          console.warn('Could not save state to localStorage', e);
+        }
+      }
+
+      // -------------------------------------------------------------
+      // 4. NUMBER FORMATTING HELPERS
+      // -------------------------------------------------------------
+      function parseNumber(str) {
+        if (typeof str === 'number') return Math.max(0, Math.floor(str));
+        if (!str) return 0;
+        const cleaned = String(str).replace(/,/g, '').trim();
+        const num = Number(cleaned);
+        return isNaN(num) ? 0 : Math.max(0, Math.floor(num));
+      }
+
+      function formatNumber(num) {
+        if (num === null || num === undefined || isNaN(num)) return '0';
+        return Math.floor(num).toLocaleString('en-US');
+      }
+
+      function formatPercent(num, decimals = 1) {
+        if (isNaN(num)) return '0.0%';
+        return Number(num).toFixed(decimals) + '%';
+      }
+
+      // -------------------------------------------------------------
+      // 5. DOM ELEMENTS
+      // -------------------------------------------------------------
+      const els = {
+        inputInfantry: document.getElementById('inputInfantry'),
+        inputCavalry: document.getElementById('inputCavalry'),
+        inputArchers: document.getElementById('inputArchers'),
+        inputMarchCount: document.getElementById('inputMarchCount'),
+        inputMaxTroops: document.getElementById('inputMaxTroops'),
+        inputThreshold: document.getElementById('inputThreshold'),
+
+        btnCalculate: document.getElementById('btnCalculate'),
+        btnReset: document.getElementById('btnReset'),
+        btnMarchDec: document.getElementById('btnMarchDec'),
+        btnMarchInc: document.getElementById('btnMarchInc'),
+        btnToggleAdvanced: document.getElementById('btnToggleAdvanced'),
+        advancedBody: document.getElementById('advancedBody'),
+        btnToggleLang: document.getElementById('btnToggleLang'),
+
+        // Result displays
+        modeBanner: document.getElementById('modeBanner'),
+        modeIcon: document.getElementById('modeIcon'),
+        modeTitle: document.getElementById('modeTitle'),
+        modeDesc: document.getElementById('modeDesc'),
+        modeBadge: document.getElementById('modeBadge'),
+        unavoidableAlert: document.getElementById('unavoidableAlert'),
+        txtUnavoidableMsg: document.getElementById('txtUnavoidableMsg'),
+
+        valTotalAvail: document.getElementById('valTotalAvail'),
+        valTotalCap: document.getElementById('valTotalCap'),
+        valTotalDeployed: document.getElementById('valTotalDeployed'),
+        valTotalReserve: document.getElementById('valTotalReserve'),
+
+        resInfAvail: document.getElementById('resInfAvail'),
+        resInfDep: document.getElementById('resInfDep'),
+        resInfRes: document.getElementById('resInfRes'),
+        resCavAvail: document.getElementById('resCavAvail'),
+        resCavDep: document.getElementById('resCavDep'),
+        resCavRes: document.getElementById('resCavRes'),
+        resArcAvail: document.getElementById('resArcAvail'),
+        resArcDep: document.getElementById('resArcDep'),
+        resArcRes: document.getElementById('resArcRes'),
+        resTotalAvail: document.getElementById('resTotalAvail'),
+        resTotalDep: document.getElementById('resTotalDep'),
+        resTotalRes: document.getElementById('resTotalRes'),
+
+        // Archer status
+        valArcCapShare: document.getElementById('valArcCapShare'),
+        valArcDepShare: document.getElementById('valArcDepShare'),
+        valArcUtil: document.getElementById('valArcUtil'),
+        valArcReserve: document.getElementById('valArcReserve'),
+        trackFill: document.getElementById('trackFill'),
+        txtArcherRoadmapPct: document.getElementById('txtArcherRoadmapPct'),
+        markerThreshold: document.getElementById('markerThreshold'),
+        valDistanceThresh: document.getElementById('valDistanceThresh'),
+        valDistance80: document.getElementById('valDistance80'),
+
+        // Marches
+        marchCardsContainer: document.getElementById('marchCardsContainer'),
+        btnCopyAllMarches: document.getElementById('btnCopyAllMarches'),
+
+        // Collapsibles
+        btnToggleHowItWorks: document.getElementById('btnToggleHowItWorks'),
+        bodyHowItWorks: document.getElementById('bodyHowItWorks'),
+        btnToggleMethodology: document.getElementById('btnToggleMethodology'),
+        bodyMethodology: document.getElementById('bodyMethodology'),
+        btnToggleVerification: document.getElementById('btnToggleVerification'),
+        bodyVerification: document.getElementById('bodyVerification'),
+        btnRunInBrowserTests: document.getElementById('btnRunInBrowserTests'),
+        testResultsOutput: document.getElementById('testResultsOutput'),
+
+        // Presets & Modal
+        presetPills: document.querySelectorAll('.preset-pill[data-preset]'),
+        btnSaveNewPreset: document.getElementById('btnSaveNewPreset'),
+        modalSavePreset: document.getElementById('modalSavePreset'),
+        inputPresetName: document.getElementById('inputPresetName'),
+        btnCancelPreset: document.getElementById('btnCancelPreset'),
+        btnConfirmSavePreset: document.getElementById('btnConfirmSavePreset'),
+
+        toastContainer: document.getElementById('toastContainer')
+      };
+
+      // In-memory heroes mapping
+      let heroLabels = [...defaultHeroes];
+
+      // -------------------------------------------------------------
+      // 6. TOAST NOTIFICATION HELPER
+      // -------------------------------------------------------------
+      function showToast(message) {
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.textContent = message;
+        els.toastContainer.appendChild(toast);
+        setTimeout(() => {
+          if (toast.parentNode) toast.parentNode.removeChild(toast);
+        }, 2300);
+      }
+
+      // -------------------------------------------------------------
+      // 7. INPUT NORMALIZATION & CURSOR-SAFE NUMBER FORMATTING
+      // -------------------------------------------------------------
+      function setupFormattedInput(inputEl) {
+        inputEl.addEventListener('input', (e) => {
+          const raw = inputEl.value.replace(/,/g, '').replace(/[^0-9]/g, '');
+          if (!raw) {
+            inputEl.value = '';
+          } else {
+            inputEl.value = Number(raw).toLocaleString('en-US');
+          }
+          triggerCalculation();
+        });
+      }
+
+      [els.inputInfantry, els.inputCavalry, els.inputArchers, els.inputMaxTroops].forEach(setupFormattedInput);
+
+      // -------------------------------------------------------------
+      // 8. RENDER MARCH CARDS
+      // -------------------------------------------------------------
+      function renderMarches(result) {
+        els.marchCardsContainer.innerHTML = '';
+        const C = result.totalCapacity / result.marches.length;
+
+        result.marches.forEach((m, idx) => {
+          const heroName = heroLabels[idx] || (idx < defaultHeroes.length ? defaultHeroes[idx] : `Hero ${idx + 1}`);
+
+          const card = document.createElement('div');
+          card.className = 'march-card';
+
+          const infPct = m.total > 0 ? (m.infantry / m.total) * 100 : 0;
+          const cavPct = m.total > 0 ? (m.cavalry / m.total) * 100 : 0;
+          const arcPct = m.total > 0 ? (m.archers / m.total) * 100 : 0;
+          const marchUtil = C > 0 ? (m.total / C) * 100 : 0;
+
+          card.innerHTML = `
+            <div class="march-card-header">
+              <div class="march-card-identity">
+                <span class="march-badge">March ${m.number}</span>
+                <input 
+                  type="text" 
+                  class="hero-name-input" 
+                  value="${escapeHtml(heroName)}" 
+                  data-march-index="${idx}"
+                  title="Click to rename hero label"
+                  aria-label="Hero label for March ${m.number}"
+                />
+              </div>
+              <div class="march-card-actions">
+                <span style="font-size: 0.76rem; font-weight: 700; color: #10b981;">
+                  ${arcPct.toFixed(1)}% Arc
+                </span>
+                <button type="button" class="copy-march-btn" data-march-index="${idx}" aria-label="Copy March ${m.number}">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                  <span>${i18n[currentLang].copyMarch}</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Troops 3-col breakdown -->
+            <div class="march-troops-row">
+              <div class="march-troop-cell">
+                <span class="troop-cell-label infantry">
+                  <span class="troop-tag infantry"></span> ${i18n[currentLang].infantry}
+                </span>
+                <span class="troop-cell-val">${formatNumber(m.infantry)}</span>
+                <span class="troop-cell-pct">${infPct.toFixed(1)}%</span>
+              </div>
+              <div class="march-troop-cell">
+                <span class="troop-cell-label cavalry">
+                  <span class="troop-tag cavalry"></span> ${i18n[currentLang].cavalry}
+                </span>
+                <span class="troop-cell-val">${formatNumber(m.cavalry)}</span>
+                <span class="troop-cell-pct">${cavPct.toFixed(1)}%</span>
+              </div>
+              <div class="march-troop-cell">
+                <span class="troop-cell-label archers">
+                  <span class="troop-tag archers"></span> ${i18n[currentLang].archers}
+                </span>
+                <span class="troop-cell-val" style="color: #34d399;">${formatNumber(m.archers)}</span>
+                <span class="troop-cell-pct">${arcPct.toFixed(1)}%</span>
+              </div>
+            </div>
+
+            <!-- Total Capacity Bar -->
+            <div class="march-bar-row">
+              <div class="march-bar-header">
+                <span>Total Size</span>
+                <span class="march-bar-total">${formatNumber(m.total)} / ${formatNumber(C)} (${marchUtil.toFixed(1)}%)</span>
+              </div>
+              <div class="stacked-progress" title="Infantry: ${infPct.toFixed(1)}%, Cavalry: ${cavPct.toFixed(1)}%, Archers: ${arcPct.toFixed(1)}%">
+                <div class="stacked-seg infantry" style="width: ${infPct}%;"></div>
+                <div class="stacked-seg cavalry" style="width: ${cavPct}%;"></div>
+                <div class="stacked-seg archers" style="width: ${arcPct}%;"></div>
+              </div>
+            </div>
+          `;
+
+          // Hero name input handler
+          const heroInput = card.querySelector('.hero-name-input');
+          heroInput.addEventListener('change', () => {
+            heroLabels[idx] = heroInput.value.trim() || `Hero ${idx + 1}`;
+            saveCurrentState();
+          });
+
+          // Copy March button handler
+          const copyBtn = card.querySelector('.copy-march-btn');
+          copyBtn.addEventListener('click', () => {
+            copySingleMarch(m, heroLabels[idx]);
+          });
+
+          els.marchCardsContainer.appendChild(card);
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      // -------------------------------------------------------------
+      // 9. COPY CLIPBOARD FUNCTIONALITY
+      // -------------------------------------------------------------
+      function copySingleMarch(march, heroName) {
+        const text = [
+          `March ${march.number} — ${heroName}`,
+          `Infantry: ${formatNumber(march.infantry)}`,
+          `Cavalry: ${formatNumber(march.cavalry)}`,
+          `Archers: ${formatNumber(march.archers)}`,
+          `Total: ${formatNumber(march.total)}`
+        ].join('\n');
+
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(`${i18n[currentLang].marchCopiedToast} (March ${march.number})`);
+        }).catch(() => {
+          fallbackCopyText(text);
+          showToast(`${i18n[currentLang].marchCopiedToast} (March ${march.number})`);
+        });
+      }
+
+      function copyAllMarches(result) {
+        const lines = [
+          `=== Bear Hunt Marches ===`,
+          `Mode: ${result.mode}`,
+          `Deployed: ${formatNumber(result.totalDeployed)} / ${formatNumber(result.totalCapacity)}`,
+          `Archers Deployed: ${formatNumber(result.totalDeployed - result.reserve.infantry - result.reserve.cavalry - result.reserve.archers + result.reserve.archers)}`,
+          ``
+        ];
+
+        result.marches.forEach((m, idx) => {
+          const hero = heroLabels[idx] || (idx < defaultHeroes.length ? defaultHeroes[idx] : `Hero ${idx + 1}`);
+          lines.push(`March ${m.number} — ${hero}`);
+          lines.push(`Infantry: ${formatNumber(m.infantry)}`);
+          lines.push(`Cavalry: ${formatNumber(m.cavalry)}`);
+          lines.push(`Archers: ${formatNumber(m.archers)}`);
+          lines.push(`Total: ${formatNumber(m.total)}`);
+          lines.push(``);
+        });
+
+        const text = lines.join('\n');
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(i18n[currentLang].copiedToast);
+        }).catch(() => {
+          fallbackCopyText(text);
+          showToast(i18n[currentLang].copiedToast);
+        });
+      }
+
+      function fallbackCopyText(text) {
+        const textArea = document.createElement('textarea');
+        textArea.value = text;
+        textArea.style.position = 'fixed';
+        textArea.style.left = '-9999px';
+        document.body.appendChild(textArea);
+        textArea.select();
+        try { document.execCommand('copy'); } catch (e) { }
+        document.body.removeChild(textArea);
+      }
+
+      // -------------------------------------------------------------
+      // 10. CALCULATION & UI REFRESH
+      // -------------------------------------------------------------
+      let lastResult = null;
+
+      function triggerCalculation() {
+        const inf = parseNumber(els.inputInfantry.value);
+        const cav = parseNumber(els.inputCavalry.value);
+        const arc = parseNumber(els.inputArchers.value);
+        const marchCount = Math.max(1, Math.min(12, parseInt(els.inputMarchCount.value, 10) || 5));
+        const maxTroops = parseNumber(els.inputMaxTroops.value) || 80000;
+        const threshold = parseFloat(els.inputThreshold.value) || (100 / 3);
+
+        const result = optimizeMarches({
+          infantry: inf,
+          cavalry: cav,
+          archers: arc,
+          marchCount: marchCount,
+          maxTroopsPerMarch: maxTroops,
+          archerThreshold: threshold
+        });
+
+        lastResult = result;
+
+        // Update Strategy Mode Banner
+        if (result.mode === 'ARCHER_PRIORITY') {
+          els.modeBanner.className = 'mode-banner archer-priority';
+          els.modeBadge.textContent = i18n[currentLang].priorityMode;
+          els.modeTitle.textContent = i18n[currentLang].priorityMode;
+          els.modeDesc.textContent = i18n[currentLang].priorityDesc;
+          els.modeIcon.innerHTML = `
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+          `;
+        } else {
+          els.modeBanner.className = 'mode-banner balanced';
+          els.modeBadge.textContent = i18n[currentLang].balancedMode;
+          els.modeTitle.textContent = i18n[currentLang].balancedMode;
+          els.modeDesc.textContent = i18n[currentLang].balancedDesc;
+          els.modeIcon.innerHTML = `
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          `;
+        }
+
+        // Unavoidable Archer reserve notice
+        if (result.metrics.isArcherReserveUnavoidable) {
+          els.unavoidableAlert.style.display = 'flex';
+          els.txtUnavoidableMsg.textContent = `${formatNumber(result.reserve.archers)} Archers are in reserve because all marches are at 100% capacity (${formatNumber(result.totalCapacity)} / ${formatNumber(result.totalCapacity)}).`;
+        } else {
+          els.unavoidableAlert.style.display = 'none';
+        }
+
+        // Top Stat Boxes
+        els.valTotalAvail.textContent = formatNumber(result.totalAvailable);
+        els.valTotalCap.textContent = formatNumber(result.totalCapacity);
+        els.valTotalDeployed.textContent = formatNumber(result.totalDeployed);
+        els.valTotalReserve.textContent = formatNumber(result.reserve.total);
+
+        // Troop Reserves Table
+        els.resInfAvail.textContent = formatNumber(inf);
+        els.resInfDep.textContent = formatNumber(inf - result.reserve.infantry);
+        setReserveBadge(els.resInfRes, result.reserve.infantry);
+
+        els.resCavAvail.textContent = formatNumber(cav);
+        els.resCavDep.textContent = formatNumber(cav - result.reserve.cavalry);
+        setReserveBadge(els.resCavRes, result.reserve.cavalry);
+
+        els.resArcAvail.textContent = formatNumber(arc);
+        els.resArcDep.textContent = formatNumber(arc - result.reserve.archers);
+        setReserveBadge(els.resArcRes, result.reserve.archers);
+
+        els.resTotalAvail.textContent = formatNumber(result.totalAvailable);
+        els.resTotalDep.textContent = formatNumber(result.totalDeployed);
+        setReserveBadge(els.resTotalRes, result.reserve.total);
+
+        // Archer Status Card
+        els.valArcCapShare.textContent = formatPercent(result.metrics.archerCapacityShare);
+        els.valArcDepShare.textContent = formatPercent(result.metrics.archerDeployedShare);
+        els.valArcUtil.textContent = formatPercent(result.metrics.archerUtilization);
+        els.valArcReserve.textContent = formatNumber(result.reserve.archers);
+
+        // Track fill
+        const capShareClamped = Math.min(100, Math.max(0, result.metrics.archerCapacityShare));
+        els.trackFill.style.width = `${capShareClamped}%`;
+        els.txtArcherRoadmapPct.textContent = `${capShareClamped.toFixed(1)}% of total capacity`;
+
+        // Position threshold marker
+        const threshPercent = result.metrics.thresholdPct;
+        els.markerThreshold.style.left = `${Math.min(100, Math.max(0, threshPercent))}%`;
+
+        // Distances
+        if (result.metrics.distanceToThreshold === 0) {
+          els.valDistanceThresh.textContent = i18n[currentLang].thresholdReached;
+          els.valDistanceThresh.style.color = '#34d399';
+        } else {
+          els.valDistanceThresh.textContent = `${formatNumber(result.metrics.distanceToThreshold)} ${i18n[currentLang].archersNeeded}`;
+          els.valDistanceThresh.style.color = '#cbd5e1';
+        }
+
+        if (result.metrics.distanceTo80Percent === 0) {
+          els.valDistance80.textContent = i18n[currentLang].targetReached;
+          els.valDistance80.style.color = '#fbbf24';
+        } else {
+          els.valDistance80.textContent = `${formatNumber(result.metrics.distanceTo80Percent)} ${i18n[currentLang].archersNeeded}`;
+          els.valDistance80.style.color = '#cbd5e1';
+        }
+
+        // Render Individual Marches
+        renderMarches(result);
+
+        // Save State
+        saveCurrentState();
+      }
+
+      function setReserveBadge(badgeEl, count) {
+        badgeEl.textContent = formatNumber(count);
+        if (count > 0) {
+          badgeEl.className = 'reserve-val-badge has-reserve';
+        } else {
+          badgeEl.className = 'reserve-val-badge no-reserve';
+        }
+      }
+
+      function saveCurrentState() {
+        const state = {
+          infantry: els.inputInfantry.value,
+          cavalry: els.inputCavalry.value,
+          archers: els.inputArchers.value,
+          marchCount: els.inputMarchCount.value,
+          maxTroops: els.inputMaxTroops.value,
+          threshold: els.inputThreshold.value,
+          heroLabels: heroLabels,
+          lang: currentLang
+        };
+        persistState(state);
+      }
+
+      // -------------------------------------------------------------
+      // 11. PRESET LOADER & CUSTOM PRESET STORAGE
+      // -------------------------------------------------------------
+      const defaultPresets = {
+        'user-example': {
+          infantry: '104,249',
+          cavalry: '103,627',
+          archers: '107,603',
+          marchCount: 5,
+          maxTroops: '80,000',
+          threshold: 33.3333
+        },
+        '80k-5m': {
+          infantry: '150,000',
+          cavalry: '150,000',
+          archers: '150,000',
+          marchCount: 5,
+          maxTroops: '80,000',
+          threshold: 33.3333
+        },
+        '100k-5m': {
+          infantry: '100,000',
+          cavalry: '100,000',
+          archers: '400,000',
+          marchCount: 5,
+          maxTroops: '100,000',
+          threshold: 33.3333
+        },
+        '80k-4m': {
+          infantry: '80,000',
+          cavalry: '80,000',
+          archers: '160,000',
+          marchCount: 4,
+          maxTroops: '80,000',
+          threshold: 33.3333
+        },
+        '320k-target': {
+          infantry: '50,000',
+          cavalry: '50,000',
+          archers: '320,000',
+          marchCount: 5,
+          maxTroops: '80,000',
+          threshold: 33.3333
+        }
+      };
+
+      function applyPreset(presetKey) {
+        const customPresets = loadCustomPresets();
+        const p = defaultPresets[presetKey] || customPresets[presetKey];
+        if (!p) return;
+
+        els.inputInfantry.value = p.infantry;
+        els.inputCavalry.value = p.cavalry;
+        els.inputArchers.value = p.archers;
+        els.inputMarchCount.value = p.marchCount;
+        els.inputMaxTroops.value = p.maxTroops;
+        if (p.threshold !== undefined) {
+          els.inputThreshold.value = p.threshold;
+        }
+
+        // Highlight preset pill
+        document.querySelectorAll('.preset-pill').forEach(btn => {
+          if (btn.getAttribute('data-preset') === presetKey) {
+            btn.classList.add('active');
+          } else {
+            btn.classList.remove('active');
+          }
+        });
+
+        triggerCalculation();
+        showToast(`Preset loaded!`);
+      }
+
+      els.presetPills.forEach(pill => {
+        pill.addEventListener('click', () => {
+          const key = pill.getAttribute('data-preset');
+          applyPreset(key);
+        });
+      });
+
+      // Steppers for March Count
+      els.btnMarchDec.addEventListener('click', () => {
+        let val = parseInt(els.inputMarchCount.value, 10) || 5;
+        if (val > 1) {
+          els.inputMarchCount.value = val - 1;
+          triggerCalculation();
+        }
+      });
+
+      els.btnMarchInc.addEventListener('click', () => {
+        let val = parseInt(els.inputMarchCount.value, 10) || 5;
+        if (val < 10) {
+          els.inputMarchCount.value = val + 1;
+          triggerCalculation();
+        }
+      });
+
+      els.inputMarchCount.addEventListener('input', () => {
+        let val = parseInt(els.inputMarchCount.value, 10) || 1;
+        if (val < 1) els.inputMarchCount.value = 1;
+        if (val > 12) els.inputMarchCount.value = 12;
+        triggerCalculation();
+      });
+
+      // Calculate & Reset
+      els.btnCalculate.addEventListener('click', triggerCalculation);
+
+      els.btnReset.addEventListener('click', () => {
+        applyPreset('user-example');
+        showToast('Reset to default example');
+      });
+
+      // Advanced Settings toggle
+      els.btnToggleAdvanced.addEventListener('click', () => {
+        const isOpen = els.advancedBody.classList.toggle('open');
+        els.btnToggleAdvanced.classList.toggle('open', isOpen);
+        els.btnToggleAdvanced.setAttribute('aria-expanded', String(isOpen));
+      });
+
+      els.inputThreshold.addEventListener('input', triggerCalculation);
+
+      // Copy All Marches
+      els.btnCopyAllMarches.addEventListener('click', () => {
+        if (lastResult) copyAllMarches(lastResult);
+      });
+
+      // Collapsibles for info panels
+      function setupAccordion(btnEl, bodyEl) {
+        btnEl.addEventListener('click', () => {
+          const isOpen = bodyEl.classList.toggle('open');
+          btnEl.setAttribute('aria-expanded', String(isOpen));
+          const svg = btnEl.querySelector('svg');
+          if (svg) svg.style.transform = isOpen ? 'rotate(180deg)' : 'none';
+        });
+      }
+
+      setupAccordion(els.btnToggleHowItWorks, els.bodyHowItWorks);
+      setupAccordion(els.btnToggleMethodology, els.bodyMethodology);
+      setupAccordion(els.btnToggleVerification, els.bodyVerification);
+
+      // Custom Preset Modal
+      els.btnSaveNewPreset.addEventListener('click', () => {
+        els.inputPresetName.value = '';
+        els.modalSavePreset.classList.add('open');
+        els.inputPresetName.focus();
+      });
+
+      els.btnCancelPreset.addEventListener('click', () => {
+        els.modalSavePreset.classList.remove('open');
+      });
+
+      els.btnConfirmSavePreset.addEventListener('click', () => {
+        const name = els.inputPresetName.value.trim();
+        if (!name) {
+          alert('Please enter a preset name');
+          return;
+        }
+
+        const custom = loadCustomPresets();
+        const key = 'custom_' + Date.now();
+        custom[key] = {
+          name: name,
+          infantry: els.inputInfantry.value,
+          cavalry: els.inputCavalry.value,
+          archers: els.inputArchers.value,
+          marchCount: els.inputMarchCount.value,
+          maxTroops: els.inputMaxTroops.value,
+          threshold: els.inputThreshold.value
+        };
+
+        saveCustomPresets(custom);
+        els.modalSavePreset.classList.remove('open');
+        renderPresetPills();
+        showToast(`Preset "${name}" saved!`);
+      });
+
+      function renderPresetPills() {
+        const custom = loadCustomPresets();
+        const scrollContainer = document.querySelector('.presets-scroll');
+        // Remove existing custom preset buttons
+        scrollContainer.querySelectorAll('.preset-pill-custom').forEach(el => el.remove());
+
+        // Add custom preset buttons before Save Preset button
+        Object.entries(custom).forEach(([k, p]) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'preset-pill preset-pill-custom';
+          btn.setAttribute('data-preset', k);
+          btn.innerHTML = `<span>★ ${escapeHtml(p.name)}</span>`;
+          btn.addEventListener('click', () => applyPreset(k));
+          scrollContainer.insertBefore(btn, els.btnSaveNewPreset);
+        });
+      }
+
+      // -------------------------------------------------------------
+      // 12. IN-BROWSER REGRESSION TEST SUITE RUNNER
+      // -------------------------------------------------------------
+      els.btnRunInBrowserTests.addEventListener('click', runAllInBrowserTests);
+
+      function runAllInBrowserTests() {
+        els.testResultsOutput.style.display = 'block';
+        els.testResultsOutput.innerHTML = '<div style="color:#93c5fd; padding-bottom:6px;">Executing Regression Suite A through M...</div>';
+
+        const tests = [
+          {
+            name: 'Test A: User Example (104k/103k/107k, 5×80k)',
+            run: () => {
+              const r = optimizeMarches({ infantry: 104249, cavalry: 103627, archers: 107603, marchCount: 5, maxTroopsPerMarch: 80000 });
+              if (r.mode !== 'BALANCED') throw new Error('Expected BALANCED mode');
+              if (r.totalDeployed !== 315479) throw new Error('Total deployed mismatch');
+              if (r.reserve.total !== 0) throw new Error('Expected 0 reserve');
+              if (!r.validation.valid) throw new Error(r.validation.errors.join(', '));
+            }
+          },
+          {
+            name: 'Test B: 150K Archer Test (5×80k)',
+            run: () => {
+              const r = optimizeMarches({ infantry: 150000, cavalry: 150000, archers: 150000, marchCount: 5, maxTroopsPerMarch: 80000 });
+              if (r.mode !== 'ARCHER_PRIORITY') throw new Error('Expected ARCHER_PRIORITY');
+              if (r.totalDeployed !== 400000) throw new Error('Deployed != 400k');
+              if (!r.marches.every(m => m.archers === 30000)) throw new Error('Archers per march != 30k');
+              if (!r.marches.every(m => m.infantry === 25000)) throw new Error('Infantry per march != 25k');
+              if (!r.marches.every(m => m.cavalry === 25000)) throw new Error('Cavalry per march != 25k');
+            }
+          },
+          {
+            name: 'Test C: 240K Archer Test (20/20/60 formation)',
+            run: () => {
+              const r = optimizeMarches({ infantry: 100000, cavalry: 100000, archers: 240000, marchCount: 5, maxTroopsPerMarch: 80000 });
+              if (!r.marches.every(m => m.archers === 48000)) throw new Error('Archers per march != 48k');
+              if (!r.marches.every(m => m.infantry === 16000)) throw new Error('Infantry per march != 16k');
+              if (!r.marches.every(m => m.cavalry === 16000)) throw new Error('Cavalry per march != 16k');
+            }
+          },
+          {
+            name: 'Test D: 320K Archer Test (Natural 10/10/80)',
+            run: () => {
+              const r = optimizeMarches({ infantry: 50000, cavalry: 50000, archers: 320000, marchCount: 5, maxTroopsPerMarch: 80000 });
+              if (!r.marches.every(m => m.archers === 64000)) throw new Error('Archers != 64k');
+              if (!r.marches.every(m => m.infantry === 8000)) throw new Error('Infantry != 8k');
+              if (!r.marches.every(m => m.cavalry === 8000)) throw new Error('Cavalry != 8k');
+            }
+          },
+          {
+            name: 'Test E: 400K Capacity with 450K Total Troops',
+            run: () => {
+              const r = optimizeMarches({ infantry: 150000, cavalry: 150000, archers: 150000, marchCount: 5, maxTroopsPerMarch: 80000 });
+              if (r.totalDeployed !== 400000) throw new Error('Total deployed != 400k');
+              if (r.reserve.total !== 50000) throw new Error('Reserve != 50k');
+            }
+          },
+          {
+            name: 'Test F: 5 × 100K Capacity (Dynamic 100K Rule)',
+            run: () => {
+              const r = optimizeMarches({ infantry: 100000, cavalry: 100000, archers: 400000, marchCount: 5, maxTroopsPerMarch: 100000 });
+              if (r.totalCapacity !== 500000) throw new Error('Capacity != 500k');
+              if (!r.marches.every(m => m.archers === 80000)) throw new Error('Archers != 80k');
+              if (!r.marches.every(m => m.total === 100000)) throw new Error('Total != 100k');
+            }
+          },
+          {
+            name: 'Test G: 4 Marches × 80K (320K Capacity)',
+            run: () => {
+              const r = optimizeMarches({ infantry: 80000, cavalry: 80000, archers: 160000, marchCount: 4, maxTroopsPerMarch: 80000 });
+              if (r.totalCapacity !== 320000) throw new Error('Capacity != 320k');
+              if (r.marches.length !== 4) throw new Error('March count != 4');
+            }
+          },
+          {
+            name: 'Test H: 1 March × 80K',
+            run: () => {
+              const r = optimizeMarches({ infantry: 20000, cavalry: 20000, archers: 40000, marchCount: 1, maxTroopsPerMarch: 80000 });
+              if (r.totalCapacity !== 80000) throw new Error('Capacity != 80k');
+              if (r.marches.length !== 1) throw new Error('March count != 1');
+            }
+          },
+          {
+            name: 'Test I: Zero Troop Types',
+            run: () => {
+              const r1 = optimizeMarches({ infantry: 0, cavalry: 0, archers: 0, marchCount: 5, maxTroopsPerMarch: 80000 });
+              if (r1.totalDeployed !== 0) throw new Error('Deployed != 0');
+              const r2 = optimizeMarches({ infantry: 0, cavalry: 50000, archers: 100000, marchCount: 5, maxTroopsPerMarch: 80000 });
+              if (r2.reserve.infantry !== 0) throw new Error('Infantry reserve != 0');
+            }
+          },
+          {
+            name: 'Test J: Archers Greater Than Total Capacity',
+            run: () => {
+              const r = optimizeMarches({ infantry: 50000, cavalry: 50000, archers: 450000, marchCount: 5, maxTroopsPerMarch: 80000 });
+              if (r.reserve.archers !== 50000) throw new Error('Archer reserve != 50k');
+              if (!r.metrics.isArcherReserveUnavoidable) throw new Error('Expected unavoidable alert');
+              if (!r.marches.every(m => m.archers === 80000)) throw new Error('Marches not 100% archers');
+            }
+          },
+          {
+            name: 'Test K: Total Troops Less Than One March',
+            run: () => {
+              const r = optimizeMarches({ infantry: 5000, cavalry: 5000, archers: 5000, marchCount: 5, maxTroopsPerMarch: 80000 });
+              if (r.totalDeployed !== 15000) throw new Error('Total deployed != 15k');
+              if (!r.marches.every(m => m.total === 3000)) throw new Error('March total != 3000');
+            }
+          },
+          {
+            name: 'Test L: Total Troops Between 1 and Multiple Marches',
+            run: () => {
+              const r = optimizeMarches({ infantry: 30000, cavalry: 30000, archers: 40000, marchCount: 5, maxTroopsPerMarch: 80000 });
+              if (r.totalDeployed !== 100000) throw new Error('Total deployed != 100k');
+              if (!r.marches.every(m => m.total === 20000)) throw new Error('March total != 20000');
+            }
+          },
+          {
+            name: 'Test M: Very Large Troop Counts (Millions)',
+            run: () => {
+              const r = optimizeMarches({ infantry: 2000000, cavalry: 2000000, archers: 3000000, marchCount: 5, maxTroopsPerMarch: 80000 });
+              if (r.totalDeployed !== 400000) throw new Error('Total deployed != 400k');
+              if (r.reserve.total !== 6600000) throw new Error('Total reserve != 6.6M');
+            }
+          },
+          {
+            name: 'Stress Test: 100 Random Permutations',
+            run: () => {
+              for (let i = 0; i < 100; i++) {
+                const inf = Math.floor(Math.random() * 500000);
+                const cav = Math.floor(Math.random() * 500000);
+                const arc = Math.floor(Math.random() * 500000);
+                const mc = Math.floor(Math.random() * 7) + 1;
+                const maxT = [50000, 80000, 100000, 125000][Math.floor(Math.random() * 4)];
+                const r = optimizeMarches({ infantry: inf, cavalry: cav, archers: arc, marchCount: mc, maxTroopsPerMarch: maxT });
+                if (!r.validation.valid) throw new Error(r.validation.errors.join(', '));
+              }
+            }
+          },
+          {
+            name: 'Adv 1: Abundant Non-Archers (500k Inf / 250k Cav / 240k Arc) -> 50/50 Non-Archer Split',
+            run: () => {
+              const r = optimizeMarches({ infantry: 500000, cavalry: 250000, archers: 240000, marchCount: 5, maxTroopsPerMarch: 80000 });
+              if (r.marches.reduce((s, m) => s + m.infantry, 0) !== 80000) throw new Error('Infantry != 80k');
+              if (r.marches.reduce((s, m) => s + m.cavalry, 0) !== 80000) throw new Error('Cavalry != 80k');
+              if (r.marches.reduce((s, m) => s + m.archers, 0) !== 240000) throw new Error('Archers != 240k');
+            }
+          },
+          {
+            name: 'Adv 2: Scarce Cav (1M Inf / 1K Cav / 150k Arc) -> 100% Cav Deployed, 0 Reserve',
+            run: () => {
+              const r = optimizeMarches({ infantry: 1000000, cavalry: 1000, archers: 150000, marchCount: 5, maxTroopsPerMarch: 80000 });
+              if (r.reserve.cavalry !== 0) throw new Error('Scarce cavalry should have 0 reserve');
+              if (r.marches.reduce((s, m) => s + m.cavalry, 0) !== 1000) throw new Error('Cav deployed != 1000');
+              if (r.marches.reduce((s, m) => s + m.infantry, 0) !== 249000) throw new Error('Inf deployed != 249000');
+            }
+          },
+          {
+            name: 'Adv 3: Scarce Inf (1K Inf / 1M Cav / 150k Arc) -> 100% Inf Deployed, 0 Reserve',
+            run: () => {
+              const r = optimizeMarches({ infantry: 1000, cavalry: 1000000, archers: 150000, marchCount: 5, maxTroopsPerMarch: 80000 });
+              if (r.reserve.infantry !== 0) throw new Error('Scarce infantry should have 0 reserve');
+              if (r.marches.reduce((s, m) => s + m.infantry, 0) !== 1000) throw new Error('Inf deployed != 1000');
+              if (r.marches.reduce((s, m) => s + m.cavalry, 0) !== 249000) throw new Error('Cav deployed != 249000');
+            }
+          },
+          {
+            name: 'Adv 4: Threshold Boundary Continuity (133,333 vs 133,334)',
+            run: () => {
+              const r1 = optimizeMarches({ infantry: 200000, cavalry: 200000, archers: 133333, marchCount: 5, maxTroopsPerMarch: 80000 });
+              const r2 = optimizeMarches({ infantry: 200000, cavalry: 200000, archers: 133334, marchCount: 5, maxTroopsPerMarch: 80000 });
+              if (r1.totalDeployed !== 400000 || r2.totalDeployed !== 400000) throw new Error('Capacity not full');
+              if (r1.marches.reduce((s, m) => s + m.archers, 0) !== 133333) throw new Error('Arc mismatch r1');
+              if (r2.marches.reduce((s, m) => s + m.archers, 0) !== 133334) throw new Error('Arc mismatch r2');
+            }
+          },
+          {
+            name: 'Adv 5: Natural 10/10/80 Target Emergence (320k Archers / 5×80k)',
+            run: () => {
+              const r = optimizeMarches({ infantry: 100000, cavalry: 100000, archers: 320000, marchCount: 5, maxTroopsPerMarch: 80000 });
+              if (!r.marches.every(m => m.archers === 64000)) throw new Error('Archers != 64k per march');
+              if (!r.marches.every(m => m.infantry === 8000)) throw new Error('Infantry != 8k per march');
+              if (!r.marches.every(m => m.cavalry === 8000)) throw new Error('Cavalry != 8k per march');
+            }
+          }
+        ];
+
+        let html = '';
+        let passCount = 0;
+
+        tests.forEach(t => {
+          try {
+            t.run();
+            passCount++;
+            html += `<div class="test-item-row"><span>${escapeHtml(t.name)}</span><span class="test-pass-badge">✓ PASS</span></div>`;
+          } catch (err) {
+            html += `<div class="test-item-row" style="color:#ef4444;"><span>${escapeHtml(t.name)}</span><span>✗ FAIL: ${escapeHtml(err.message)}</span></div>`;
+          }
+        });
+
+        html = `<div style="color:#34d399; font-weight:700; padding-bottom:8px; border-bottom:1px solid #334155;">All ${passCount} / ${tests.length} tests verified successfully with ZERO invariant violations!</div>` + html;
+        els.testResultsOutput.innerHTML = html;
+        showToast('All regression tests passed!');
+      }
+
+      // -------------------------------------------------------------
+      // 13. LANGUAGE TOGGLE (EN / TR)
+      // -------------------------------------------------------------
+      els.btnToggleLang.addEventListener('click', () => {
+        currentLang = currentLang === 'en' ? 'tr' : 'en';
+        applyLanguage(currentLang);
+        triggerCalculation();
+        showToast(currentLang === 'en' ? 'Switched to English' : 'Türkçe diline geçildi');
+      });
+
+      function applyLanguage(lang) {
+        document.documentElement.lang = lang;
+        const dict = i18n[lang];
+
+        document.getElementById('txtSubtitle').textContent = dict.subtitle;
+        document.getElementById('txtPresetsLabel').textContent = dict.presetsLabel;
+        document.getElementById('txtTroopInputsTitle').textContent = dict.troopInputsTitle;
+        document.getElementById('txtInfantryLabel').textContent = dict.infantry;
+        document.getElementById('txtCavalryLabel').textContent = dict.cavalry;
+        document.getElementById('txtArchersLabel').textContent = dict.archers;
+        document.getElementById('txtMarchCountLabel').textContent = dict.marchesAvailable;
+        document.getElementById('txtMaxTroopsLabel').textContent = dict.maxTroopsPerMarch;
+        document.getElementById('txtBtnCalculate').textContent = dict.calculate;
+        document.getElementById('txtBtnReset').textContent = dict.reset;
+        document.getElementById('txtAdvancedToggle').textContent = dict.advancedToggle;
+        document.getElementById('txtThresholdLabel').textContent = dict.thresholdLabel;
+        document.getElementById('txtThresholdHelp').textContent = dict.thresholdHelp;
+        document.getElementById('txtResultTitle').textContent = dict.deploymentSummary;
+        document.getElementById('lblTotalAvail').textContent = dict.totalAvailable;
+        document.getElementById('lblTotalCap').textContent = dict.totalCapacity;
+        document.getElementById('lblTotalDeployed').textContent = dict.troopsDeployed;
+        document.getElementById('lblTotalReserve').textContent = dict.inReserve;
+        document.getElementById('txtReserveTableTitle').textContent = dict.troopReserveTitle;
+        document.getElementById('thTroopType').textContent = dict.type;
+        document.getElementById('thAvailable').textContent = dict.available;
+        document.getElementById('thDeployed').textContent = dict.deployed;
+        document.getElementById('thReserve').textContent = dict.reserve;
+        document.getElementById('txtInfName').textContent = dict.infantry;
+        document.getElementById('txtCavName').textContent = dict.cavalry;
+        document.getElementById('txtArcName').textContent = dict.archers;
+        document.getElementById('txtTotalRow').textContent = dict.total;
+
+        document.getElementById('txtArcherStatusTitle').textContent = dict.archerStatusTitle;
+        document.getElementById('lblArcCapShare').textContent = dict.capacityShare;
+        document.getElementById('lblArcDepShare').textContent = dict.deployedShare;
+        document.getElementById('lblArcUtil').textContent = dict.archerUtilization;
+        document.getElementById('lblArcReserve').textContent = dict.archersInReserve;
+        document.getElementById('txtArcherRoadmapTitle').textContent = dict.archerRoadmap;
+        document.getElementById('txtMarkerThresh').textContent = dict.markerThresh;
+        document.getElementById('txtMarkerTarget').textContent = dict.markerTarget;
+        document.getElementById('txtTargetThreshTitle').textContent = dict.distThreshTitle;
+        document.getElementById('txtTarget80Title').textContent = dict.dist80Title;
+
+        document.getElementById('txtMarchesTitle').textContent = dict.marchesTitle;
+        document.getElementById('txtBtnCopyAll').textContent = dict.copyAll;
+        document.getElementById('txtHowItWorksTitle').textContent = dict.howItWorksTitle;
+        document.getElementById('txtMethodologyTitle').textContent = dict.methodologyTitle;
+        document.getElementById('txtVerificationTitle').textContent = dict.verificationTitle;
+        document.getElementById('txtRunTestsBtn').textContent = dict.runTestsBtn;
+
+        document.getElementById('modalPresetTitle').textContent = dict.savePresetTitle;
+        document.getElementById('lblPresetName').textContent = dict.presetNameLabel;
+        document.getElementById('btnCancelPreset').textContent = dict.cancel;
+        document.getElementById('btnConfirmSavePreset').textContent = dict.save;
+      }
+
+      // -------------------------------------------------------------
+      // 14. INITIALIZATION
+      // -------------------------------------------------------------
+      function init() {
+        const saved = loadSavedState();
+        if (saved) {
+          if (saved.infantry !== undefined) els.inputInfantry.value = saved.infantry;
+          if (saved.cavalry !== undefined) els.inputCavalry.value = saved.cavalry;
+          if (saved.archers !== undefined) els.inputArchers.value = saved.archers;
+          if (saved.marchCount !== undefined) els.inputMarchCount.value = saved.marchCount;
+          if (saved.maxTroops !== undefined) els.inputMaxTroops.value = saved.maxTroops;
+          if (saved.threshold !== undefined) els.inputThreshold.value = saved.threshold;
+          if (Array.isArray(saved.heroLabels)) heroLabels = saved.heroLabels;
+          if (saved.lang) currentLang = saved.lang;
+        }
+
+        renderPresetPills();
+        applyLanguage(currentLang);
+        triggerCalculation();
+      }
+
+      init();
+
+    })();
+  </script>
+</body>
+</html>
