@@ -232,6 +232,15 @@ if __name__ == "__main__":
     assert all(m["total"] == 80000 for m in tG["marches"])
     print("Test G PASSED")
     
+    # Test G2: 6 marches x 80K
+    print("Test G2: 6 marches")
+    tG2 = optimize_marches(150000, 150000, 240000, 6, 80000)
+    assert tG2["totalCapacity"] == 480000
+    assert len(tG2["marches"]) == 6
+    assert all(m["total"] == 80000 for m in tG2["marches"])
+    assert all(m["archers"] == 40000 for m in tG2["marches"])
+    print("Test G2 PASSED")
+    
     # Test H: 1 march x 80K
     print("Test H: 1 march")
     tH = optimize_marches(20000, 20000, 40000, 1, 80000)

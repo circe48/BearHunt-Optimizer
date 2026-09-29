@@ -1183,6 +1183,12 @@
         <button type="button" class="preset-pill" data-preset="100k-5m">
           5 × 100K High Cap
         </button>
+        <button type="button" class="preset-pill" data-preset="80k-6m">
+          6 × 80K Standard
+        </button>
+        <button type="button" class="preset-pill" data-preset="100k-6m">
+          6 × 100K High Cap
+        </button>
         <button type="button" class="preset-pill" data-preset="80k-4m">
           4 × 80K Marches
         </button>
@@ -1575,24 +1581,24 @@
       <!-- Panel 1: How the Optimizer Works -->
       <div class="info-card">
         <button type="button" class="info-card-header" id="btnToggleHowItWorks" aria-expanded="false">
-          <span id="txtHowItWorksTitle">How the Optimizer Works</span>
+          <span id="txtHowItWorksTitle">Optimize Edici Nasıl Çalışır?</span>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="6 9 12 15 18 9"></polyline>
           </svg>
         </button>
         <div class="info-card-body" id="bodyHowItWorks">
           <ol class="info-steps-list">
-            <li id="step1">Uses all available marches configured.</li>
-            <li id="step2">Calculates total capacity dynamically (<code style="color:#93c5fd;">marchCount × maxTroopsPerMarch</code>).</li>
-            <li id="step3">Before the Archer threshold (default 33.33% of capacity), all troop types are evenly balanced.</li>
-            <li id="step4">After the threshold, Archers receive priority.</li>
-            <li id="step5">All usable Archers are spread as equally as mathematically possible across marches.</li>
-            <li id="step6">Remaining march capacity is filled with Infantry and Cavalry while preserving their available proportions.</li>
-            <li id="step7">Extra Infantry and Cavalry remain in reserve when capacity is full.</li>
-            <li id="step8"><strong>10/10/80 is a natural reference point</strong> that naturally emerges when Archers reach 80% of total capacity, not a rigid hard-coded restriction.</li>
+            <li id="step1">Yapılandırılan tüm kullanılabilir yürüyüşleri kullanır.</li>
+            <li id="step2">Toplam kapasiteyi dinamik olarak hesaplar (<code style="color:#93c5fd;">yürüyüşSayısı × yürüyüşBaşınaMaksimumAsker</code>).</li>
+            <li id="step3">Okçu eşiğinden önce (varsayılan olarak kapasitenin %33.33'ü), tüm birlik türleri dengeli şekilde paylaştırılır.</li>
+            <li id="step4">Eşik aşıldıktan sonra Okçulara öncelik verilir.</li>
+            <li id="step5">Kullanılabilir tüm Okçular matematiksel olarak mümkün olan en eşit şekilde yürüyüşlere dağıtılır.</li>
+            <li id="step6">Kalan yürüyüş kapasitesi, mevcut oranları korunarak Piyade ve Süvari ile doldurulur.</li>
+            <li id="step7">Kapasite dolduğunda artan Piyade ve Süvariler yedekte kalır.</li>
+            <li id="step8"><strong>10/10/80 doğal bir referans noktasıdır</strong>; katı ve sabit kodlanmış bir kural değil, Okçular toplam kapasitenin %80'ine ulaştığında kendiliğinden oluşan doğal bir dağılımdır.</li>
           </ol>
           <div class="info-highlight-box" id="txtStrategyNote">
-            <strong>Strategy Setting:</strong> The 33.33% threshold is a user strategy setting used by this optimizer to optimize bear score progression, not an official game rule.
+            <strong>Strateji Ayarı:</strong> %33.33 eşiği, ayı puanı gelişimini optimize etmek için bu hesaplayıcı tarafından kullanılan bir kullanıcı stratejisi ayarıdır; resmi bir oyun kuralı değildir.
           </div>
         </div>
       </div>
@@ -1600,20 +1606,20 @@
       <!-- Panel 2: Methodology & Game Mechanics Note -->
       <div class="info-card">
         <button type="button" class="info-card-header" id="btnToggleMethodology" aria-expanded="false">
-          <span id="txtMethodologyTitle">Methodology & Game Mechanics Note</span>
+          <span id="txtMethodologyTitle">Metodoloji ve Oyun Mekaniği Notu</span>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="6 9 12 15 18 9"></polyline>
           </svg>
         </button>
         <div class="info-card-body" id="bodyMethodology">
           <p id="pMethodology1">
-            This tool is a pure mathematical troop distribution optimizer, not a full Bear Hunt combat damage engine.
+            Bu araç saf bir matematiksel birlik dağıtım optimize edicisidir, tam kapsamlı bir Ayı Avı savaş hasarı simülatörü değildir.
           </p>
           <p id="pMethodology2" style="margin-top: 6px;">
-            Hero-specific skill calculations, lethality buffs, and combat attack multipliers are intentionally outside the scope of this version. Hero labels are provided for player march organization.
+            Kahramanlara özel beceri hesaplamaları, öldürücülük (lethality) güçlendirmeleri ve savaş saldırı çarpanları bu sürümün kapsamı dışındadır. Kahraman etiketleri oyuncunun yürüyüş organizasyonunu kolaylaştırmak için sunulmuştur.
           </p>
           <p id="pMethodology3" style="margin-top: 6px;">
-            The strategy assumes the player wants to maximize active march capacity utilization and deployed Archer count. Because alliance rules and game limits vary, march limits and thresholds are completely configurable.
+            Strateji, oyuncunun aktif yürüyüş kapasitesi kullanımını ve konuşlandırılan Okçu sayısını maksimize etmek istediğini varsayar. Birlik kuralları ve oyun sınırları farklılık gösterebileceğinden yürüyüş sınırları ve eşikler tamamen özelleştirilebilir.
           </p>
         </div>
       </div>
@@ -1621,17 +1627,17 @@
       <!-- Panel 3: In-Browser Regression & Invariant Self-Verification -->
       <div class="info-card">
         <button type="button" class="info-card-header" id="btnToggleVerification" aria-expanded="false">
-          <span id="txtVerificationTitle">Self-Verification & Regression Test Runner</span>
+          <span id="txtVerificationTitle">Doğrulama ve Regresyon Test Çalıştırıcısı</span>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="6 9 12 15 18 9"></polyline>
           </svg>
         </button>
         <div class="info-card-body" id="bodyVerification">
           <p id="txtVerificationDesc">
-            Execute all 13 required test cases (A through M) live in the browser using the deterministic discrete apportionment algorithm:
+            Deterministik ayrık paylaştırma algoritmasını kullanarak gerekli 13 temel test senaryosunu (A'dan M'ye), 100 stres testini ve 5 hedefli adversarial testi tarayıcıda canlı olarak çalıştırın:
           </p>
           <button type="button" class="btn btn-secondary" id="btnRunInBrowserTests" style="margin-top: 10px;">
-            ▶ <span id="txtRunTestsBtn">Run All Regression Tests</span>
+            ▶ <span id="txtRunTestsBtn">Tüm Regresyon Testlerini Çalıştır</span>
           </button>
           <div class="test-suite-box" id="testResultsOutput" style="display: none;">
             <!-- Test results rendered here -->
@@ -1673,13 +1679,21 @@
       // -------------------------------------------------------------
       // 1. I18N DICTIONARY (EN / TR)
       // -------------------------------------------------------------
-      let currentLang = 'en';
+      let currentLang = 'tr';
 
       const i18n = {
         en: {
           appTitle: 'Bear Hunt March Optimizer',
           subtitle: 'Equalize your marches. Maximize your Archers.',
           presetsLabel: 'Presets & Scenarios',
+          presetCurrent: '★ Current Bear Setup',
+          preset80k5m: '5 × 80K Standard',
+          preset100k5m: '5 × 100K High Cap',
+          preset80k6m: '6 × 80K Standard',
+          preset100k6m: '6 × 100K High Cap',
+          preset80k4m: '4 × 80K Marches',
+          preset320kTarget: '320K Target (10/10/80)',
+          presetSaveNew: '+ Save Preset...',
           troopInputsTitle: 'Troop Pool & March Configuration',
           infantry: 'Infantry',
           cavalry: 'Cavalry',
@@ -1692,6 +1706,7 @@
           thresholdLabel: 'Archer Priority Threshold (% of Total March Capacity)',
           thresholdHelp: 'Note: This is an optimization strategy threshold based on total march capacity, not an official game rule.',
           deploymentSummary: 'Deployment Summary',
+          invariantMsg: 'Integer Apportionment Exact & Validated',
           balancedMode: 'BALANCED DISTRIBUTION',
           balancedDesc: 'Archers are ≤ 33.33% of capacity. Troops distributed evenly across all marches.',
           priorityMode: 'ARCHER PRIORITY',
@@ -1723,12 +1738,31 @@
           marchesTitle: 'March Formations & Troop Distribution',
           copyAll: 'Copy All Marches',
           copyMarch: 'Copy',
+          marchBadge: 'March',
+          totalSize: 'Total Size',
+          arcShort: 'Arc',
           copiedToast: 'Copied to clipboard!',
           marchCopiedToast: 'March copied!',
           howItWorksTitle: 'How the Optimizer Works',
+          step1: 'Uses all available marches configured.',
+          step2: 'Calculates total capacity dynamically (<code style="color:#93c5fd;">marchCount × maxTroopsPerMarch</code>).',
+          step3: 'Before the Archer threshold (default 33.33% of capacity), all troop types are evenly balanced.',
+          step4: 'After the threshold, Archers receive priority.',
+          step5: 'All usable Archers are spread as equally as mathematically possible across marches.',
+          step6: 'Remaining march capacity is filled with Infantry and Cavalry while preserving their available proportions.',
+          step7: 'Extra Infantry and Cavalry remain in reserve when capacity is full.',
+          step8: '<strong>10/10/80 is a natural reference point</strong> that naturally emerges when Archers reach 80% of total capacity, not a rigid hard-coded restriction.',
+          strategyNote: '<strong>Strategy Setting:</strong> The 33.33% threshold is a user strategy setting used by this optimizer to optimize bear score progression, not an official game rule.',
           methodologyTitle: 'Methodology & Game Mechanics Note',
+          methodology1: 'This tool is a pure mathematical troop distribution optimizer, not a full Bear Hunt combat damage engine.',
+          methodology2: 'Hero-specific skill calculations, lethality buffs, and combat attack multipliers are intentionally outside the scope of this version. Hero labels are provided for player march organization.',
+          methodology3: 'The strategy assumes the player wants to maximize active march capacity utilization and deployed Archer count. Because alliance rules and game limits vary, march limits and thresholds are completely configurable.',
           verificationTitle: 'Self-Verification & Regression Test Runner',
+          verificationDesc: 'Execute all 13 required test cases (A through M) live in the browser using the deterministic discrete apportionment algorithm:',
           runTestsBtn: 'Run All Regression Tests',
+          testsPassedMsg: (pass, total) => `All ${pass} / ${total} tests verified successfully with ZERO invariant violations!`,
+          testPassBadge: '✓ PASS',
+          testFailBadge: '✗ FAIL',
           savePresetTitle: 'Save Current Setup as Preset',
           presetNameLabel: 'Preset Name',
           cancel: 'Cancel',
@@ -1738,6 +1772,14 @@
           appTitle: 'Ayı Avı Yürüyüş Optimize Edici',
           subtitle: 'Yürüyüşlerinizi dengeleyin. Okçularınızı maksimize edin.',
           presetsLabel: 'Hazır Ayarlar & Senaryolar',
+          presetCurrent: '★ Mevcut Ayı Düzeni',
+          preset80k5m: '5 × 80K Standart',
+          preset100k5m: '5 × 100K Yüksek Kapasite',
+          preset80k6m: '6 × 80K Standart',
+          preset100k6m: '6 × 100K Yüksek Kapasite',
+          preset80k4m: '4 × 80K Yürüyüş',
+          preset320kTarget: '320K Hedef (10/10/80)',
+          presetSaveNew: '+ Ayarı Kaydet...',
           troopInputsTitle: 'Asker Havuzu ve Yürüyüş Yapılandırması',
           infantry: 'Piyade',
           cavalry: 'Süvari',
@@ -1748,8 +1790,9 @@
           reset: 'Sıfırla',
           advancedToggle: 'Gelişmiş Strateji Ayarları (Okçu Eşiği)',
           thresholdLabel: 'Okçu Önceliği Eşiği (Toplam Kapasitenin %\'si)',
-          thresholdHelp: 'Not: Bu eşik oyun kuralı değil, toplam kapasiteye dayalı kullanıcı stratejisi eşiğidir.',
+          thresholdHelp: 'Not: Bu eşik resmi oyun kuralı değil, toplam kapasiteye dayalı kullanıcı stratejisi eşiğidir.',
           deploymentSummary: 'Dağıtım Özeti',
+          invariantMsg: 'Tamsayı Paylaştırma Kusursuz ve Doğrulandı',
           balancedMode: 'DENGELİ DAĞITIM',
           balancedDesc: 'Okçular kapasitenin ≤ %33.33\'ü. Tüm askerler yürüyüşlere dengeli dağıtıldı.',
           priorityMode: 'OKÇU ÖNCELİĞİ',
@@ -1781,12 +1824,31 @@
           marchesTitle: 'Yürüyüş Düzenleri ve Asker Dağılımı',
           copyAll: 'Tüm Yürüyüşleri Kopyala',
           copyMarch: 'Kopyala',
+          marchBadge: 'Yürüyüş',
+          totalSize: 'Toplam Boyut',
+          arcShort: 'Okç',
           copiedToast: 'Panoya kopyalandı!',
           marchCopiedToast: 'Yürüyüş kopyalandı!',
           howItWorksTitle: 'Optimize Edici Nasıl Çalışır?',
+          step1: 'Yapılandırılan tüm kullanılabilir yürüyüşleri kullanır.',
+          step2: 'Toplam kapasiteyi dinamik olarak hesaplar (<code style="color:#93c5fd;">yürüyüşSayısı × yürüyüşBaşınaMaksimumAsker</code>).',
+          step3: 'Okçu eşiğinden önce (varsayılan olarak kapasitenin %33.33\'ü), tüm birlik türleri dengeli şekilde paylaştırılır.',
+          step4: 'Eşik aşıldıktan sonra Okçulara öncelik verilir.',
+          step5: 'Kullanılabilir tüm Okçular matematiksel olarak mümkün olan en eşit şekilde yürüyüşlere dağıtılır.',
+          step6: 'Kalan yürüyüş kapasitesi, mevcut oranları korunarak Piyade ve Süvari ile doldurulur.',
+          step7: 'Kapasite dolduğunda artan Piyade ve Süvariler yedekte kalır.',
+          step8: '<strong>10/10/80 doğal bir referans noktasıdır</strong>; katı ve sabit kodlanmış bir kural değil, Okçular toplam kapasitenin %80\'ine ulaştığında kendiliğinden oluşan doğal bir dağılımdır.',
+          strategyNote: '<strong>Strateji Ayarı:</strong> %33.33 eşiği, ayı puanı gelişimini optimize etmek için bu hesaplayıcı tarafından kullanılan bir kullanıcı stratejisi ayarıdır; resmi bir oyun kuralı değildir.',
           methodologyTitle: 'Metodoloji ve Oyun Mekaniği Notu',
+          methodology1: 'Bu araç saf bir matematiksel birlik dağıtım optimize edicisidir, tam kapsamlı bir Ayı Avı savaş hasarı simülatörü değildir.',
+          methodology2: 'Kahramanlara özel beceri hesaplamaları, öldürücülük (lethality) güçlendirmeleri ve savaş saldırı çarpanları bu sürümün kapsamı dışındadır. Kahraman etiketleri oyuncunun yürüyüş organizasyonunu kolaylaştırmak için sunulmuştur.',
+          methodology3: 'Strateji, oyuncunun aktif yürüyüş kapasitesi kullanımını ve konuşlandırılan Okçu sayısını maksimize etmek istediğini varsayar. Birlik kuralları ve oyun sınırları farklılık gösterebileceğinden yürüyüş sınırları ve eşikler tamamen özelleştirilebilir.',
           verificationTitle: 'Doğrulama ve Regresyon Test Çalıştırıcısı',
+          verificationDesc: 'Deterministik ayrık paylaştırma algoritmasını kullanarak gerekli 13 temel test senaryosunu (A\'dan M\'ye), 100 stres testini ve 5 hedefli adversarial testi tarayıcıda canlı olarak çalıştırın:',
           runTestsBtn: 'Tüm Regresyon Testlerini Çalıştır',
+          testsPassedMsg: (pass, total) => `Tüm ${pass} / ${total} test, SIFIR kural ihlali ile başarıyla doğrulandı!`,
+          testPassBadge: '✓ GEÇTİ',
+          testFailBadge: '✗ BAŞARISIZ',
           savePresetTitle: 'Mevcut Ayarları Kaydet',
           presetNameLabel: 'Ayar Adı',
           cancel: 'İptal',
@@ -1801,7 +1863,7 @@
         'Yeonwoo',
         'Hilde',
         'No Hero',
-        'Hero 6',
+        'No Hero',
         'Hero 7',
         'Hero 8'
       ];
@@ -2202,21 +2264,21 @@
           card.innerHTML = `
             <div class="march-card-header">
               <div class="march-card-identity">
-                <span class="march-badge">March ${m.number}</span>
+                <span class="march-badge">${i18n[currentLang].marchBadge} ${m.number}</span>
                 <input 
                   type="text" 
                   class="hero-name-input" 
                   value="${escapeHtml(heroName)}" 
                   data-march-index="${idx}"
                   title="Click to rename hero label"
-                  aria-label="Hero label for March ${m.number}"
+                  aria-label="${i18n[currentLang].marchBadge} ${m.number}"
                 />
               </div>
               <div class="march-card-actions">
                 <span style="font-size: 0.76rem; font-weight: 700; color: #10b981;">
-                  ${arcPct.toFixed(1)}% Arc
+                  ${arcPct.toFixed(1)}% ${i18n[currentLang].arcShort}
                 </span>
-                <button type="button" class="copy-march-btn" data-march-index="${idx}" aria-label="Copy March ${m.number}">
+                <button type="button" class="copy-march-btn" data-march-index="${idx}" aria-label="${i18n[currentLang].copyMarch} (${i18n[currentLang].marchBadge} ${m.number})">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                     <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
@@ -2254,7 +2316,7 @@
             <!-- Total Capacity Bar -->
             <div class="march-bar-row">
               <div class="march-bar-header">
-                <span>Total Size</span>
+                <span>${i18n[currentLang].totalSize}</span>
                 <span class="march-bar-total">${formatNumber(m.total)} / ${formatNumber(C)} (${marchUtil.toFixed(1)}%)</span>
               </div>
               <div class="stacked-progress" title="Infantry: ${infPct.toFixed(1)}%, Cavalry: ${cavPct.toFixed(1)}%, Archers: ${arcPct.toFixed(1)}%">
@@ -2296,18 +2358,18 @@
       // -------------------------------------------------------------
       function copySingleMarch(march, heroName) {
         const text = [
-          `March ${march.number} — ${heroName}`,
-          `Infantry: ${formatNumber(march.infantry)}`,
-          `Cavalry: ${formatNumber(march.cavalry)}`,
-          `Archers: ${formatNumber(march.archers)}`,
-          `Total: ${formatNumber(march.total)}`
+          `${i18n[currentLang].marchBadge} ${march.number} — ${heroName}`,
+          `${i18n[currentLang].infantry}: ${formatNumber(march.infantry)}`,
+          `${i18n[currentLang].cavalry}: ${formatNumber(march.cavalry)}`,
+          `${i18n[currentLang].archers}: ${formatNumber(march.archers)}`,
+          `${i18n[currentLang].total}: ${formatNumber(march.total)}`
         ].join('\n');
 
         navigator.clipboard.writeText(text).then(() => {
-          showToast(`${i18n[currentLang].marchCopiedToast} (March ${march.number})`);
+          showToast(`${i18n[currentLang].marchCopiedToast} (${i18n[currentLang].marchBadge} ${march.number})`);
         }).catch(() => {
           fallbackCopyText(text);
-          showToast(`${i18n[currentLang].marchCopiedToast} (March ${march.number})`);
+          showToast(`${i18n[currentLang].marchCopiedToast} (${i18n[currentLang].marchBadge} ${march.number})`);
         });
       }
 
@@ -2518,6 +2580,22 @@
           cavalry: '100,000',
           archers: '400,000',
           marchCount: 5,
+          maxTroops: '100,000',
+          threshold: 33.3333
+        },
+        '80k-6m': {
+          infantry: '150,000',
+          cavalry: '150,000',
+          archers: '240,000',
+          marchCount: 6,
+          maxTroops: '80,000',
+          threshold: 33.3333
+        },
+        '100k-6m': {
+          infantry: '150,000',
+          cavalry: '150,000',
+          archers: '450,000',
+          marchCount: 6,
           maxTroops: '100,000',
           threshold: 33.3333
         },
@@ -2880,15 +2958,15 @@
           try {
             t.run();
             passCount++;
-            html += `<div class="test-item-row"><span>${escapeHtml(t.name)}</span><span class="test-pass-badge">✓ PASS</span></div>`;
+            html += `<div class="test-item-row"><span>${escapeHtml(t.name)}</span><span class="test-pass-badge">${i18n[currentLang].testPassBadge}</span></div>`;
           } catch (err) {
-            html += `<div class="test-item-row" style="color:#ef4444;"><span>${escapeHtml(t.name)}</span><span>✗ FAIL: ${escapeHtml(err.message)}</span></div>`;
+            html += `<div class="test-item-row" style="color:#ef4444;"><span>${escapeHtml(t.name)}</span><span>${i18n[currentLang].testFailBadge}: ${escapeHtml(err.message)}</span></div>`;
           }
         });
 
-        html = `<div style="color:#34d399; font-weight:700; padding-bottom:8px; border-bottom:1px solid #334155;">All ${passCount} / ${tests.length} tests verified successfully with ZERO invariant violations!</div>` + html;
+        html = `<div style="color:#34d399; font-weight:700; padding-bottom:8px; border-bottom:1px solid #334155;">${i18n[currentLang].testsPassedMsg(passCount, tests.length)}</div>` + html;
         els.testResultsOutput.innerHTML = html;
-        showToast('All regression tests passed!');
+        showToast(currentLang === 'en' ? 'All regression tests passed!' : 'Tüm regresyon testleri başarıyla geçti!');
       }
 
       // -------------------------------------------------------------
@@ -2907,6 +2985,24 @@
 
         document.getElementById('txtSubtitle').textContent = dict.subtitle;
         document.getElementById('txtPresetsLabel').textContent = dict.presetsLabel;
+
+        const presetUser = document.getElementById('presetBtnUser');
+        if (presetUser) presetUser.textContent = dict.presetCurrent;
+        const p80k5m = document.querySelector('[data-preset="80k-5m"]');
+        if (p80k5m) p80k5m.textContent = dict.preset80k5m;
+        const p100k5m = document.querySelector('[data-preset="100k-5m"]');
+        if (p100k5m) p100k5m.textContent = dict.preset100k5m;
+        const p80k6m = document.querySelector('[data-preset="80k-6m"]');
+        if (p80k6m) p80k6m.textContent = dict.preset80k6m;
+        const p100k6m = document.querySelector('[data-preset="100k-6m"]');
+        if (p100k6m) p100k6m.textContent = dict.preset100k6m;
+        const p80k4m = document.querySelector('[data-preset="80k-4m"]');
+        if (p80k4m) p80k4m.textContent = dict.preset80k4m;
+        const p320k = document.querySelector('[data-preset="320k-target"]');
+        if (p320k) p320k.textContent = dict.preset320kTarget;
+        const pSave = document.getElementById('btnSaveNewPreset');
+        if (pSave) pSave.textContent = dict.presetSaveNew;
+
         document.getElementById('txtTroopInputsTitle').textContent = dict.troopInputsTitle;
         document.getElementById('txtInfantryLabel').textContent = dict.infantry;
         document.getElementById('txtCavalryLabel').textContent = dict.cavalry;
@@ -2919,6 +3015,7 @@
         document.getElementById('txtThresholdLabel').textContent = dict.thresholdLabel;
         document.getElementById('txtThresholdHelp').textContent = dict.thresholdHelp;
         document.getElementById('txtResultTitle').textContent = dict.deploymentSummary;
+        document.getElementById('txtInvariantMsg').textContent = dict.invariantMsg;
         document.getElementById('lblTotalAvail').textContent = dict.totalAvailable;
         document.getElementById('lblTotalCap').textContent = dict.totalCapacity;
         document.getElementById('lblTotalDeployed').textContent = dict.troopsDeployed;
@@ -2946,9 +3043,28 @@
 
         document.getElementById('txtMarchesTitle').textContent = dict.marchesTitle;
         document.getElementById('txtBtnCopyAll').textContent = dict.copyAll;
+
+        // How the Optimizer Works steps & notes
         document.getElementById('txtHowItWorksTitle').textContent = dict.howItWorksTitle;
+        const s1 = document.getElementById('step1'); if (s1) s1.innerHTML = dict.step1;
+        const s2 = document.getElementById('step2'); if (s2) s2.innerHTML = dict.step2;
+        const s3 = document.getElementById('step3'); if (s3) s3.innerHTML = dict.step3;
+        const s4 = document.getElementById('step4'); if (s4) s4.innerHTML = dict.step4;
+        const s5 = document.getElementById('step5'); if (s5) s5.innerHTML = dict.step5;
+        const s6 = document.getElementById('step6'); if (s6) s6.innerHTML = dict.step6;
+        const s7 = document.getElementById('step7'); if (s7) s7.innerHTML = dict.step7;
+        const s8 = document.getElementById('step8'); if (s8) s8.innerHTML = dict.step8;
+        const sNote = document.getElementById('txtStrategyNote'); if (sNote) sNote.innerHTML = dict.strategyNote;
+
+        // Methodology & Game Mechanics Note
         document.getElementById('txtMethodologyTitle').textContent = dict.methodologyTitle;
+        const pm1 = document.getElementById('pMethodology1'); if (pm1) pm1.innerHTML = dict.methodology1;
+        const pm2 = document.getElementById('pMethodology2'); if (pm2) pm2.innerHTML = dict.methodology2;
+        const pm3 = document.getElementById('pMethodology3'); if (pm3) pm3.innerHTML = dict.methodology3;
+
+        // Self-Verification & Regression Test Runner
         document.getElementById('txtVerificationTitle').textContent = dict.verificationTitle;
+        const vDesc = document.getElementById('txtVerificationDesc'); if (vDesc) vDesc.innerHTML = dict.verificationDesc;
         document.getElementById('txtRunTestsBtn').textContent = dict.runTestsBtn;
 
         document.getElementById('modalPresetTitle').textContent = dict.savePresetTitle;

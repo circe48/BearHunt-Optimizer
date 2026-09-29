@@ -238,6 +238,14 @@ console.assert(tG.marches.length === 4, 'Test G Length');
 console.assert(tG.marches.every(m => m.total === 80000), 'Test G March Sizes');
 console.log("Test G (4 Marches) passed!");
 
+// Test G2 (6 Marches x 80K)
+const tG2 = optimizeMarches({ infantry: 150000, cavalry: 150000, archers: 240000, marchCount: 6, maxTroopsPerMarch: 80000 });
+console.assert(tG2.totalCapacity === 480000, 'Test G2 Capacity');
+console.assert(tG2.marches.length === 6, 'Test G2 Length');
+console.assert(tG2.marches.every(m => m.total === 80000), 'Test G2 March Sizes');
+console.assert(tG2.marches.every(m => m.archers === 40000), 'Test G2 March Archers');
+console.log("Test G2 (6 Marches x 80K) passed!");
+
 // Test H
 const tH = optimizeMarches({ infantry: 20000, cavalry: 20000, archers: 40000, marchCount: 1, maxTroopsPerMarch: 80000 });
 console.assert(tH.totalCapacity === 80000, 'Test H Capacity');
