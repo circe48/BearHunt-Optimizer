@@ -327,6 +327,54 @@
       background: var(--bg-card-hover);
     }
 
+    /* Custom Capacities Panel */
+    .custom-caps-wrapper {
+      margin-top: 14px;
+      padding: 12px;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      transition: all 0.2s ease;
+    }
+
+    .custom-caps-wrapper:hover {
+      border-color: rgba(59, 130, 246, 0.4);
+    }
+
+    .custom-caps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .custom-cap-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .custom-cap-item-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #93c5fd;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .custom-cap-input {
+      height: 38px;
+      padding: 0 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-align: right;
+    }
+
     .actions-row {
       display: flex;
       gap: 10px;
@@ -1312,6 +1360,30 @@
 
       </div>
 
+      <!-- Custom Per-March Capacities Toggle & Panel -->
+      <div class="custom-caps-wrapper">
+        <label class="custom-toggle-label" style="display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none;">
+          <input type="checkbox" id="chkUseCustomCapacities" style="width: 17px; height: 17px; accent-color: #3b82f6; cursor: pointer;">
+          <span style="font-size: 0.86rem; font-weight: 600; color: #93c5fd;" id="txtCustomCapsToggle">
+            Customize Individual March Capacities (No-Hero Marches)
+          </span>
+        </label>
+        
+        <div id="customCapacitiesPanel" style="display: none; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border-subtle);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
+            <span style="font-size: 0.78rem; color: var(--text-dim);" id="txtCustomCapsHelp">
+              Set specific troop capacity for each march (e.g. 71,800 for 5th march without hero).
+            </span>
+            <button type="button" id="btnResetCapsToDefault" class="preset-pill" style="padding: 3px 10px; font-size: 0.72rem;">
+              <span id="txtBtnResetCaps">Sync with Max Troops</span>
+            </button>
+          </div>
+          <div id="customCapacitiesList" class="custom-caps-grid">
+            <!-- Injected dynamically by JS -->
+          </div>
+        </div>
+      </div>
+
       <!-- Action Buttons -->
       <div class="actions-row">
         <button type="button" class="btn btn-primary" id="btnCalculate">
@@ -1686,7 +1758,7 @@
           appTitle: 'Bear Hunt March Optimizer',
           subtitle: 'Equalize your marches. Maximize your Archers.',
           presetsLabel: 'Presets & Scenarios',
-          presetCurrent: '★ Current Bear Setup',
+          presetCurrent: '★ Current Setup (4×80K + 71.8K)',
           preset80k5m: '5 × 80K Standard',
           preset100k5m: '5 × 100K High Cap',
           preset80k6m: '6 × 80K Standard',
@@ -1700,6 +1772,10 @@
           archers: 'Archers',
           marchesAvailable: 'Marches Available',
           maxTroopsPerMarch: 'Max Troops / March',
+          customCapsToggle: 'Customize Individual March Capacities (No-Hero Marches)',
+          customCapsHelp: 'Set specific troop capacity for each march (e.g. 71,800 for 5th march without hero).',
+          btnResetCaps: 'Sync with Max Troops',
+          marchCapLabel: 'March %d Capacity',
           calculate: 'Calculate',
           reset: 'Reset',
           advancedToggle: 'Advanced Strategy Settings (Archer Threshold)',
@@ -1772,7 +1848,7 @@
           appTitle: 'Ayı Avı Yürüyüş Optimize Edici',
           subtitle: 'Yürüyüşlerinizi dengeleyin. Okçularınızı maksimize edin.',
           presetsLabel: 'Hazır Ayarlar & Senaryolar',
-          presetCurrent: '★ Mevcut Ayı Düzeni',
+          presetCurrent: '★ Mevcut Düzen (4×80K + 71.8K)',
           preset80k5m: '5 × 80K Standart',
           preset100k5m: '5 × 100K Yüksek Kapasite',
           preset80k6m: '6 × 80K Standart',
@@ -1786,6 +1862,10 @@
           archers: 'Okçu',
           marchesAvailable: 'Kullanılabilir Yürüyüş',
           maxTroopsPerMarch: 'Yürüyüş Başına Maksimum Asker',
+          customCapsToggle: 'Bireysel Yürüyüş Kapasitelerini Özelleştir (Herosuz vb.)',
+          customCapsHelp: 'Her yürüyüşe özel asker tavanı belirleyin (örn. Herosuz 5. yürüyüş için 71.800).',
+          btnResetCaps: 'Maksimum Asker ile Eşitle',
+          marchCapLabel: '%d. Yürüyüş Kapasitesi',
           calculate: 'Hesapla',
           reset: 'Sıfırla',
           advancedToggle: 'Gelişmiş Strateji Ayarları (Okçu Eşiği)',
@@ -1923,6 +2003,38 @@
       }
 
       /**
+       * Water-filling discrete integer apportionment with upper bounds.
+       */
+      function computeBoundedTargets(totalToDistribute, bounds) {
+        const M = bounds.length;
+        const target = Math.min(totalToDistribute, bounds.reduce((a, b) => a + b, 0));
+        const res = new Array(M).fill(0);
+        let remaining = target;
+        let active = Array.from({ length: M }, (_, i) => i);
+        while (active.length > 0 && remaining > 0) {
+          const share = remaining / active.length;
+          const capped = active.filter(i => bounds[i] <= share);
+          if (capped.length > 0) {
+            for (const i of capped) {
+              res[i] = bounds[i];
+              remaining -= bounds[i];
+            }
+            active = active.filter(i => bounds[i] > share);
+          } else {
+            const base = Math.floor(remaining / active.length);
+            const rem = remaining % active.length;
+            for (let k = 0; k < active.length; k++) {
+              const i = active[k];
+              res[i] = base + (k < rem ? 1 : 0);
+            }
+            remaining = 0;
+            break;
+          }
+        }
+        return res;
+      }
+
+      /**
        * Pure optimization function
        */
       function optimizeMarches({
@@ -1931,16 +2043,29 @@
         archers = 0,
         marchCount = 5,
         maxTroopsPerMarch = 80000,
+        customCapacities = null,
         archerThreshold = 100 / 3
       }) {
         const inf = Math.max(0, Math.floor(Number(infantry) || 0));
         const cav = Math.max(0, Math.floor(Number(cavalry) || 0));
         const arc = Math.max(0, Math.floor(Number(archers) || 0));
-        const M = Math.max(1, Math.floor(Number(marchCount) || 1));
-        const C = Math.max(1, Math.floor(Number(maxTroopsPerMarch) || 1));
+        let capacities;
+        let isUniform = true;
+
+        if (Array.isArray(customCapacities) && customCapacities.length > 0) {
+          capacities = customCapacities.map(c => Math.max(1, Math.floor(Number(c) || 1)));
+          isUniform = capacities.every(c => c === capacities[0]);
+        } else {
+          const M_val = Math.max(1, Math.floor(Number(marchCount) || 1));
+          const C_val = Math.max(1, Math.floor(Number(maxTroopsPerMarch) || 1));
+          capacities = new Array(M_val).fill(C_val);
+        }
+
+        const M = capacities.length;
+        const C = capacities[0];
         const threshPct = Math.max(0, Math.min(100, Number(archerThreshold) || (100 / 3)));
 
-        const totalCapacity = M * C;
+        const totalCapacity = capacities.reduce((a, b) => a + b, 0);
         const totalAvailable = inf + cav + arc;
         const thresholdArchers = totalCapacity * (threshPct / 100);
 
@@ -1978,42 +2103,92 @@
         const reserveCavalry = cav - deployedCavalry;
         const totalReserve = reserveInfantry + reserveCavalry + reserveArchers;
 
-        // Integer Apportionment across M marches
-        const deployedTypes = [deployedInfantry, deployedCavalry, deployedArchers];
-        const baseTypes = deployedTypes.map(d => Math.floor(d / M));
-        const remTypes = deployedTypes.map(d => d % M);
-
-        const baseMarchTotal = Math.floor(totalDeployed / M);
-        const remMarchTotal = totalDeployed % M;
-
-        const baseSum = baseTypes[0] + baseTypes[1] + baseTypes[2];
-        const K = baseMarchTotal - baseSum;
-
-        const colTargets = [];
-        for (let i = 0; i < M; i++) {
-          colTargets.push(i < remMarchTotal ? K + 1 : K);
-        }
-
-        const matrix = solveBinaryMatrix(remTypes, colTargets);
-
         const marches = [];
-        for (let i = 0; i < M; i++) {
-          const mInf = baseTypes[0] + matrix[0][i];
-          const mCav = baseTypes[1] + matrix[1][i];
-          const mArc = baseTypes[2] + matrix[2][i];
-          const mTotal = mInf + mCav + mArc;
-          marches.push({
-            number: i + 1,
-            infantry: mInf,
-            cavalry: mCav,
-            archers: mArc,
-            total: mTotal,
-            capacity: C,
-            utilizationPct: C > 0 ? (mTotal / C) * 100 : 0,
-            archerPct: mTotal > 0 ? (mArc / mTotal) * 100 : 0,
-            infantryPct: mTotal > 0 ? (mInf / mTotal) * 100 : 0,
-            cavalryPct: mTotal > 0 ? (mCav / mTotal) * 100 : 0
-          });
+
+        if (isUniform) {
+          // Integer Apportionment across uniform marches
+          const deployedTypes = [deployedInfantry, deployedCavalry, deployedArchers];
+          const baseTypes = deployedTypes.map(d => Math.floor(d / M));
+          const remTypes = deployedTypes.map(d => d % M);
+
+          const baseMarchTotal = Math.floor(totalDeployed / M);
+          const remMarchTotal = totalDeployed % M;
+
+          const baseSum = baseTypes[0] + baseTypes[1] + baseTypes[2];
+          const K = baseMarchTotal - baseSum;
+
+          const colTargets = [];
+          for (let i = 0; i < M; i++) {
+            colTargets.push(i < remMarchTotal ? K + 1 : K);
+          }
+
+          const matrix = solveBinaryMatrix(remTypes, colTargets);
+
+          for (let i = 0; i < M; i++) {
+            const mInf = baseTypes[0] + matrix[0][i];
+            const mCav = baseTypes[1] + matrix[1][i];
+            const mArc = baseTypes[2] + matrix[2][i];
+            const mTotal = mInf + mCav + mArc;
+            marches.push({
+              number: i + 1,
+              infantry: mInf,
+              cavalry: mCav,
+              archers: mArc,
+              total: mTotal,
+              capacity: capacities[i],
+              utilizationPct: capacities[i] > 0 ? (mTotal / capacities[i]) * 100 : 0,
+              archerPct: mTotal > 0 ? (mArc / mTotal) * 100 : 0,
+              infantryPct: mTotal > 0 ? (mInf / mTotal) * 100 : 0,
+              cavalryPct: mTotal > 0 ? (mCav / mTotal) * 100 : 0
+            });
+          }
+        } else {
+          // Integer Apportionment across custom/non-uniform marches
+          const marchTargets = computeBoundedTargets(totalDeployed, capacities);
+          const archersPerMarch = computeBoundedTargets(deployedArchers, marchTargets);
+          const nonArcherTargets = marchTargets.map((t, i) => t - archersPerMarch[i]);
+
+          const totalNonArchers = deployedInfantry + deployedCavalry;
+          const infantryPerMarch = new Array(M).fill(0);
+          const cavalryPerMarch = new Array(M).fill(0);
+
+          if (totalNonArchers > 0) {
+            const exactInf = nonArcherTargets.map(n => (n * deployedInfantry) / totalNonArchers);
+            const baseInf = exactInf.map(e => Math.floor(e));
+            const remInf = exactInf.map((e, idx) => ({ idx, rem: e - Math.floor(e) }));
+            
+            let allocatedInf = baseInf.reduce((a, b) => a + b, 0);
+            let deficit = deployedInfantry - allocatedInf;
+            
+            remInf.sort((a, b) => b.rem - a.rem || a.idx - b.idx);
+            for (let k = 0; k < deficit; k++) {
+              baseInf[remInf[k].idx]++;
+            }
+            
+            for (let i = 0; i < M; i++) {
+              infantryPerMarch[i] = baseInf[i];
+              cavalryPerMarch[i] = nonArcherTargets[i] - baseInf[i];
+            }
+          }
+
+          for (let i = 0; i < M; i++) {
+            const mInf = infantryPerMarch[i];
+            const mCav = cavalryPerMarch[i];
+            const mArc = archersPerMarch[i];
+            const mTotal = marchTargets[i];
+            marches.push({
+              number: i + 1,
+              infantry: mInf,
+              cavalry: mCav,
+              archers: mArc,
+              total: mTotal,
+              capacity: capacities[i],
+              utilizationPct: capacities[i] > 0 ? (mTotal / capacities[i]) * 100 : 0,
+              archerPct: mTotal > 0 ? (mArc / mTotal) * 100 : 0,
+              infantryPct: mTotal > 0 ? (mInf / mTotal) * 100 : 0,
+              cavalryPct: mTotal > 0 ? (mCav / mTotal) * 100 : 0
+            });
+          }
         }
 
         // Metrics
@@ -2029,15 +2204,26 @@
         const sumCav = marches.reduce((acc, m) => acc + m.cavalry, 0);
         const sumArc = marches.reduce((acc, m) => acc + m.archers, 0);
         const marchTotals = marches.map(m => m.total);
-        const maxMarch = marchTotals.length > 0 ? Math.max(...marchTotals) : 0;
-        const minMarch = marchTotals.length > 0 ? Math.min(...marchTotals) : 0;
 
         const errors = [];
         if (sumInf !== deployedInfantry) errors.push(`Infantry sum mismatch: ${sumInf} !== ${deployedInfantry}`);
         if (sumCav !== deployedCavalry) errors.push(`Cavalry sum mismatch: ${sumCav} !== ${deployedCavalry}`);
         if (sumArc !== deployedArchers) errors.push(`Archer sum mismatch: ${sumArc} !== ${deployedArchers}`);
-        if (maxMarch > C) errors.push(`March exceeds max capacity: ${maxMarch} > ${C}`);
-        if (maxMarch - minMarch > 1) errors.push(`March difference > 1: max ${maxMarch}, min ${minMarch}`);
+        for (let i = 0; i < M; i++) {
+          if (marches[i].total > capacities[i]) errors.push(`March ${i+1} exceeds capacity: ${marches[i].total} > ${capacities[i]}`);
+        }
+        if (isUniform) {
+          const maxMarch = Math.max(...marchTotals);
+          const minMarch = Math.min(...marchTotals);
+          if (maxMarch - minMarch > 1) errors.push(`March difference > 1: max ${maxMarch}, min ${minMarch}`);
+        } else {
+          const unconstrained = marchTotals.filter((tot, i) => tot < capacities[i]);
+          if (unconstrained.length > 0) {
+            const maxU = Math.max(...unconstrained);
+            const minU = Math.min(...unconstrained);
+            if (maxU - minU > 1) errors.push(`Unconstrained march difference > 1: max ${maxU}, min ${minU}`);
+          }
+        }
 
         return {
           mode,
@@ -2207,11 +2393,71 @@
         btnCancelPreset: document.getElementById('btnCancelPreset'),
         btnConfirmSavePreset: document.getElementById('btnConfirmSavePreset'),
 
+        // Custom capacities controls
+        chkUseCustomCapacities: document.getElementById('chkUseCustomCapacities'),
+        customCapacitiesPanel: document.getElementById('customCapacitiesPanel'),
+        customCapacitiesList: document.getElementById('customCapacitiesList'),
+        btnResetCapsToDefault: document.getElementById('btnResetCapsToDefault'),
+        txtCustomCapsToggle: document.getElementById('txtCustomCapsToggle'),
+        txtCustomCapsHelp: document.getElementById('txtCustomCapsHelp'),
+        txtBtnResetCaps: document.getElementById('txtBtnResetCaps'),
+
         toastContainer: document.getElementById('toastContainer')
       };
 
-      // In-memory heroes mapping
+      // In-memory heroes mapping and custom capacities
       let heroLabels = [...defaultHeroes];
+      let customCapacities = [80000, 80000, 80000, 80000, 71800, 80000, 80000, 80000];
+
+      function renderCustomCapacitiesUI() {
+        if (!els.customCapacitiesPanel || !els.customCapacitiesList) return;
+        const isCustom = els.chkUseCustomCapacities && els.chkUseCustomCapacities.checked;
+        els.customCapacitiesPanel.style.display = isCustom ? 'block' : 'none';
+
+        const count = Math.max(1, Math.min(12, parseInt(els.inputMarchCount.value, 10) || 5));
+        const defaultCap = parseNumber(els.inputMaxTroops.value) || 80000;
+
+        while (customCapacities.length < count) {
+          customCapacities.push(defaultCap);
+        }
+
+        els.customCapacitiesList.innerHTML = '';
+        for (let i = 0; i < count; i++) {
+          const heroName = heroLabels[i] || (i < defaultHeroes.length ? defaultHeroes[i] : `Hero ${i + 1}`);
+          const capVal = customCapacities[i] !== undefined ? customCapacities[i] : defaultCap;
+
+          const item = document.createElement('div');
+          item.className = 'custom-cap-item';
+          item.innerHTML = `
+            <div class="custom-cap-item-title" title="${escapeHtml(heroName)}">
+              #${i + 1} ${escapeHtml(heroName)}
+            </div>
+            <input 
+              type="text" 
+              class="input-field formatted-number custom-cap-input" 
+              inputmode="numeric" 
+              data-cap-index="${i}" 
+              value="${formatNumber(capVal)}"
+              aria-label="March ${i + 1} capacity"
+            />
+          `;
+
+          const inputEl = item.querySelector('.custom-cap-input');
+          inputEl.addEventListener('input', () => {
+            const raw = inputEl.value.replace(/,/g, '').replace(/[^0-9]/g, '');
+            if (!raw) {
+              inputEl.value = '';
+            } else {
+              inputEl.value = Number(raw).toLocaleString('en-US');
+            }
+            customCapacities[i] = parseNumber(inputEl.value) || defaultCap;
+            saveCurrentState();
+            triggerCalculation();
+          });
+
+          els.customCapacitiesList.appendChild(item);
+        }
+      }
 
       // -------------------------------------------------------------
       // 6. TOAST NOTIFICATION HELPER
@@ -2259,7 +2505,8 @@
           const infPct = m.total > 0 ? (m.infantry / m.total) * 100 : 0;
           const cavPct = m.total > 0 ? (m.cavalry / m.total) * 100 : 0;
           const arcPct = m.total > 0 ? (m.archers / m.total) * 100 : 0;
-          const marchUtil = C > 0 ? (m.total / C) * 100 : 0;
+          const marchCap = m.capacity || C;
+          const marchUtil = marchCap > 0 ? (m.total / marchCap) * 100 : 0;
 
           card.innerHTML = `
             <div class="march-card-header">
@@ -2317,7 +2564,7 @@
             <div class="march-bar-row">
               <div class="march-bar-header">
                 <span>${i18n[currentLang].totalSize}</span>
-                <span class="march-bar-total">${formatNumber(m.total)} / ${formatNumber(C)} (${marchUtil.toFixed(1)}%)</span>
+                <span class="march-bar-total">${formatNumber(m.total)} / ${formatNumber(marchCap)} (${marchUtil.toFixed(1)}%)</span>
               </div>
               <div class="stacked-progress" title="Infantry: ${infPct.toFixed(1)}%, Cavalry: ${cavPct.toFixed(1)}%, Archers: ${arcPct.toFixed(1)}%">
                 <div class="stacked-seg infantry" style="width: ${infPct}%;"></div>
@@ -2331,6 +2578,7 @@
           const heroInput = card.querySelector('.hero-name-input');
           heroInput.addEventListener('change', () => {
             heroLabels[idx] = heroInput.value.trim() || `Hero ${idx + 1}`;
+            renderCustomCapacitiesUI();
             saveCurrentState();
           });
 
@@ -2425,12 +2673,22 @@
         const maxTroops = parseNumber(els.inputMaxTroops.value) || 80000;
         const threshold = parseFloat(els.inputThreshold.value) || (100 / 3);
 
+        let customCaps = null;
+        if (els.chkUseCustomCapacities && els.chkUseCustomCapacities.checked) {
+          const defaultCap = maxTroops;
+          customCaps = [];
+          for (let i = 0; i < marchCount; i++) {
+            customCaps.push(customCapacities[i] !== undefined ? customCapacities[i] : defaultCap);
+          }
+        }
+
         const result = optimizeMarches({
           infantry: inf,
           cavalry: cav,
           archers: arc,
           marchCount: marchCount,
           maxTroopsPerMarch: maxTroops,
+          customCapacities: customCaps,
           archerThreshold: threshold
         });
 
@@ -2549,6 +2807,8 @@
           marchCount: els.inputMarchCount.value,
           maxTroops: els.inputMaxTroops.value,
           threshold: els.inputThreshold.value,
+          useCustomCapacities: els.chkUseCustomCapacities ? els.chkUseCustomCapacities.checked : false,
+          customCapacities: customCapacities,
           heroLabels: heroLabels,
           lang: currentLang
         };
@@ -2560,12 +2820,14 @@
       // -------------------------------------------------------------
       const defaultPresets = {
         'user-example': {
-          infantry: '104,249',
-          cavalry: '103,627',
-          archers: '107,603',
+          infantry: '124,650',
+          cavalry: '124,651',
+          archers: '125,112',
           marchCount: 5,
           maxTroops: '80,000',
-          threshold: 33.3333
+          threshold: 33.3333,
+          useCustomCapacities: true,
+          customCapacities: [80000, 80000, 80000, 80000, 71800]
         },
         '80k-5m': {
           infantry: '150,000',
@@ -2573,7 +2835,8 @@
           archers: '150,000',
           marchCount: 5,
           maxTroops: '80,000',
-          threshold: 33.3333
+          threshold: 33.3333,
+          useCustomCapacities: false
         },
         '100k-5m': {
           infantry: '100,000',
@@ -2581,7 +2844,8 @@
           archers: '400,000',
           marchCount: 5,
           maxTroops: '100,000',
-          threshold: 33.3333
+          threshold: 33.3333,
+          useCustomCapacities: false
         },
         '80k-6m': {
           infantry: '150,000',
@@ -2589,7 +2853,8 @@
           archers: '240,000',
           marchCount: 6,
           maxTroops: '80,000',
-          threshold: 33.3333
+          threshold: 33.3333,
+          useCustomCapacities: false
         },
         '100k-6m': {
           infantry: '150,000',
@@ -2597,7 +2862,8 @@
           archers: '450,000',
           marchCount: 6,
           maxTroops: '100,000',
-          threshold: 33.3333
+          threshold: 33.3333,
+          useCustomCapacities: false
         },
         '80k-4m': {
           infantry: '80,000',
@@ -2605,7 +2871,8 @@
           archers: '160,000',
           marchCount: 4,
           maxTroops: '80,000',
-          threshold: 33.3333
+          threshold: 33.3333,
+          useCustomCapacities: false
         },
         '320k-target': {
           infantry: '50,000',
@@ -2613,7 +2880,8 @@
           archers: '320,000',
           marchCount: 5,
           maxTroops: '80,000',
-          threshold: 33.3333
+          threshold: 33.3333,
+          useCustomCapacities: false
         }
       };
 
@@ -2630,6 +2898,18 @@
         if (p.threshold !== undefined) {
           els.inputThreshold.value = p.threshold;
         }
+
+        if (p.useCustomCapacities !== undefined && els.chkUseCustomCapacities) {
+          els.chkUseCustomCapacities.checked = Boolean(p.useCustomCapacities);
+        } else if (els.chkUseCustomCapacities) {
+          els.chkUseCustomCapacities.checked = false;
+        }
+
+        if (Array.isArray(p.customCapacities)) {
+          customCapacities = [...p.customCapacities];
+        }
+
+        renderCustomCapacitiesUI();
 
         // Highlight preset pill
         document.querySelectorAll('.preset-pill').forEach(btn => {
@@ -2656,6 +2936,7 @@
         let val = parseInt(els.inputMarchCount.value, 10) || 5;
         if (val > 1) {
           els.inputMarchCount.value = val - 1;
+          renderCustomCapacitiesUI();
           triggerCalculation();
         }
       });
@@ -2664,6 +2945,7 @@
         let val = parseInt(els.inputMarchCount.value, 10) || 5;
         if (val < 10) {
           els.inputMarchCount.value = val + 1;
+          renderCustomCapacitiesUI();
           triggerCalculation();
         }
       });
@@ -2672,8 +2954,32 @@
         let val = parseInt(els.inputMarchCount.value, 10) || 1;
         if (val < 1) els.inputMarchCount.value = 1;
         if (val > 12) els.inputMarchCount.value = 12;
+        renderCustomCapacitiesUI();
         triggerCalculation();
       });
+
+      // Custom capacities events
+      if (els.chkUseCustomCapacities) {
+        els.chkUseCustomCapacities.addEventListener('change', () => {
+          renderCustomCapacitiesUI();
+          saveCurrentState();
+          triggerCalculation();
+        });
+      }
+
+      if (els.btnResetCapsToDefault) {
+        els.btnResetCapsToDefault.addEventListener('click', () => {
+          const defaultCap = parseNumber(els.inputMaxTroops.value) || 80000;
+          const count = Math.max(1, Math.min(12, parseInt(els.inputMarchCount.value, 10) || 5));
+          for (let i = 0; i < count; i++) {
+            customCapacities[i] = defaultCap;
+          }
+          renderCustomCapacitiesUI();
+          saveCurrentState();
+          triggerCalculation();
+          showToast(currentLang === 'en' ? 'All march limits synced!' : 'Tüm yürüyüş limitleri eşitlendi!');
+        });
+      }
 
       // Calculate & Reset
       els.btnCalculate.addEventListener('click', triggerCalculation);
@@ -2948,6 +3254,43 @@
               if (!r.marches.every(m => m.infantry === 8000)) throw new Error('Infantry != 8k per march');
               if (!r.marches.every(m => m.cavalry === 8000)) throw new Error('Cavalry != 8k per march');
             }
+          },
+          {
+            name: 'Custom 1: Kemal Real Scenario (4x80K + 1x71.8K No-Hero)',
+            run: () => {
+              const r = optimizeMarches({
+                infantry: 124650,
+                cavalry: 124651,
+                archers: 125112,
+                customCapacities: [80000, 80000, 80000, 80000, 71800]
+              });
+              if (r.totalDeployed !== 374413) throw new Error('Total deployed != 374,413');
+              if (r.reserve.total !== 0) throw new Error('Reserve != 0');
+              if (r.marches[4].total !== 71800) throw new Error('5th march != 71,800');
+              for (let i = 0; i < 4; i++) {
+                if (r.marches[i].total !== 75653 && r.marches[i].total !== 75654) {
+                  throw new Error(`March ${i+1} size not in 75653/75654: ${r.marches[i].total}`);
+                }
+              }
+              if (r.marches.reduce((s, m) => s + m.archers, 0) !== 125112) throw new Error('Arc mismatch');
+              if (r.marches.reduce((s, m) => s + m.infantry, 0) !== 124650) throw new Error('Inf mismatch');
+              if (r.marches.reduce((s, m) => s + m.cavalry, 0) !== 124651) throw new Error('Cav mismatch');
+            }
+          },
+          {
+            name: 'Custom 2: Future 6-March Scenario (4x80K + 2x75K)',
+            run: () => {
+              const r = optimizeMarches({
+                infantry: 150000,
+                cavalry: 150000,
+                archers: 200000,
+                customCapacities: [80000, 80000, 80000, 80000, 75000, 75000]
+              });
+              if (r.totalCapacity !== 470000) throw new Error('Capacity != 470k');
+              if (r.totalDeployed !== 470000) throw new Error('Deployed != 470k');
+              if (r.reserve.total !== 30000) throw new Error('Reserve != 30k');
+              if (r.marches[4].total !== 75000 || r.marches[5].total !== 75000) throw new Error('Marches 5 and 6 != 75k');
+            }
           }
         ];
 
@@ -3009,6 +3352,14 @@
         document.getElementById('txtArchersLabel').textContent = dict.archers;
         document.getElementById('txtMarchCountLabel').textContent = dict.marchesAvailable;
         document.getElementById('txtMaxTroopsLabel').textContent = dict.maxTroopsPerMarch;
+
+        const txtCustomCapsToggle = document.getElementById('txtCustomCapsToggle');
+        if (txtCustomCapsToggle) txtCustomCapsToggle.textContent = dict.customCapsToggle;
+        const txtCustomCapsHelp = document.getElementById('txtCustomCapsHelp');
+        if (txtCustomCapsHelp) txtCustomCapsHelp.textContent = dict.customCapsHelp;
+        const txtBtnResetCaps = document.getElementById('txtBtnResetCaps');
+        if (txtBtnResetCaps) txtBtnResetCaps.textContent = dict.btnResetCaps;
+
         document.getElementById('txtBtnCalculate').textContent = dict.calculate;
         document.getElementById('txtBtnReset').textContent = dict.reset;
         document.getElementById('txtAdvancedToggle').textContent = dict.advancedToggle;
@@ -3086,9 +3437,16 @@
           if (saved.maxTroops !== undefined) els.inputMaxTroops.value = saved.maxTroops;
           if (saved.threshold !== undefined) els.inputThreshold.value = saved.threshold;
           if (Array.isArray(saved.heroLabels)) heroLabels = saved.heroLabels;
+          if (saved.useCustomCapacities !== undefined && els.chkUseCustomCapacities) {
+            els.chkUseCustomCapacities.checked = Boolean(saved.useCustomCapacities);
+          }
+          if (Array.isArray(saved.customCapacities)) {
+            customCapacities = [...saved.customCapacities];
+          }
           if (saved.lang) currentLang = saved.lang;
         }
 
+        renderCustomCapacitiesUI();
         renderPresetPills();
         applyLanguage(currentLang);
         triggerCalculation();

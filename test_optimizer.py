@@ -44,8 +44,41 @@ def solve_binary_matrix(row_sums, col_targets):
     return matrix
 
 
-def optimize_marches(infantry, cavalry, archers, march_count, max_troops_per_march, archer_threshold_pct=100/3):
-    total_capacity = march_count * max_troops_per_march
+def compute_bounded_targets(total_to_distribute, bounds):
+    M = len(bounds)
+    target = min(total_to_distribute, sum(bounds))
+    res = [0] * M
+    remaining = target
+    active = list(range(M))
+    while active and remaining > 0:
+        share = remaining / len(active)
+        capped = [i for i in active if bounds[i] <= share]
+        if capped:
+            for i in capped:
+                res[i] = bounds[i]
+                remaining -= bounds[i]
+            active = [i for i in active if bounds[i] > share]
+        else:
+            base = remaining // len(active)
+            rem = remaining % len(active)
+            for k, i in enumerate(active):
+                res[i] = base + (1 if k < rem else 0)
+            remaining = 0
+            break
+    return res
+
+
+def optimize_marches(infantry, cavalry, archers, march_count=5, max_troops_per_march=80000, archer_threshold_pct=100/3, custom_capacities=None):
+    if custom_capacities is not None and len(custom_capacities) > 0:
+        capacities = [max(1, int(c)) for c in custom_capacities]
+        M = len(capacities)
+        is_uniform = len(set(capacities)) <= 1
+    else:
+        M = max(1, int(march_count))
+        capacities = [max(1, int(max_troops_per_march))] * M
+        is_uniform = True
+
+    total_capacity = sum(capacities)
     total_available = infantry + cavalry + archers
     
     threshold_archers = total_capacity * (archer_threshold_pct / 100.0)
@@ -82,43 +115,72 @@ def optimize_marches(infantry, cavalry, archers, march_count, max_troops_per_mar
     reserve_cavalry = cavalry - deployed_cavalry
     total_reserve = reserve_infantry + reserve_cavalry + reserve_archers
     
-    # Apportionment across marches
-    # Troop types: 0: Infantry, 1: Cavalry, 2: Archers
-    deployed_types = [deployed_infantry, deployed_cavalry, deployed_archers]
-    base_types = [d // march_count for d in deployed_types]
-    rem_types = [d % march_count for d in deployed_types]
-    
-    base_march_total = total_deployed // march_count
-    rem_march_total = total_deployed % march_count
-    
-    # Column targets: for i < rem_march_total, march gets base_march_total + 1
-    # Base sum per march from base_types:
-    base_sum = sum(base_types)
-    K = base_march_total - base_sum
-    
-    col_targets = []
-    for i in range(march_count):
-        if i < rem_march_total:
-            col_targets.append(K + 1)
-        else:
-            col_targets.append(K)
-            
-    # Solve 0-1 binary remainder matrix
-    matrix = solve_binary_matrix(rem_types, col_targets)
-    
     marches = []
-    for i in range(march_count):
-        m_inf = base_types[0] + matrix[0][i]
-        m_cav = base_types[1] + matrix[1][i]
-        m_arc = base_types[2] + matrix[2][i]
-        m_total = m_inf + m_cav + m_arc
-        marches.append({
-            "number": i + 1,
-            "infantry": m_inf,
-            "cavalry": m_cav,
-            "archers": m_arc,
-            "total": m_total
-        })
+
+    if is_uniform:
+        # Apportionment across uniform marches
+        march_cap = capacities[0]
+        deployed_types = [deployed_infantry, deployed_cavalry, deployed_archers]
+        base_types = [d // M for d in deployed_types]
+        rem_types = [d % M for d in deployed_types]
+        
+        base_march_total = total_deployed // M
+        rem_march_total = total_deployed % M
+        
+        base_sum = sum(base_types)
+        K = base_march_total - base_sum
+        
+        col_targets = []
+        for i in range(M):
+            if i < rem_march_total:
+                col_targets.append(K + 1)
+            else:
+                col_targets.append(K)
+                
+        matrix = solve_binary_matrix(rem_types, col_targets)
+        
+        for i in range(M):
+            m_inf = base_types[0] + matrix[0][i]
+            m_cav = base_types[1] + matrix[1][i]
+            m_arc = base_types[2] + matrix[2][i]
+            m_total = m_inf + m_cav + m_arc
+            marches.append({
+                "number": i + 1,
+                "infantry": m_inf,
+                "cavalry": m_cav,
+                "archers": m_arc,
+                "total": m_total,
+                "capacity": march_cap
+            })
+    else:
+        # Apportionment across custom/non-uniform marches
+        march_targets = compute_bounded_targets(total_deployed, capacities)
+        archers_per_march = compute_bounded_targets(deployed_archers, march_targets)
+        non_archer_targets = [march_targets[i] - archers_per_march[i] for i in range(M)]
+        
+        total_non_archers = deployed_infantry + deployed_cavalry
+        infantry_per_march = [0] * M
+        cavalry_per_march = [0] * M
+        if total_non_archers > 0:
+            exact_inf = [(non_archer_targets[i] * deployed_infantry) / total_non_archers for i in range(M)]
+            base_inf = [int(e) for e in exact_inf]
+            rem_inf = sorted([(exact_inf[i] - base_inf[i], i) for i in range(M)], key=lambda x: (-x[0], x[1]))
+            deficit = deployed_infantry - sum(base_inf)
+            for k in range(deficit):
+                base_inf[rem_inf[k][1]] += 1
+            for i in range(M):
+                infantry_per_march[i] = base_inf[i]
+                cavalry_per_march[i] = non_archer_targets[i] - base_inf[i]
+                
+        for i in range(M):
+            marches.append({
+                "number": i + 1,
+                "infantry": infantry_per_march[i],
+                "cavalry": cavalry_per_march[i],
+                "archers": archers_per_march[i],
+                "total": march_targets[i],
+                "capacity": capacities[i]
+            })
         
     # Metrics
     archer_cap_share = (deployed_archers / total_capacity * 100) if total_capacity > 0 else 0
@@ -157,8 +219,15 @@ def optimize_marches(infantry, cavalry, archers, march_count, max_troops_per_mar
     assert sum_arc == deployed_archers, f"Arc sum mismatch: {sum_arc} != {deployed_archers}"
     
     totals = [m["total"] for m in marches]
-    assert max(totals) - min(totals) <= 1, f"March size variance > 1: {totals}"
-    assert max(totals) <= max_troops_per_march, f"March size exceeds max: {max(totals)} > {max_troops_per_march}"
+    for i in range(M):
+        assert marches[i]["total"] <= capacities[i], f"March {i+1} exceeds capacity: {marches[i]['total']} > {capacities[i]}"
+        
+    if is_uniform:
+        assert max(totals) - min(totals) <= 1, f"March size variance > 1: {totals}"
+    else:
+        unconstrained = [totals[i] for i in range(M) if totals[i] < capacities[i]]
+        if unconstrained:
+            assert max(unconstrained) - min(unconstrained) <= 1, f"Unconstrained march size variance > 1: {unconstrained}"
     
     return res
 
@@ -387,8 +456,31 @@ if __name__ == "__main__":
     assert all(m["archers"] == 64000 for m in adv7b["marches"])
     assert all(m["infantry"] == 8000 for m in adv7b["marches"])
     assert all(m["cavalry"] == 8000 for m in adv7b["marches"])
-    print("Adv 7 PASSED (10/10/80 emerges naturally)")
+    # Custom Capacity Test 1: Kemal's Real Scenario (4x80K + 1x71.8K No-Hero)
+    print("Custom 1: Kemal Real Scenario (124,650 Inf / 124,651 Cav / 125,112 Arc with 4x80K + 1x71.8K)")
+    kemal_test = optimize_marches(124650, 124651, 125112, custom_capacities=[80000, 80000, 80000, 80000, 71800])
+    assert kemal_test["totalCapacity"] == 391800
+    assert kemal_test["totalDeployed"] == 374413
+    assert kemal_test["reserve"]["total"] == 0
+    assert kemal_test["marches"][4]["total"] == 71800  # 5th march exactly at 71,800 cap!
+    for i in range(4):
+        assert kemal_test["marches"][i]["total"] in (75653, 75654)
+    assert sum(m["archers"] for m in kemal_test["marches"]) == 125112
+    assert sum(m["infantry"] for m in kemal_test["marches"]) == 124650
+    assert sum(m["cavalry"] for m in kemal_test["marches"]) == 124651
+    print("Custom 1 PASSED (Exact 75,653 / 75,653 / 75,653 / 75,654 / 71,800 achieved with 0 reserve!)")
 
-    print("\nALL 20 REGRESSION AND ADVERSARIAL TESTS + 1,000 STRESS TESTS PASSED SUCCESSFULLY!")
+    # Custom Capacity Test 2: Future 6-March Scenario (4x80K + 2x75K)
+    print("Custom 2: Future 6-March Scenario (4x80K + 2x75K)")
+    cust2 = optimize_marches(150000, 150000, 200000, custom_capacities=[80000, 80000, 80000, 80000, 75000, 75000])
+    assert cust2["totalCapacity"] == 470000
+    assert cust2["totalDeployed"] == 470000
+    assert cust2["reserve"]["total"] == 30000
+    assert cust2["marches"][4]["total"] == 75000
+    assert cust2["marches"][5]["total"] == 75000
+    assert all(cust2["marches"][i]["total"] == 80000 for i in range(4))
+    print("Custom 2 PASSED")
+
+    print("\nALL 22 REGRESSION, ADVERSARIAL AND CUSTOM CAPACITY TESTS + 1,000 STRESS TESTS PASSED SUCCESSFULLY!")
 
 

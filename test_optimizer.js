@@ -41,22 +41,64 @@ function solveBinaryMatrix(rowSums, colTargets) {
   return matrix;
 }
 
+function computeBoundedTargets(totalToDistribute, bounds) {
+  const M = bounds.length;
+  const target = Math.min(totalToDistribute, bounds.reduce((a, b) => a + b, 0));
+  const res = new Array(M).fill(0);
+  let remaining = target;
+  let active = Array.from({ length: M }, (_, i) => i);
+  while (active.length > 0 && remaining > 0) {
+    const share = remaining / active.length;
+    const capped = active.filter(i => bounds[i] <= share);
+    if (capped.length > 0) {
+      for (const i of capped) {
+        res[i] = bounds[i];
+        remaining -= bounds[i];
+      }
+      active = active.filter(i => bounds[i] > share);
+    } else {
+      const base = Math.floor(remaining / active.length);
+      const rem = remaining % active.length;
+      for (let k = 0; k < active.length; k++) {
+        const i = active[k];
+        res[i] = base + (k < rem ? 1 : 0);
+      }
+      remaining = 0;
+      break;
+    }
+  }
+  return res;
+}
+
 function optimizeMarches({
   infantry = 0,
   cavalry = 0,
   archers = 0,
   marchCount = 5,
   maxTroopsPerMarch = 80000,
+  customCapacities = null,
   archerThreshold = 100 / 3
 }) {
   const inf = Math.max(0, Math.floor(Number(infantry) || 0));
   const cav = Math.max(0, Math.floor(Number(cavalry) || 0));
   const arc = Math.max(0, Math.floor(Number(archers) || 0));
-  const M = Math.max(1, Math.floor(Number(marchCount) || 1));
-  const C = Math.max(1, Math.floor(Number(maxTroopsPerMarch) || 1));
+  let capacities;
+  let isUniform = true;
+
+  if (Array.isArray(customCapacities) && customCapacities.length > 0) {
+    capacities = customCapacities.map(c => Math.max(1, Math.floor(Number(c) || 1)));
+    isUniform = capacities.every(c => c === capacities[0]);
+  } else {
+    const M_val = Math.max(1, Math.floor(Number(marchCount) || 1));
+    const C_val = Math.max(1, Math.floor(Number(maxTroopsPerMarch) || 1));
+    capacities = new Array(M_val).fill(C_val);
+  }
+
+  const M = capacities.length;
+  const C = capacities[0];
   const threshPct = Math.max(0, Math.min(100, Number(archerThreshold) || (100 / 3)));
 
-  const totalCapacity = M * C;
+  const totalCapacity = capacities.reduce((a, b) => a + b, 0);
   const totalAvailable = inf + cav + arc;
   const thresholdArchers = totalCapacity * (threshPct / 100);
 
@@ -73,9 +115,6 @@ function optimizeMarches({
   let deployedCavalry = 0;
 
   if (availableNonArchers > 0 && neededNonArchers > 0) {
-    // New Non-Archer Rule:
-    // First target 50/50 split of neededNonArchers.
-    // Break odd remainder to larger available pool.
     let idealInf = 0;
     if (neededNonArchers % 2 === 1) {
       idealInf = inf >= cav ? Math.floor((neededNonArchers + 1) / 2) : Math.floor(neededNonArchers / 2);
@@ -93,41 +132,90 @@ function optimizeMarches({
   const reserveCavalry = cav - deployedCavalry;
   const totalReserve = reserveInfantry + reserveCavalry + reserveArchers;
 
-  const deployedTypes = [deployedInfantry, deployedCavalry, deployedArchers];
-  const baseTypes = deployedTypes.map(d => Math.floor(d / M));
-  const remTypes = deployedTypes.map(d => d % M);
-
-  const baseMarchTotal = Math.floor(totalDeployed / M);
-  const remMarchTotal = totalDeployed % M;
-
-  const baseSum = baseTypes[0] + baseTypes[1] + baseTypes[2];
-  const K = baseMarchTotal - baseSum;
-
-  const colTargets = [];
-  for (let i = 0; i < M; i++) {
-    colTargets.push(i < remMarchTotal ? K + 1 : K);
-  }
-
-  const matrix = solveBinaryMatrix(remTypes, colTargets);
-
   const marches = [];
-  for (let i = 0; i < M; i++) {
-    const mInf = baseTypes[0] + matrix[0][i];
-    const mCav = baseTypes[1] + matrix[1][i];
-    const mArc = baseTypes[2] + matrix[2][i];
-    const mTotal = mInf + mCav + mArc;
-    marches.push({
-      number: i + 1,
-      infantry: mInf,
-      cavalry: mCav,
-      archers: mArc,
-      total: mTotal,
-      capacity: C,
-      utilizationPct: C > 0 ? (mTotal / C) * 100 : 0,
-      archerPct: mTotal > 0 ? (mArc / mTotal) * 100 : 0,
-      infantryPct: mTotal > 0 ? (mInf / mTotal) * 100 : 0,
-      cavalryPct: mTotal > 0 ? (mCav / mTotal) * 100 : 0
-    });
+
+  if (isUniform) {
+    const deployedTypes = [deployedInfantry, deployedCavalry, deployedArchers];
+    const baseTypes = deployedTypes.map(d => Math.floor(d / M));
+    const remTypes = deployedTypes.map(d => d % M);
+
+    const baseMarchTotal = Math.floor(totalDeployed / M);
+    const remMarchTotal = totalDeployed % M;
+
+    const baseSum = baseTypes[0] + baseTypes[1] + baseTypes[2];
+    const K = baseMarchTotal - baseSum;
+
+    const colTargets = [];
+    for (let i = 0; i < M; i++) {
+      colTargets.push(i < remMarchTotal ? K + 1 : K);
+    }
+
+    const matrix = solveBinaryMatrix(remTypes, colTargets);
+
+    for (let i = 0; i < M; i++) {
+      const mInf = baseTypes[0] + matrix[0][i];
+      const mCav = baseTypes[1] + matrix[1][i];
+      const mArc = baseTypes[2] + matrix[2][i];
+      const mTotal = mInf + mCav + mArc;
+      marches.push({
+        number: i + 1,
+        infantry: mInf,
+        cavalry: mCav,
+        archers: mArc,
+        total: mTotal,
+        capacity: capacities[i],
+        utilizationPct: capacities[i] > 0 ? (mTotal / capacities[i]) * 100 : 0,
+        archerPct: mTotal > 0 ? (mArc / mTotal) * 100 : 0,
+        infantryPct: mTotal > 0 ? (mInf / mTotal) * 100 : 0,
+        cavalryPct: mTotal > 0 ? (mCav / mTotal) * 100 : 0
+      });
+    }
+  } else {
+    const marchTargets = computeBoundedTargets(totalDeployed, capacities);
+    const archersPerMarch = computeBoundedTargets(deployedArchers, marchTargets);
+    const nonArcherTargets = marchTargets.map((t, i) => t - archersPerMarch[i]);
+
+    const totalNonArchers = deployedInfantry + deployedCavalry;
+    const infantryPerMarch = new Array(M).fill(0);
+    const cavalryPerMarch = new Array(M).fill(0);
+
+    if (totalNonArchers > 0) {
+      const exactInf = nonArcherTargets.map(n => (n * deployedInfantry) / totalNonArchers);
+      const baseInf = exactInf.map(e => Math.floor(e));
+      const remInf = exactInf.map((e, idx) => ({ idx, rem: e - Math.floor(e) }));
+      
+      let allocatedInf = baseInf.reduce((a, b) => a + b, 0);
+      let deficit = deployedInfantry - allocatedInf;
+      
+      remInf.sort((a, b) => b.rem - a.rem || a.idx - b.idx);
+      for (let k = 0; k < deficit; k++) {
+        baseInf[remInf[k].idx]++;
+      }
+      
+      for (let i = 0; i < M; i++) {
+        infantryPerMarch[i] = baseInf[i];
+        cavalryPerMarch[i] = nonArcherTargets[i] - baseInf[i];
+      }
+    }
+
+    for (let i = 0; i < M; i++) {
+      const mInf = infantryPerMarch[i];
+      const mCav = cavalryPerMarch[i];
+      const mArc = archersPerMarch[i];
+      const mTotal = marchTargets[i];
+      marches.push({
+        number: i + 1,
+        infantry: mInf,
+        cavalry: mCav,
+        archers: mArc,
+        total: mTotal,
+        capacity: capacities[i],
+        utilizationPct: capacities[i] > 0 ? (mTotal / capacities[i]) * 100 : 0,
+        archerPct: mTotal > 0 ? (mArc / mTotal) * 100 : 0,
+        infantryPct: mTotal > 0 ? (mInf / mTotal) * 100 : 0,
+        cavalryPct: mTotal > 0 ? (mCav / mTotal) * 100 : 0
+      });
+    }
   }
 
   const archerCapacityShare = totalCapacity > 0 ? (deployedArchers / totalCapacity) * 100 : 0;
@@ -141,15 +229,29 @@ function optimizeMarches({
   const sumCav = marches.reduce((acc, m) => acc + m.cavalry, 0);
   const sumArc = marches.reduce((acc, m) => acc + m.archers, 0);
   const marchTotals = marches.map(m => m.total);
-  const maxMarch = marchTotals.length > 0 ? Math.max(...marchTotals) : 0;
-  const minMarch = marchTotals.length > 0 ? Math.min(...marchTotals) : 0;
 
   const errors = [];
   if (sumInf !== deployedInfantry) errors.push(`Infantry sum mismatch: ${sumInf} !== ${deployedInfantry}`);
   if (sumCav !== deployedCavalry) errors.push(`Cavalry sum mismatch: ${sumCav} !== ${deployedCavalry}`);
   if (sumArc !== deployedArchers) errors.push(`Archer sum mismatch: ${sumArc} !== ${deployedArchers}`);
-  if (maxMarch > C) errors.push(`March exceeds max capacity: ${maxMarch} > ${C}`);
-  if (maxMarch - minMarch > 1) errors.push(`March difference > 1: max ${maxMarch}, min ${minMarch}`);
+  for (let i = 0; i < M; i++) {
+    if (marches[i].total > capacities[i]) errors.push(`March ${i+1} exceeds capacity: ${marches[i].total} > ${capacities[i]}`);
+  }
+  if (isUniform) {
+    const maxMarch = Math.max(...marchTotals);
+    const minMarch = Math.min(...marchTotals);
+    if (maxMarch - minMarch > 1) errors.push(`March difference > 1: max ${maxMarch}, min ${minMarch}`);
+  } else {
+    const unconstrained = marchTotals.filter((tot, i) => tot < capacities[i]);
+    if (unconstrained.length > 0) {
+      const maxU = Math.max(...unconstrained);
+      const minU = Math.min(...unconstrained);
+      if (maxU - minU > 1) errors.push(`Unconstrained march difference > 1: max ${maxU}, min ${minU}`);
+    }
+  }
+  if (errors.length > 0) {
+    throw new Error('Validation errors: ' + errors.join('; '));
+  }
 
   return {
     mode,
@@ -377,4 +479,38 @@ console.assert(adv7b.marches.every(m => m.infantry === 8000), 'Adv 7b Inf 8k');
 console.assert(adv7b.marches.every(m => m.cavalry === 8000), 'Adv 7b Cav 8k');
 console.log("Adv 7 PASSED (10/10/80 emerges naturally)");
 
-console.log("\nALL 20 REGRESSION AND ADVERSARIAL TESTS + 1,000 STRESS TESTS PASSED SUCCESSFULLY IN NODE.JS!");
+// Custom Capacity Test 1: Kemal's Real Scenario (4x80K + 1x71.8K No-Hero)
+const kemalTest = optimizeMarches({
+  infantry: 124650,
+  cavalry: 124651,
+  archers: 125112,
+  customCapacities: [80000, 80000, 80000, 80000, 71800]
+});
+console.assert(kemalTest.totalCapacity === 391800, 'Custom 1 Total Capacity');
+console.assert(kemalTest.totalDeployed === 374413, 'Custom 1 Total Deployed');
+console.assert(kemalTest.reserve.total === 0, 'Custom 1 Reserve 0');
+console.assert(kemalTest.marches[4].total === 71800, 'Custom 1 March 5 at Cap');
+for (let i = 0; i < 4; i++) {
+  console.assert(kemalTest.marches[i].total === 75653 || kemalTest.marches[i].total === 75654, `Custom 1 March ${i+1} Size`);
+}
+console.assert(kemalTest.marches.reduce((s, m) => s + m.archers, 0) === 125112, 'Custom 1 Archer Sum');
+console.assert(kemalTest.marches.reduce((s, m) => s + m.infantry, 0) === 124650, 'Custom 1 Inf Sum');
+console.assert(kemalTest.marches.reduce((s, m) => s + m.cavalry, 0) === 124651, 'Custom 1 Cav Sum');
+console.log("Custom 1 PASSED (Exact 75,653 / 75,653 / 75,653 / 75,654 / 71,800 achieved with 0 reserve!)");
+
+// Custom Capacity Test 2: Future 6-March Scenario (4x80K + 2x75K)
+const cust2 = optimizeMarches({
+  infantry: 150000,
+  cavalry: 150000,
+  archers: 200000,
+  customCapacities: [80000, 80000, 80000, 80000, 75000, 75000]
+});
+console.assert(cust2.totalCapacity === 470000, 'Custom 2 Capacity');
+console.assert(cust2.totalDeployed === 470000, 'Custom 2 Deployed');
+console.assert(cust2.reserve.total === 30000, 'Custom 2 Reserve');
+console.assert(cust2.marches[4].total === 75000, 'Custom 2 March 5 Size');
+console.assert(cust2.marches[5].total === 75000, 'Custom 2 March 6 Size');
+console.assert(cust2.marches.slice(0, 4).every(m => m.total === 80000), 'Custom 2 Marches 1..4 Size');
+console.log("Custom 2 PASSED");
+
+console.log("\nALL 22 REGRESSION, ADVERSARIAL AND CUSTOM CAPACITY TESTS + 1,000 STRESS TESTS PASSED SUCCESSFULLY IN NODE.JS!");
