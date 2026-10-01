@@ -79,7 +79,8 @@ function optimizeMarches({
   customCapacities = null,
   archerThreshold = 100 / 3,
   nonArcherStrategy = 'BALANCED',
-  minInfantryPct = 10
+  minInfantryMode = 'NONE',
+  minInfantryPct = 0
 }) {
   const inf = Math.max(0, Math.floor(Number(infantry) || 0));
   const cav = Math.max(0, Math.floor(Number(cavalry) || 0));
@@ -118,9 +119,18 @@ function optimizeMarches({
 
   if (availableNonArchers > 0 && neededNonArchers > 0) {
     if (nonArcherStrategy === 'CAVALRY_PRIORITY') {
-      const minPct = Math.max(0, Math.min(100, Number(minInfantryPct !== undefined ? minInfantryPct : 10)));
-      const targetMinInf = Math.round(totalDeployed * (minPct / 100));
-      const guaranteedInf = Math.min(inf, Math.min(neededNonArchers, targetMinInf));
+      let guaranteedInf = 0;
+      if (minInfantryMode === 'ONE_PER_MARCH') {
+        guaranteedInf = Math.min(inf, Math.min(neededNonArchers, M));
+      } else if (minInfantryMode === 'PERCENT' || (minInfantryPct !== undefined && Number(minInfantryPct) > 0)) {
+        const pct = Math.max(0, Math.min(50, Number(minInfantryPct) || 0));
+        const maxAllowedInf = Math.floor(neededNonArchers / 2);
+        const targetInf = Math.round(neededNonArchers * (pct / 100));
+        guaranteedInf = Math.min(inf, Math.min(maxAllowedInf, targetInf));
+      } else {
+        guaranteedInf = 0;
+      }
+
       const remForCav = neededNonArchers - guaranteedInf;
       deployedCavalry = Math.min(cav, remForCav);
       deployedInfantry = neededNonArchers - deployedCavalry;
@@ -539,61 +549,86 @@ console.assert(cp1.marches.reduce((s, m) => s + m.cavalry, 0) === 124651, 'CP1 C
 console.assert(cp1.marches.reduce((s, m) => s + m.archers, 0) === 125112, 'CP1 Arc Sum');
 console.log("Cav Priority 1 PASSED (Zero reserves deployed completely)");
 
-// Cav Priority Test 2: 200k/200k/200k -> 40k Inf (10%), 160k Cav (40%), 200k Arc (50%)
+// Cav Priority Test 2: User Reported Scenario (300k Inf / 300k Cav / 350k Arc with 4x80k + 1x71.8k)
 const cp2 = optimizeMarches({
-  infantry: 200000,
-  cavalry: 200000,
-  archers: 200000,
-  marchCount: 5,
-  maxTroopsPerMarch: 80000,
-  nonArcherStrategy: 'CAVALRY_PRIORITY',
-  minInfantryPct: 10
+  infantry: 300000,
+  cavalry: 300000,
+  archers: 350000,
+  customCapacities: [80000, 80000, 80000, 80000, 71800],
+  nonArcherStrategy: 'CAVALRY_PRIORITY'
 });
-console.assert(cp2.totalCapacity === 400000, 'CP2 Cap');
-console.assert(cp2.totalDeployed === 400000, 'CP2 Deployed');
-console.assert(cp2.marches.reduce((s, m) => s + m.archers, 0) === 200000, 'CP2 Arc');
-console.assert(cp2.marches.reduce((s, m) => s + m.cavalry, 0) === 160000, 'CP2 Cav');
-console.assert(cp2.marches.reduce((s, m) => s + m.infantry, 0) === 40000, 'CP2 Inf');
-console.assert(cp2.reserve.infantry === 160000, 'CP2 Inf Reserve 160k');
-console.assert(cp2.reserve.cavalry === 40000, 'CP2 Cav Reserve 40k');
+console.assert(cp2.totalCapacity === 391800, 'CP2 Cap');
+console.assert(cp2.totalDeployed === 391800, 'CP2 Deployed');
+console.assert(cp2.marches.reduce((s, m) => s + m.archers, 0) === 350000, 'CP2 Arc');
+console.assert(cp2.marches.reduce((s, m) => s + m.cavalry, 0) === 41800, 'CP2 Cav');
+console.assert(cp2.marches.reduce((s, m) => s + m.infantry, 0) === 0, 'CP2 Inf');
+console.assert(cp2.reserve.infantry === 300000, 'CP2 Inf Reserve 300k');
+console.assert(cp2.reserve.cavalry === 258200, 'CP2 Cav Reserve 258.2k');
 console.assert(cp2.reserve.archers === 0, 'CP2 Arc Reserve 0');
-console.assert(cp2.marches.every(m => m.archers === 40000), 'CP2 March Arc');
-console.assert(cp2.marches.every(m => m.cavalry === 32000), 'CP2 March Cav');
-console.assert(cp2.marches.every(m => m.infantry === 8000), 'CP2 March Inf');
-console.log("Cav Priority 2 PASSED (160k Infantry safely reserved at home, 160k Cav deployed!)");
+for (let i = 0; i < 4; i++) {
+  console.assert(cp2.marches[i].archers === 70000, 'CP2 March Arc');
+  console.assert(cp2.marches[i].cavalry === 10000, 'CP2 March Cav');
+  console.assert(cp2.marches[i].infantry === 0, 'CP2 March Inf');
+  console.assert(cp2.marches[i].total === 80000, 'CP2 March Total');
+}
+console.assert(cp2.marches[4].archers === 70000, 'CP2 March 5 Arc');
+console.assert(cp2.marches[4].cavalry === 1800, 'CP2 March 5 Cav');
+console.assert(cp2.marches[4].infantry === 0, 'CP2 March 5 Inf');
+console.assert(cp2.marches[4].total === 71800, 'CP2 March 5 Total');
+console.log("Cav Priority 2 PASSED (Pure priority fills 100% non-archer capacity with Cavalry!)");
 
-// Cav Priority Test 3: Scarce Cavalry (300k Inf / 50k Cav / 200k Arc)
+// Cav Priority Test 3: Token 1 Infantry per march (ONE_PER_MARCH)
 const cp3 = optimizeMarches({
+  infantry: 300000,
+  cavalry: 300000,
+  archers: 350000,
+  customCapacities: [80000, 80000, 80000, 80000, 71800],
+  nonArcherStrategy: 'CAVALRY_PRIORITY',
+  minInfantryMode: 'ONE_PER_MARCH'
+});
+console.assert(cp3.marches.reduce((s, m) => s + m.archers, 0) === 350000, 'CP3 Arc');
+console.assert(cp3.marches.reduce((s, m) => s + m.cavalry, 0) === 41795, 'CP3 Cav');
+console.assert(cp3.marches.reduce((s, m) => s + m.infantry, 0) === 5, 'CP3 Inf');
+for (let i = 0; i < 4; i++) {
+  console.assert(cp3.marches[i].archers === 70000, 'CP3 March Arc');
+  console.assert(cp3.marches[i].cavalry === 9999, 'CP3 March Cav');
+  console.assert(cp3.marches[i].infantry === 1, 'CP3 March Inf');
+}
+console.assert(cp3.marches[4].archers === 70000, 'CP3 March 5 Arc');
+console.assert(cp3.marches[4].cavalry === 1799, 'CP3 March 5 Cav');
+console.assert(cp3.marches[4].infantry === 1, 'CP3 March 5 Inf');
+console.log("Cav Priority 3 PASSED (Each march gets exactly 1 token infantry for hero buffs!)");
+
+// Cav Priority Test 4: Scarce Cavalry (300k Inf / 50k Cav / 200k Arc)
+const cp4 = optimizeMarches({
   infantry: 300000,
   cavalry: 50000,
   archers: 200000,
   marchCount: 5,
   maxTroopsPerMarch: 80000,
-  nonArcherStrategy: 'CAVALRY_PRIORITY',
-  minInfantryPct: 10
+  nonArcherStrategy: 'CAVALRY_PRIORITY'
 });
-console.assert(cp3.totalDeployed === 400000, 'CP3 Deployed');
-console.assert(cp3.marches.reduce((s, m) => s + m.archers, 0) === 200000, 'CP3 Arc');
-console.assert(cp3.marches.reduce((s, m) => s + m.cavalry, 0) === 50000, 'CP3 Cav');
-console.assert(cp3.marches.reduce((s, m) => s + m.infantry, 0) === 150000, 'CP3 Inf');
-console.assert(cp3.reserve.cavalry === 0, 'CP3 Cav Reserve 0');
-console.assert(cp3.reserve.infantry === 150000, 'CP3 Inf Reserve 150k');
-console.log("Cav Priority 3 PASSED");
+console.assert(cp4.totalDeployed === 400000, 'CP4 Deployed');
+console.assert(cp4.marches.reduce((s, m) => s + m.archers, 0) === 200000, 'CP4 Arc');
+console.assert(cp4.marches.reduce((s, m) => s + m.cavalry, 0) === 50000, 'CP4 Cav');
+console.assert(cp4.marches.reduce((s, m) => s + m.infantry, 0) === 150000, 'CP4 Inf');
+console.assert(cp4.reserve.cavalry === 0, 'CP4 Cav Reserve 0');
+console.assert(cp4.reserve.infantry === 150000, 'CP4 Inf Reserve 150k');
+console.log("Cav Priority 4 PASSED");
 
-// Cav Priority Test 4: Pure Cav Priority with 0% min infantry
-const cp4 = optimizeMarches({
+// Cav Priority Test 5: Symmetric 200k/200k/200k (5x80k) with Pure Cavalry Priority
+const cp5 = optimizeMarches({
   infantry: 200000,
   cavalry: 200000,
   archers: 200000,
   marchCount: 5,
   maxTroopsPerMarch: 80000,
-  nonArcherStrategy: 'CAVALRY_PRIORITY',
-  minInfantryPct: 0
+  nonArcherStrategy: 'CAVALRY_PRIORITY'
 });
-console.assert(cp4.marches.reduce((s, m) => s + m.cavalry, 0) === 200000, 'CP4 Cav');
-console.assert(cp4.marches.reduce((s, m) => s + m.infantry, 0) === 0, 'CP4 Inf');
-console.assert(cp4.reserve.infantry === 200000, 'CP4 Inf Reserve');
-console.assert(cp4.reserve.cavalry === 0, 'CP4 Cav Reserve');
-console.log("Cav Priority 4 PASSED");
+console.assert(cp5.marches.reduce((s, m) => s + m.cavalry, 0) === 200000, 'CP5 Cav');
+console.assert(cp5.marches.reduce((s, m) => s + m.infantry, 0) === 0, 'CP5 Inf');
+console.assert(cp5.reserve.infantry === 200000, 'CP5 Inf Reserve');
+console.assert(cp5.reserve.cavalry === 0, 'CP5 Cav Reserve');
+console.log("Cav Priority 5 PASSED");
 
 console.log("\nALL REGRESSION, ADVERSARIAL, CUSTOM CAPACITY & CAVALRY PRIORITY TESTS PASSED SUCCESSFULLY IN NODE.JS!");

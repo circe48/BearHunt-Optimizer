@@ -1494,23 +1494,37 @@
             </label>
           </div>
 
-          <!-- Minimum Infantry Guarantee percentage (shown when CAVALRY_PRIORITY is selected) -->
-          <div id="minInfantryConfig" style="margin-top: 10px; margin-left: 28px; padding: 10px 14px; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); display: none;">
-            <label for="inputMinInfPct" class="input-label" style="font-size: 0.8rem; margin-bottom: 4px;" id="txtMinInfLabel">
-              Minimum Infantry Guarantee (% of Deployed Troops)
-            </label>
-            <div style="display: flex; gap: 10px; align-items: center;">
-              <input 
-                type="number" 
-                id="inputMinInfPct" 
-                class="input-field" 
-                step="1" 
-                min="0" 
-                max="50" 
-                value="10"
-                style="max-width: 90px; padding: 5px 8px; font-size: 0.85rem;"
-              />
-              <span style="font-size: 0.78rem; color: var(--text-dim);" id="txtMinInfHelp">% (Default: 10% to prevent Kingshot penalty and keep hero skills active)</span>
+          <!-- Minimum Infantry Buffer options (shown when CAVALRY_PRIORITY is selected) -->
+          <div id="minInfantryConfig" style="margin-top: 10px; margin-left: 28px; padding: 12px 14px; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); display: none;">
+            <div style="font-size: 0.8rem; font-weight: 600; color: #93c5fd; margin-bottom: 8px;" id="txtMinInfSectionTitle">
+              Piyade Güvencesi Ayarı (Kalan Kontenjanda):
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <label style="display: flex; align-items: center; gap: 8px; font-size: 0.82rem; cursor: pointer; color: #f1f5f9;">
+                <input type="radio" name="minInfMode" value="NONE" id="radMinInfNone" checked style="accent-color: #3b82f6;">
+                <span id="txtMinInfNone">Saf Süvari (%0 Piyade — Kalan tüm yer Süvariye, maksimum hasar)</span>
+              </label>
+
+              <label style="display: flex; align-items: center; gap: 8px; font-size: 0.82rem; cursor: pointer; color: #f1f5f9;">
+                <input type="radio" name="minInfMode" value="ONE_PER_MARCH" id="radMinInfOne" style="accent-color: #3b82f6;">
+                <span id="txtMinInfOne">Her Yürüyüşe 1 Sembolik Piyade (Kahraman 3-birlik becerilerini tetiklemek için)</span>
+              </label>
+
+              <label style="display: flex; align-items: center; gap: 8px; font-size: 0.82rem; cursor: pointer; color: #f1f5f9; flex-wrap: wrap;">
+                <input type="radio" name="minInfMode" value="PERCENT" id="radMinInfPercent" style="accent-color: #3b82f6;">
+                <span id="txtMinInfPercent">Özel Piyade Oranı (%):</span>
+                <input 
+                  type="number" 
+                  id="inputMinInfPct" 
+                  class="input-field" 
+                  step="1" 
+                  min="0" 
+                  max="50" 
+                  value="10"
+                  style="max-width: 65px; padding: 3px 6px; font-size: 0.8rem; margin-left: 2px;"
+                />
+                <span style="font-size: 0.76rem; color: var(--text-dim);" id="txtMinInfPercentHelp">% (Kalan kontenjanın en fazla %50'si)</span>
+              </label>
             </div>
           </div>
         </div>
@@ -1864,14 +1878,16 @@
           reset: 'Reset',
           advancedToggle: 'Advanced Strategy Settings (Archer Threshold & Non-Archer Priority)',
           thresholdLabel: 'Archer Priority Threshold (% of Total March Capacity)',
-          thresholdHelp: 'Note: This is an optimization strategy threshold based on total march capacity, not an official game rule.',
           nonArcherStrategyLabel: 'Non-Archer Strategy (Remaining Capacity Allocation)',
           optBalancedTitle: '50/50 Balanced (Default)',
           optBalancedDesc: 'Distributes remaining march capacity equally between Infantry and Cavalry. Excess troops remain evenly split in reserve.',
           optCavPriorityTitle: 'Cavalry Priority (Reserve Infantry First)',
-          optCavPriorityDesc: 'Prioritizes deploying Cavalry to maximize damage against Bear, leaving excess Infantry in reserve. Guarantees a minimum Infantry ratio.',
-          minInfLabel: 'Minimum Infantry Guarantee (% of Deployed Troops)',
-          minInfHelp: '% (Default: 10% to prevent Kingshot 0-troop penalty and keep hero skills active)',
+          optCavPriorityDesc: 'Prioritizes deploying Cavalry to maximize damage against Bear, leaving excess Infantry in reserve.',
+          minInfSectionTitle: 'Infantry Buffer in Remaining Slots:',
+          minInfNone: 'Pure Cavalry (0% Infantry — All remaining slots to Cavalry, maximum damage)',
+          minInfOne: '1 Token Infantry per March (To trigger 3-troop hero skill buffs)',
+          minInfPercent: 'Custom Infantry Ratio (%):',
+          minInfPercentHelp: '% (Max 50% of remaining non-archer slots)',
           deploymentSummary: 'Deployment Summary',
           invariantMsg: 'Integer Apportionment Exact & Validated',
           balancedMode: 'BALANCED DISTRIBUTION',
@@ -1966,9 +1982,12 @@
           optBalancedTitle: '50/50 Dengeli (Varsayılan)',
           optBalancedDesc: 'Kalan yürüyüş kapasitesini Piyade ve Süvari arasında eşit paylaştırır. Artan askerler dengeli olarak yedekte kalır.',
           optCavPriorityTitle: 'Süvari Öncelikli (Piyadeleri Yedeğe Bırak)',
-          optCavPriorityDesc: 'Ayı avında daha yüksek hasar veren Süvarileri öncelikli konuşlandırır; artan Piyadeleri kalede/yedekte bırakır. Min. Piyade güvencesi içerir.',
-          minInfLabel: 'Minimum Piyade Güvencesi (Konuşlandırılan Askerin %\'si)',
-          minInfHelp: '% (Varsayılan: %10 — Kingshot cezasını önlemek ve kahraman becerilerini aktif tutmak için)',
+          optCavPriorityDesc: 'Ayı avında daha yüksek hasar veren Süvarileri öncelikli konuşlandırır; artan Piyadeleri kalede/yedekte bırakır.',
+          minInfSectionTitle: 'Piyade Güvencesi Ayarı (Kalan Kontenjanda):',
+          minInfNone: 'Saf Süvari (%0 Piyade — Kalan tüm yer Süvariye, maksimum hasar)',
+          minInfOne: 'Her Yürüyüşe 1 Sembolik Piyade (Kahraman 3-birlik becerilerini tetiklemek için)',
+          minInfPercent: 'Özel Piyade Oranı (%):',
+          minInfPercentHelp: '% (Kalan kontenjanın en fazla %50\'si)',
           deploymentSummary: 'Dağıtım Özeti',
           invariantMsg: 'Tamsayı Paylaştırma Kusursuz ve Doğrulandı',
           balancedMode: 'DENGELİ DAĞITIM',
@@ -2144,7 +2163,8 @@
         customCapacities = null,
         archerThreshold = 100 / 3,
         nonArcherStrategy = 'BALANCED',
-        minInfantryPct = 10
+        minInfantryMode = 'NONE',
+        minInfantryPct = 0
       }) {
         const inf = Math.max(0, Math.floor(Number(infantry) || 0));
         const cav = Math.max(0, Math.floor(Number(cavalry) || 0));
@@ -2187,9 +2207,18 @@
         if (availableNonArchers > 0 && neededNonArchers > 0) {
           if (nonArcherStrategy === 'CAVALRY_PRIORITY') {
             // Süvari Öncelikli (Piyadeleri Yedeğe Bırak)
-            const minPct = Math.max(0, Math.min(100, Number(minInfantryPct !== undefined ? minInfantryPct : 10)));
-            const targetMinInf = Math.round(totalDeployed * (minPct / 100));
-            const guaranteedInf = Math.min(inf, Math.min(neededNonArchers, targetMinInf));
+            let guaranteedInf = 0;
+            if (minInfantryMode === 'ONE_PER_MARCH') {
+              guaranteedInf = Math.min(inf, Math.min(neededNonArchers, M));
+            } else if (minInfantryMode === 'PERCENT' || (minInfantryPct !== undefined && Number(minInfantryPct) > 0)) {
+              const pct = Math.max(0, Math.min(50, Number(minInfantryPct) || 0));
+              const maxAllowedInf = Math.floor(neededNonArchers / 2);
+              const targetInf = Math.round(neededNonArchers * (pct / 100));
+              guaranteedInf = Math.min(inf, Math.min(maxAllowedInf, targetInf));
+            } else {
+              guaranteedInf = 0;
+            }
+
             const remForCav = neededNonArchers - guaranteedInf;
             deployedCavalry = Math.min(cav, remForCav);
             deployedInfantry = neededNonArchers - deployedCavalry;
@@ -2338,6 +2367,7 @@
         return {
           mode,
           nonArcherStrategy,
+          minInfantryMode,
           minInfantryPct,
           totalCapacity,
           totalAvailable,
@@ -2449,6 +2479,9 @@
         radStrategyBalanced: document.getElementById('radStrategyBalanced'),
         radStrategyCavPriority: document.getElementById('radStrategyCavPriority'),
         minInfantryConfig: document.getElementById('minInfantryConfig'),
+        radMinInfNone: document.getElementById('radMinInfNone'),
+        radMinInfOne: document.getElementById('radMinInfOne'),
+        radMinInfPercent: document.getElementById('radMinInfPercent'),
         inputMinInfPct: document.getElementById('inputMinInfPct'),
 
         // Result displays
@@ -2801,7 +2834,10 @@
         }
 
         const nonArcherStrat = els.radStrategyCavPriority && els.radStrategyCavPriority.checked ? 'CAVALRY_PRIORITY' : 'BALANCED';
-        const minInfPctVal = els.inputMinInfPct ? parseNumber(els.inputMinInfPct.value) : 10;
+        let minInfModeVal = 'NONE';
+        if (els.radMinInfOne && els.radMinInfOne.checked) minInfModeVal = 'ONE_PER_MARCH';
+        else if (els.radMinInfPercent && els.radMinInfPercent.checked) minInfModeVal = 'PERCENT';
+        const minInfPctVal = els.inputMinInfPct ? parseNumber(els.inputMinInfPct.value) : 0;
 
         const result = optimizeMarches({
           infantry: inf,
@@ -2812,6 +2848,7 @@
           customCapacities: customCaps,
           archerThreshold: threshold,
           nonArcherStrategy: nonArcherStrat,
+          minInfantryMode: minInfModeVal,
           minInfantryPct: minInfPctVal
         });
 
@@ -2927,6 +2964,10 @@
       }
 
       function saveCurrentState() {
+        let minInfModeVal = 'NONE';
+        if (els.radMinInfOne && els.radMinInfOne.checked) minInfModeVal = 'ONE_PER_MARCH';
+        else if (els.radMinInfPercent && els.radMinInfPercent.checked) minInfModeVal = 'PERCENT';
+
         const state = {
           infantry: els.inputInfantry.value,
           cavalry: els.inputCavalry.value,
@@ -2938,6 +2979,7 @@
           customCapacities: customCapacities,
           heroLabels: heroLabels,
           nonArcherStrategy: els.radStrategyCavPriority && els.radStrategyCavPriority.checked ? 'CAVALRY_PRIORITY' : 'BALANCED',
+          minInfantryMode: minInfModeVal,
           minInfantryPct: els.inputMinInfPct ? parseNumber(els.inputMinInfPct.value) : 10,
           lang: currentLang
         };
@@ -3038,6 +3080,14 @@
           if (els.minInfantryConfig) els.minInfantryConfig.style.display = 'none';
           document.getElementById('cardStrategyBalanced')?.classList.add('active');
           document.getElementById('cardStrategyCavPriority')?.classList.remove('active');
+        }
+
+        if (p.minInfantryMode === 'ONE_PER_MARCH') {
+          if (els.radMinInfOne) els.radMinInfOne.checked = true;
+        } else if (p.minInfantryMode === 'PERCENT') {
+          if (els.radMinInfPercent) els.radMinInfPercent.checked = true;
+        } else {
+          if (els.radMinInfNone) els.radMinInfNone.checked = true;
         }
 
         if (p.minInfantryPct !== undefined && els.inputMinInfPct) {
@@ -3174,6 +3224,15 @@
         });
       }
 
+      [els.radMinInfNone, els.radMinInfOne, els.radMinInfPercent].forEach(rad => {
+        if (rad) {
+          rad.addEventListener('change', () => {
+            saveCurrentState();
+            triggerCalculation();
+          });
+        }
+      });
+
       // Copy All Marches
       els.btnCopyAllMarches.addEventListener('click', () => {
         if (lastResult) copyAllMarches(lastResult);
@@ -3211,6 +3270,10 @@
           return;
         }
 
+        let minInfModeVal = 'NONE';
+        if (els.radMinInfOne && els.radMinInfOne.checked) minInfModeVal = 'ONE_PER_MARCH';
+        else if (els.radMinInfPercent && els.radMinInfPercent.checked) minInfModeVal = 'PERCENT';
+
         const custom = loadCustomPresets();
         const key = 'custom_' + Date.now();
         custom[key] = {
@@ -3222,6 +3285,7 @@
           maxTroops: els.inputMaxTroops.value,
           threshold: els.inputThreshold.value,
           nonArcherStrategy: els.radStrategyCavPriority && els.radStrategyCavPriority.checked ? 'CAVALRY_PRIORITY' : 'BALANCED',
+          minInfantryMode: minInfModeVal,
           minInfantryPct: els.inputMinInfPct ? parseNumber(els.inputMinInfPct.value) : 10
         };
 
@@ -3488,27 +3552,56 @@
             }
           },
           {
-            name: 'Cav Priority 2: 200k/200k/200k -> 40k Inf (10%), 160k Cav (40%), 200k Arc (50%)',
+            name: 'Cav Priority 2: User Reported Scenario (300k/300k/350k with 4x80k + 1x71.8k)',
             run: () => {
               const r = optimizeMarches({
-                infantry: 200000,
-                cavalry: 200000,
-                archers: 200000,
-                marchCount: 5,
-                maxTroopsPerMarch: 80000,
-                nonArcherStrategy: 'CAVALRY_PRIORITY',
-                minInfantryPct: 10
+                infantry: 300000,
+                cavalry: 300000,
+                archers: 350000,
+                customCapacities: [80000, 80000, 80000, 80000, 71800],
+                nonArcherStrategy: 'CAVALRY_PRIORITY'
               });
-              if (r.totalDeployed !== 400000) throw new Error('Deployed != 400k');
-              if (r.marches.reduce((s, m) => s + m.archers, 0) !== 200000) throw new Error('Arc != 200k');
-              if (r.marches.reduce((s, m) => s + m.cavalry, 0) !== 160000) throw new Error('Cav != 160k');
-              if (r.marches.reduce((s, m) => s + m.infantry, 0) !== 40000) throw new Error('Inf != 40k');
-              if (r.reserve.infantry !== 160000) throw new Error('Inf reserve != 160k');
-              if (r.reserve.cavalry !== 40000) throw new Error('Cav reserve != 40k');
+              if (r.totalCapacity !== 391800) throw new Error('Capacity != 391,800');
+              if (r.totalDeployed !== 391800) throw new Error('Deployed != 391,800');
+              if (r.marches.reduce((s, m) => s + m.archers, 0) !== 350000) throw new Error('Arc != 350k');
+              if (r.marches.reduce((s, m) => s + m.cavalry, 0) !== 41800) throw new Error('Cav != 41.8k');
+              if (r.marches.reduce((s, m) => s + m.infantry, 0) !== 0) throw new Error('Inf != 0');
+              if (r.reserve.infantry !== 300000) throw new Error('Inf reserve != 300k');
+              if (r.reserve.cavalry !== 258200) throw new Error('Cav reserve != 258.2k');
+              for (let i = 0; i < 4; i++) {
+                if (r.marches[i].archers !== 70000) throw new Error(`March ${i+1} archers != 70k`);
+                if (r.marches[i].cavalry !== 10000) throw new Error(`March ${i+1} cavalry != 10k`);
+                if (r.marches[i].infantry !== 0) throw new Error(`March ${i+1} infantry != 0`);
+              }
+              if (r.marches[4].archers !== 70000) throw new Error('March 5 archers != 70k');
+              if (r.marches[4].cavalry !== 1800) throw new Error('March 5 cavalry != 1,800');
+              if (r.marches[4].infantry !== 0) throw new Error('March 5 infantry != 0');
             }
           },
           {
-            name: 'Cav Priority 3: Scarce Cavalry (300k Inf / 50k Cav / 200k Arc)',
+            name: 'Cav Priority 3: Token 1 Infantry per march (ONE_PER_MARCH)',
+            run: () => {
+              const r = optimizeMarches({
+                infantry: 300000,
+                cavalry: 300000,
+                archers: 350000,
+                customCapacities: [80000, 80000, 80000, 80000, 71800],
+                nonArcherStrategy: 'CAVALRY_PRIORITY',
+                minInfantryMode: 'ONE_PER_MARCH'
+              });
+              if (r.marches.reduce((s, m) => s + m.archers, 0) !== 350000) throw new Error('Arc != 350k');
+              if (r.marches.reduce((s, m) => s + m.cavalry, 0) !== 41795) throw new Error('Cav != 41,795');
+              if (r.marches.reduce((s, m) => s + m.infantry, 0) !== 5) throw new Error('Inf != 5');
+              for (let i = 0; i < 4; i++) {
+                if (r.marches[i].infantry !== 1) throw new Error(`March ${i+1} inf != 1`);
+                if (r.marches[i].cavalry !== 9999) throw new Error(`March ${i+1} cav != 9,999`);
+              }
+              if (r.marches[4].infantry !== 1) throw new Error('March 5 inf != 1');
+              if (r.marches[4].cavalry !== 1799) throw new Error('March 5 cav != 1,799');
+            }
+          },
+          {
+            name: 'Cav Priority 4: Scarce Cavalry (300k Inf / 50k Cav / 200k Arc)',
             run: () => {
               const r = optimizeMarches({
                 infantry: 300000,
@@ -3516,8 +3609,7 @@
                 archers: 200000,
                 marchCount: 5,
                 maxTroopsPerMarch: 80000,
-                nonArcherStrategy: 'CAVALRY_PRIORITY',
-                minInfantryPct: 10
+                nonArcherStrategy: 'CAVALRY_PRIORITY'
               });
               if (r.totalDeployed !== 400000) throw new Error('Deployed != 400k');
               if (r.marches.reduce((s, m) => s + m.cavalry, 0) !== 50000) throw new Error('Cav != 50k');
@@ -3527,7 +3619,7 @@
             }
           },
           {
-            name: 'Cav Priority 4: Pure Cav Priority with 0% min infantry',
+            name: 'Cav Priority 5: Symmetric 200k/200k/200k with Pure Cav Priority',
             run: () => {
               const r = optimizeMarches({
                 infantry: 200000,
@@ -3535,8 +3627,7 @@
                 archers: 200000,
                 marchCount: 5,
                 maxTroopsPerMarch: 80000,
-                nonArcherStrategy: 'CAVALRY_PRIORITY',
-                minInfantryPct: 0
+                nonArcherStrategy: 'CAVALRY_PRIORITY'
               });
               if (r.marches.reduce((s, m) => s + m.cavalry, 0) !== 200000) throw new Error('Cav != 200k');
               if (r.marches.reduce((s, m) => s + m.infantry, 0) !== 0) throw new Error('Inf != 0');
@@ -3628,10 +3719,16 @@
         if (txtOptCavPriorityTitle) txtOptCavPriorityTitle.textContent = dict.optCavPriorityTitle;
         const txtOptCavPriorityDesc = document.getElementById('txtOptCavPriorityDesc');
         if (txtOptCavPriorityDesc) txtOptCavPriorityDesc.textContent = dict.optCavPriorityDesc;
-        const txtMinInfLabel = document.getElementById('txtMinInfLabel');
-        if (txtMinInfLabel) txtMinInfLabel.textContent = dict.minInfLabel;
-        const txtMinInfHelp = document.getElementById('txtMinInfHelp');
-        if (txtMinInfHelp) txtMinInfHelp.textContent = dict.minInfHelp;
+        const txtMinInfSectionTitle = document.getElementById('txtMinInfSectionTitle');
+        if (txtMinInfSectionTitle) txtMinInfSectionTitle.textContent = dict.minInfSectionTitle;
+        const txtMinInfNone = document.getElementById('txtMinInfNone');
+        if (txtMinInfNone) txtMinInfNone.textContent = dict.minInfNone;
+        const txtMinInfOne = document.getElementById('txtMinInfOne');
+        if (txtMinInfOne) txtMinInfOne.textContent = dict.minInfOne;
+        const txtMinInfPercent = document.getElementById('txtMinInfPercent');
+        if (txtMinInfPercent) txtMinInfPercent.textContent = dict.minInfPercent;
+        const txtMinInfPercentHelp = document.getElementById('txtMinInfPercentHelp');
+        if (txtMinInfPercentHelp) txtMinInfPercentHelp.textContent = dict.minInfPercentHelp;
 
         document.getElementById('txtResultTitle').textContent = dict.deploymentSummary;
         document.getElementById('txtInvariantMsg').textContent = dict.invariantMsg;
@@ -3721,6 +3818,16 @@
             if (els.minInfantryConfig) els.minInfantryConfig.style.display = 'none';
             document.getElementById('cardStrategyBalanced')?.classList.add('active');
             document.getElementById('cardStrategyCavPriority')?.classList.remove('active');
+          }
+
+          if (saved.minInfantryMode) {
+            if (saved.minInfantryMode === 'ONE_PER_MARCH' && els.radMinInfOne) {
+              els.radMinInfOne.checked = true;
+            } else if (saved.minInfantryMode === 'PERCENT' && els.radMinInfPercent) {
+              els.radMinInfPercent.checked = true;
+            } else if (els.radMinInfNone) {
+              els.radMinInfNone.checked = true;
+            }
           }
           if (saved.minInfantryPct !== undefined && els.inputMinInfPct) {
             els.inputMinInfPct.value = saved.minInfantryPct;
