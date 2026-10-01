@@ -77,7 +77,9 @@ function optimizeMarches({
   marchCount = 5,
   maxTroopsPerMarch = 80000,
   customCapacities = null,
-  archerThreshold = 100 / 3
+  archerThreshold = 100 / 3,
+  nonArcherStrategy = 'BALANCED',
+  minInfantryPct = 10
 }) {
   const inf = Math.max(0, Math.floor(Number(infantry) || 0));
   const cav = Math.max(0, Math.floor(Number(cavalry) || 0));
@@ -115,17 +117,26 @@ function optimizeMarches({
   let deployedCavalry = 0;
 
   if (availableNonArchers > 0 && neededNonArchers > 0) {
-    let idealInf = 0;
-    if (neededNonArchers % 2 === 1) {
-      idealInf = inf >= cav ? Math.floor((neededNonArchers + 1) / 2) : Math.floor(neededNonArchers / 2);
+    if (nonArcherStrategy === 'CAVALRY_PRIORITY') {
+      const minPct = Math.max(0, Math.min(100, Number(minInfantryPct !== undefined ? minInfantryPct : 10)));
+      const targetMinInf = Math.round(totalDeployed * (minPct / 100));
+      const guaranteedInf = Math.min(inf, Math.min(neededNonArchers, targetMinInf));
+      const remForCav = neededNonArchers - guaranteedInf;
+      deployedCavalry = Math.min(cav, remForCav);
+      deployedInfantry = neededNonArchers - deployedCavalry;
     } else {
-      idealInf = Math.floor(neededNonArchers / 2);
-    }
+      let idealInf = 0;
+      if (neededNonArchers % 2 === 1) {
+        idealInf = inf >= cav ? Math.floor((neededNonArchers + 1) / 2) : Math.floor(neededNonArchers / 2);
+      } else {
+        idealInf = Math.floor(neededNonArchers / 2);
+      }
 
-    const minInf = Math.max(0, neededNonArchers - cav);
-    const maxInf = Math.min(inf, neededNonArchers);
-    deployedInfantry = Math.max(minInf, Math.min(maxInf, idealInf));
-    deployedCavalry = neededNonArchers - deployedInfantry;
+      const minInf = Math.max(0, neededNonArchers - cav);
+      const maxInf = Math.min(inf, neededNonArchers);
+      deployedInfantry = Math.max(minInf, Math.min(maxInf, idealInf));
+      deployedCavalry = neededNonArchers - deployedInfantry;
+    }
   }
 
   const reserveInfantry = inf - deployedInfantry;
@@ -513,4 +524,76 @@ console.assert(cust2.marches[5].total === 75000, 'Custom 2 March 6 Size');
 console.assert(cust2.marches.slice(0, 4).every(m => m.total === 80000), 'Custom 2 Marches 1..4 Size');
 console.log("Custom 2 PASSED");
 
-console.log("\nALL 22 REGRESSION, ADVERSARIAL AND CUSTOM CAPACITY TESTS + 1,000 STRESS TESTS PASSED SUCCESSFULLY IN NODE.JS!");
+// Cav Priority Test 1: Kemal Scenario with CAVALRY_PRIORITY
+const cp1 = optimizeMarches({
+  infantry: 124650,
+  cavalry: 124651,
+  archers: 125112,
+  customCapacities: [80000, 80000, 80000, 80000, 71800],
+  nonArcherStrategy: 'CAVALRY_PRIORITY'
+});
+console.assert(cp1.totalDeployed === 374413, 'CP1 Deployed');
+console.assert(cp1.reserve.total === 0, 'CP1 Reserve 0');
+console.assert(cp1.marches.reduce((s, m) => s + m.infantry, 0) === 124650, 'CP1 Inf Sum');
+console.assert(cp1.marches.reduce((s, m) => s + m.cavalry, 0) === 124651, 'CP1 Cav Sum');
+console.assert(cp1.marches.reduce((s, m) => s + m.archers, 0) === 125112, 'CP1 Arc Sum');
+console.log("Cav Priority 1 PASSED (Zero reserves deployed completely)");
+
+// Cav Priority Test 2: 200k/200k/200k -> 40k Inf (10%), 160k Cav (40%), 200k Arc (50%)
+const cp2 = optimizeMarches({
+  infantry: 200000,
+  cavalry: 200000,
+  archers: 200000,
+  marchCount: 5,
+  maxTroopsPerMarch: 80000,
+  nonArcherStrategy: 'CAVALRY_PRIORITY',
+  minInfantryPct: 10
+});
+console.assert(cp2.totalCapacity === 400000, 'CP2 Cap');
+console.assert(cp2.totalDeployed === 400000, 'CP2 Deployed');
+console.assert(cp2.marches.reduce((s, m) => s + m.archers, 0) === 200000, 'CP2 Arc');
+console.assert(cp2.marches.reduce((s, m) => s + m.cavalry, 0) === 160000, 'CP2 Cav');
+console.assert(cp2.marches.reduce((s, m) => s + m.infantry, 0) === 40000, 'CP2 Inf');
+console.assert(cp2.reserve.infantry === 160000, 'CP2 Inf Reserve 160k');
+console.assert(cp2.reserve.cavalry === 40000, 'CP2 Cav Reserve 40k');
+console.assert(cp2.reserve.archers === 0, 'CP2 Arc Reserve 0');
+console.assert(cp2.marches.every(m => m.archers === 40000), 'CP2 March Arc');
+console.assert(cp2.marches.every(m => m.cavalry === 32000), 'CP2 March Cav');
+console.assert(cp2.marches.every(m => m.infantry === 8000), 'CP2 March Inf');
+console.log("Cav Priority 2 PASSED (160k Infantry safely reserved at home, 160k Cav deployed!)");
+
+// Cav Priority Test 3: Scarce Cavalry (300k Inf / 50k Cav / 200k Arc)
+const cp3 = optimizeMarches({
+  infantry: 300000,
+  cavalry: 50000,
+  archers: 200000,
+  marchCount: 5,
+  maxTroopsPerMarch: 80000,
+  nonArcherStrategy: 'CAVALRY_PRIORITY',
+  minInfantryPct: 10
+});
+console.assert(cp3.totalDeployed === 400000, 'CP3 Deployed');
+console.assert(cp3.marches.reduce((s, m) => s + m.archers, 0) === 200000, 'CP3 Arc');
+console.assert(cp3.marches.reduce((s, m) => s + m.cavalry, 0) === 50000, 'CP3 Cav');
+console.assert(cp3.marches.reduce((s, m) => s + m.infantry, 0) === 150000, 'CP3 Inf');
+console.assert(cp3.reserve.cavalry === 0, 'CP3 Cav Reserve 0');
+console.assert(cp3.reserve.infantry === 150000, 'CP3 Inf Reserve 150k');
+console.log("Cav Priority 3 PASSED");
+
+// Cav Priority Test 4: Pure Cav Priority with 0% min infantry
+const cp4 = optimizeMarches({
+  infantry: 200000,
+  cavalry: 200000,
+  archers: 200000,
+  marchCount: 5,
+  maxTroopsPerMarch: 80000,
+  nonArcherStrategy: 'CAVALRY_PRIORITY',
+  minInfantryPct: 0
+});
+console.assert(cp4.marches.reduce((s, m) => s + m.cavalry, 0) === 200000, 'CP4 Cav');
+console.assert(cp4.marches.reduce((s, m) => s + m.infantry, 0) === 0, 'CP4 Inf');
+console.assert(cp4.reserve.infantry === 200000, 'CP4 Inf Reserve');
+console.assert(cp4.reserve.cavalry === 0, 'CP4 Cav Reserve');
+console.log("Cav Priority 4 PASSED");
+
+console.log("\nALL REGRESSION, ADVERSARIAL, CUSTOM CAPACITY & CAVALRY PRIORITY TESTS PASSED SUCCESSFULLY IN NODE.JS!");

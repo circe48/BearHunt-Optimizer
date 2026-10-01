@@ -459,6 +459,41 @@
       display: block;
     }
 
+    /* Strategy Option Cards */
+    .strategy-options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .strategy-option-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 14px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+    .strategy-option-card:hover {
+      border-color: rgba(59, 130, 246, 0.5);
+      background: var(--bg-card-hover);
+    }
+    .strategy-option-card.active {
+      border-color: #3b82f6;
+      background: rgba(59, 130, 246, 0.09);
+    }
+    .strategy-option-card input[type="radio"] {
+      margin-top: 3px;
+      accent-color: #3b82f6;
+      cursor: pointer;
+      width: 16px;
+      height: 16px;
+    }
+
     /* -------------------------------------------------------------
        MAIN RESULT & MODE BANNER
        ------------------------------------------------------------- */
@@ -1431,6 +1466,55 @@
             Note: This is an optimization strategy threshold based on total march capacity, not an official game rule.
           </p>
         </div>
+
+        <!-- Non-Archer Allocation Strategy (50/50 Balanced vs Cavalry Priority) -->
+        <div class="input-group" style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border-subtle);">
+          <label class="input-label" id="txtNonArcherStrategyLabel">
+            Non-Archer Troop Strategy (Infantry & Cavalry Allocation)
+          </label>
+          <div class="strategy-options-grid">
+            <label class="strategy-option-card active" id="cardStrategyBalanced">
+              <input type="radio" name="nonArcherStrategy" value="BALANCED" id="radStrategyBalanced" checked>
+              <div>
+                <strong style="color: #f1f5f9; font-size: 0.88rem;" id="txtOptBalancedTitle">50/50 Balanced (Default)</strong>
+                <div style="font-size: 0.78rem; color: var(--text-dim); margin-top: 2px;" id="txtOptBalancedDesc">
+                  Distributes remaining march capacity equally between Infantry and Cavalry. Excess troops remain evenly split in reserve.
+                </div>
+              </div>
+            </label>
+
+            <label class="strategy-option-card" id="cardStrategyCavPriority">
+              <input type="radio" name="nonArcherStrategy" value="CAVALRY_PRIORITY" id="radStrategyCavPriority">
+              <div>
+                <strong style="color: #38bdf8; font-size: 0.88rem;" id="txtOptCavPriorityTitle">Cavalry Priority (Reserve Infantry First)</strong>
+                <div style="font-size: 0.78rem; color: var(--text-dim); margin-top: 2px;" id="txtOptCavPriorityDesc">
+                  Prioritizes deploying Cavalry to maximize damage against Bear, leaving excess Infantry at home in reserve. Guarantees a minimum Infantry ratio.
+                </div>
+              </div>
+            </label>
+          </div>
+
+          <!-- Minimum Infantry Guarantee percentage (shown when CAVALRY_PRIORITY is selected) -->
+          <div id="minInfantryConfig" style="margin-top: 10px; margin-left: 28px; padding: 10px 14px; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); display: none;">
+            <label for="inputMinInfPct" class="input-label" style="font-size: 0.8rem; margin-bottom: 4px;" id="txtMinInfLabel">
+              Minimum Infantry Guarantee (% of Deployed Troops)
+            </label>
+            <div style="display: flex; gap: 10px; align-items: center;">
+              <input 
+                type="number" 
+                id="inputMinInfPct" 
+                class="input-field" 
+                step="1" 
+                min="0" 
+                max="50" 
+                value="10"
+                style="max-width: 90px; padding: 5px 8px; font-size: 0.85rem;"
+              />
+              <span style="font-size: 0.78rem; color: var(--text-dim);" id="txtMinInfHelp">% (Default: 10% to prevent Kingshot penalty and keep hero skills active)</span>
+            </div>
+          </div>
+        </div>
+
       </div>
 
     </section>
@@ -1778,9 +1862,16 @@
           marchCapLabel: 'March %d Capacity',
           calculate: 'Calculate',
           reset: 'Reset',
-          advancedToggle: 'Advanced Strategy Settings (Archer Threshold)',
+          advancedToggle: 'Advanced Strategy Settings (Archer Threshold & Non-Archer Priority)',
           thresholdLabel: 'Archer Priority Threshold (% of Total March Capacity)',
           thresholdHelp: 'Note: This is an optimization strategy threshold based on total march capacity, not an official game rule.',
+          nonArcherStrategyLabel: 'Non-Archer Strategy (Remaining Capacity Allocation)',
+          optBalancedTitle: '50/50 Balanced (Default)',
+          optBalancedDesc: 'Distributes remaining march capacity equally between Infantry and Cavalry. Excess troops remain evenly split in reserve.',
+          optCavPriorityTitle: 'Cavalry Priority (Reserve Infantry First)',
+          optCavPriorityDesc: 'Prioritizes deploying Cavalry to maximize damage against Bear, leaving excess Infantry in reserve. Guarantees a minimum Infantry ratio.',
+          minInfLabel: 'Minimum Infantry Guarantee (% of Deployed Troops)',
+          minInfHelp: '% (Default: 10% to prevent Kingshot 0-troop penalty and keep hero skills active)',
           deploymentSummary: 'Deployment Summary',
           invariantMsg: 'Integer Apportionment Exact & Validated',
           balancedMode: 'BALANCED DISTRIBUTION',
@@ -1868,9 +1959,16 @@
           marchCapLabel: '%d. Yürüyüş Kapasitesi',
           calculate: 'Hesapla',
           reset: 'Sıfırla',
-          advancedToggle: 'Gelişmiş Strateji Ayarları (Okçu Eşiği)',
+          advancedToggle: 'Gelişmiş Strateji Ayarları (Okçu Eşiği & Dağıtım Stratejisi)',
           thresholdLabel: 'Okçu Önceliği Eşiği (Toplam Kapasitenin %\'si)',
           thresholdHelp: 'Not: Bu eşik resmi oyun kuralı değil, toplam kapasiteye dayalı kullanıcı stratejisi eşiğidir.',
+          nonArcherStrategyLabel: 'Kalan Kapasite Dağıtım Stratejisi (Piyade & Süvari)',
+          optBalancedTitle: '50/50 Dengeli (Varsayılan)',
+          optBalancedDesc: 'Kalan yürüyüş kapasitesini Piyade ve Süvari arasında eşit paylaştırır. Artan askerler dengeli olarak yedekte kalır.',
+          optCavPriorityTitle: 'Süvari Öncelikli (Piyadeleri Yedeğe Bırak)',
+          optCavPriorityDesc: 'Ayı avında daha yüksek hasar veren Süvarileri öncelikli konuşlandırır; artan Piyadeleri kalede/yedekte bırakır. Min. Piyade güvencesi içerir.',
+          minInfLabel: 'Minimum Piyade Güvencesi (Konuşlandırılan Askerin %\'si)',
+          minInfHelp: '% (Varsayılan: %10 — Kingshot cezasını önlemek ve kahraman becerilerini aktif tutmak için)',
           deploymentSummary: 'Dağıtım Özeti',
           invariantMsg: 'Tamsayı Paylaştırma Kusursuz ve Doğrulandı',
           balancedMode: 'DENGELİ DAĞITIM',
@@ -2044,7 +2142,9 @@
         marchCount = 5,
         maxTroopsPerMarch = 80000,
         customCapacities = null,
-        archerThreshold = 100 / 3
+        archerThreshold = 100 / 3,
+        nonArcherStrategy = 'BALANCED',
+        minInfantryPct = 10
       }) {
         const inf = Math.max(0, Math.floor(Number(infantry) || 0));
         const cav = Math.max(0, Math.floor(Number(cavalry) || 0));
@@ -2079,24 +2179,34 @@
         const totalDeployed = Math.min(totalAvailable, totalCapacity);
         const neededNonArchers = totalDeployed - deployedArchers;
 
-        // Quaternary Objective: Fill remaining capacity targeting 50/50 Infantry/Cavalry
-        // with scarce pool fully deployed (0 unnecessary reserve)
+        // Quaternary Objective: Fill remaining capacity based on non-archer strategy
         const availableNonArchers = inf + cav;
         let deployedInfantry = 0;
         let deployedCavalry = 0;
 
         if (availableNonArchers > 0 && neededNonArchers > 0) {
-          let idealInf = 0;
-          if (neededNonArchers % 2 === 1) {
-            idealInf = inf >= cav ? Math.floor((neededNonArchers + 1) / 2) : Math.floor(neededNonArchers / 2);
+          if (nonArcherStrategy === 'CAVALRY_PRIORITY') {
+            // Süvari Öncelikli (Piyadeleri Yedeğe Bırak)
+            const minPct = Math.max(0, Math.min(100, Number(minInfantryPct !== undefined ? minInfantryPct : 10)));
+            const targetMinInf = Math.round(totalDeployed * (minPct / 100));
+            const guaranteedInf = Math.min(inf, Math.min(neededNonArchers, targetMinInf));
+            const remForCav = neededNonArchers - guaranteedInf;
+            deployedCavalry = Math.min(cav, remForCav);
+            deployedInfantry = neededNonArchers - deployedCavalry;
           } else {
-            idealInf = Math.floor(neededNonArchers / 2);
-          }
+            // 50/50 Balanced Strategy
+            let idealInf = 0;
+            if (neededNonArchers % 2 === 1) {
+              idealInf = inf >= cav ? Math.floor((neededNonArchers + 1) / 2) : Math.floor(neededNonArchers / 2);
+            } else {
+              idealInf = Math.floor(neededNonArchers / 2);
+            }
 
-          const minInf = Math.max(0, neededNonArchers - cav);
-          const maxInf = Math.min(inf, neededNonArchers);
-          deployedInfantry = Math.max(minInf, Math.min(maxInf, idealInf));
-          deployedCavalry = neededNonArchers - deployedInfantry;
+            const minInf = Math.max(0, neededNonArchers - cav);
+            const maxInf = Math.min(inf, neededNonArchers);
+            deployedInfantry = Math.max(minInf, Math.min(maxInf, idealInf));
+            deployedCavalry = neededNonArchers - deployedInfantry;
+          }
         }
 
         const reserveInfantry = inf - deployedInfantry;
@@ -2227,6 +2337,8 @@
 
         return {
           mode,
+          nonArcherStrategy,
+          minInfantryPct,
           totalCapacity,
           totalAvailable,
           totalDeployed,
@@ -2332,6 +2444,12 @@
         btnToggleAdvanced: document.getElementById('btnToggleAdvanced'),
         advancedBody: document.getElementById('advancedBody'),
         btnToggleLang: document.getElementById('btnToggleLang'),
+
+        // Non-Archer Strategy elements
+        radStrategyBalanced: document.getElementById('radStrategyBalanced'),
+        radStrategyCavPriority: document.getElementById('radStrategyCavPriority'),
+        minInfantryConfig: document.getElementById('minInfantryConfig'),
+        inputMinInfPct: document.getElementById('inputMinInfPct'),
 
         // Result displays
         modeBanner: document.getElementById('modeBanner'),
@@ -2682,6 +2800,9 @@
           }
         }
 
+        const nonArcherStrat = els.radStrategyCavPriority && els.radStrategyCavPriority.checked ? 'CAVALRY_PRIORITY' : 'BALANCED';
+        const minInfPctVal = els.inputMinInfPct ? parseNumber(els.inputMinInfPct.value) : 10;
+
         const result = optimizeMarches({
           infantry: inf,
           cavalry: cav,
@@ -2689,17 +2810,23 @@
           marchCount: marchCount,
           maxTroopsPerMarch: maxTroops,
           customCapacities: customCaps,
-          archerThreshold: threshold
+          archerThreshold: threshold,
+          nonArcherStrategy: nonArcherStrat,
+          minInfantryPct: minInfPctVal
         });
 
         lastResult = result;
+
+        const stratSuffix = (nonArcherStrat === 'CAVALRY_PRIORITY' && result.reserve.total > 0)
+          ? (currentLang === 'tr' ? ' • Süvari Öncelikli (Piyadeler Yedekte)' : ' • Cavalry Priority (Infantry Reserved)')
+          : '';
 
         // Update Strategy Mode Banner
         if (result.mode === 'ARCHER_PRIORITY') {
           els.modeBanner.className = 'mode-banner archer-priority';
           els.modeBadge.textContent = i18n[currentLang].priorityMode;
           els.modeTitle.textContent = i18n[currentLang].priorityMode;
-          els.modeDesc.textContent = i18n[currentLang].priorityDesc;
+          els.modeDesc.textContent = i18n[currentLang].priorityDesc + stratSuffix;
           els.modeIcon.innerHTML = `
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="10"></circle>
@@ -2710,7 +2837,7 @@
           els.modeBanner.className = 'mode-banner balanced';
           els.modeBadge.textContent = i18n[currentLang].balancedMode;
           els.modeTitle.textContent = i18n[currentLang].balancedMode;
-          els.modeDesc.textContent = i18n[currentLang].balancedDesc;
+          els.modeDesc.textContent = i18n[currentLang].balancedDesc + stratSuffix;
           els.modeIcon.innerHTML = `
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
               <line x1="3" y1="12" x2="21" y2="12"></line>
@@ -2810,6 +2937,8 @@
           useCustomCapacities: els.chkUseCustomCapacities ? els.chkUseCustomCapacities.checked : false,
           customCapacities: customCapacities,
           heroLabels: heroLabels,
+          nonArcherStrategy: els.radStrategyCavPriority && els.radStrategyCavPriority.checked ? 'CAVALRY_PRIORITY' : 'BALANCED',
+          minInfantryPct: els.inputMinInfPct ? parseNumber(els.inputMinInfPct.value) : 10,
           lang: currentLang
         };
         persistState(state);
@@ -2897,6 +3026,22 @@
         els.inputMaxTroops.value = p.maxTroops;
         if (p.threshold !== undefined) {
           els.inputThreshold.value = p.threshold;
+        }
+
+        if (p.nonArcherStrategy === 'CAVALRY_PRIORITY') {
+          if (els.radStrategyCavPriority) els.radStrategyCavPriority.checked = true;
+          if (els.minInfantryConfig) els.minInfantryConfig.style.display = 'block';
+          document.getElementById('cardStrategyCavPriority')?.classList.add('active');
+          document.getElementById('cardStrategyBalanced')?.classList.remove('active');
+        } else {
+          if (els.radStrategyBalanced) els.radStrategyBalanced.checked = true;
+          if (els.minInfantryConfig) els.minInfantryConfig.style.display = 'none';
+          document.getElementById('cardStrategyBalanced')?.classList.add('active');
+          document.getElementById('cardStrategyCavPriority')?.classList.remove('active');
+        }
+
+        if (p.minInfantryPct !== undefined && els.inputMinInfPct) {
+          els.inputMinInfPct.value = p.minInfantryPct;
         }
 
         if (p.useCustomCapacities !== undefined && els.chkUseCustomCapacities) {
@@ -2998,6 +3143,37 @@
 
       els.inputThreshold.addEventListener('input', triggerCalculation);
 
+      // Non-Archer Strategy radio selection events
+      if (els.radStrategyBalanced) {
+        els.radStrategyBalanced.addEventListener('change', () => {
+          if (els.minInfantryConfig) els.minInfantryConfig.style.display = 'none';
+          document.getElementById('cardStrategyBalanced')?.classList.add('active');
+          document.getElementById('cardStrategyCavPriority')?.classList.remove('active');
+          saveCurrentState();
+          triggerCalculation();
+        });
+      }
+
+      if (els.radStrategyCavPriority) {
+        els.radStrategyCavPriority.addEventListener('change', () => {
+          if (els.minInfantryConfig) els.minInfantryConfig.style.display = 'block';
+          document.getElementById('cardStrategyCavPriority')?.classList.add('active');
+          document.getElementById('cardStrategyBalanced')?.classList.remove('active');
+          saveCurrentState();
+          triggerCalculation();
+        });
+      }
+
+      if (els.inputMinInfPct) {
+        els.inputMinInfPct.addEventListener('input', () => {
+          let v = parseFloat(els.inputMinInfPct.value);
+          if (isNaN(v) || v < 0) els.inputMinInfPct.value = 0;
+          if (v > 50) els.inputMinInfPct.value = 50;
+          saveCurrentState();
+          triggerCalculation();
+        });
+      }
+
       // Copy All Marches
       els.btnCopyAllMarches.addEventListener('click', () => {
         if (lastResult) copyAllMarches(lastResult);
@@ -3044,7 +3220,9 @@
           archers: els.inputArchers.value,
           marchCount: els.inputMarchCount.value,
           maxTroops: els.inputMaxTroops.value,
-          threshold: els.inputThreshold.value
+          threshold: els.inputThreshold.value,
+          nonArcherStrategy: els.radStrategyCavPriority && els.radStrategyCavPriority.checked ? 'CAVALRY_PRIORITY' : 'BALANCED',
+          minInfantryPct: els.inputMinInfPct ? parseNumber(els.inputMinInfPct.value) : 10
         };
 
         saveCustomPresets(custom);
@@ -3291,6 +3469,80 @@
               if (r.reserve.total !== 30000) throw new Error('Reserve != 30k');
               if (r.marches[4].total !== 75000 || r.marches[5].total !== 75000) throw new Error('Marches 5 and 6 != 75k');
             }
+          },
+          {
+            name: 'Cav Priority 1: Kemal Scenario with CAVALRY_PRIORITY',
+            run: () => {
+              const r = optimizeMarches({
+                infantry: 124650,
+                cavalry: 124651,
+                archers: 125112,
+                customCapacities: [80000, 80000, 80000, 80000, 71800],
+                nonArcherStrategy: 'CAVALRY_PRIORITY'
+              });
+              if (r.totalDeployed !== 374413) throw new Error('Total deployed != 374,413');
+              if (r.reserve.total !== 0) throw new Error('Reserve != 0');
+              if (r.marches.reduce((s, m) => s + m.infantry, 0) !== 124650) throw new Error('Inf mismatch');
+              if (r.marches.reduce((s, m) => s + m.cavalry, 0) !== 124651) throw new Error('Cav mismatch');
+              if (r.marches.reduce((s, m) => s + m.archers, 0) !== 125112) throw new Error('Arc mismatch');
+            }
+          },
+          {
+            name: 'Cav Priority 2: 200k/200k/200k -> 40k Inf (10%), 160k Cav (40%), 200k Arc (50%)',
+            run: () => {
+              const r = optimizeMarches({
+                infantry: 200000,
+                cavalry: 200000,
+                archers: 200000,
+                marchCount: 5,
+                maxTroopsPerMarch: 80000,
+                nonArcherStrategy: 'CAVALRY_PRIORITY',
+                minInfantryPct: 10
+              });
+              if (r.totalDeployed !== 400000) throw new Error('Deployed != 400k');
+              if (r.marches.reduce((s, m) => s + m.archers, 0) !== 200000) throw new Error('Arc != 200k');
+              if (r.marches.reduce((s, m) => s + m.cavalry, 0) !== 160000) throw new Error('Cav != 160k');
+              if (r.marches.reduce((s, m) => s + m.infantry, 0) !== 40000) throw new Error('Inf != 40k');
+              if (r.reserve.infantry !== 160000) throw new Error('Inf reserve != 160k');
+              if (r.reserve.cavalry !== 40000) throw new Error('Cav reserve != 40k');
+            }
+          },
+          {
+            name: 'Cav Priority 3: Scarce Cavalry (300k Inf / 50k Cav / 200k Arc)',
+            run: () => {
+              const r = optimizeMarches({
+                infantry: 300000,
+                cavalry: 50000,
+                archers: 200000,
+                marchCount: 5,
+                maxTroopsPerMarch: 80000,
+                nonArcherStrategy: 'CAVALRY_PRIORITY',
+                minInfantryPct: 10
+              });
+              if (r.totalDeployed !== 400000) throw new Error('Deployed != 400k');
+              if (r.marches.reduce((s, m) => s + m.cavalry, 0) !== 50000) throw new Error('Cav != 50k');
+              if (r.marches.reduce((s, m) => s + m.infantry, 0) !== 150000) throw new Error('Inf != 150k');
+              if (r.reserve.cavalry !== 0) throw new Error('Cav reserve != 0');
+              if (r.reserve.infantry !== 150000) throw new Error('Inf reserve != 150k');
+            }
+          },
+          {
+            name: 'Cav Priority 4: Pure Cav Priority with 0% min infantry',
+            run: () => {
+              const r = optimizeMarches({
+                infantry: 200000,
+                cavalry: 200000,
+                archers: 200000,
+                marchCount: 5,
+                maxTroopsPerMarch: 80000,
+                nonArcherStrategy: 'CAVALRY_PRIORITY',
+                minInfantryPct: 0
+              });
+              if (r.marches.reduce((s, m) => s + m.cavalry, 0) !== 200000) throw new Error('Cav != 200k');
+              if (r.marches.reduce((s, m) => s + m.infantry, 0) !== 0) throw new Error('Inf != 0');
+              if (r.reserve.infantry !== 200000) throw new Error('Inf reserve != 200k');
+              if (r.reserve.cavalry !== 0) throw new Error('Cav reserve != 0');
+            }
           }
         ];
 
@@ -3365,6 +3617,22 @@
         document.getElementById('txtAdvancedToggle').textContent = dict.advancedToggle;
         document.getElementById('txtThresholdLabel').textContent = dict.thresholdLabel;
         document.getElementById('txtThresholdHelp').textContent = dict.thresholdHelp;
+
+        const txtNonArcherStrategyLabel = document.getElementById('txtNonArcherStrategyLabel');
+        if (txtNonArcherStrategyLabel) txtNonArcherStrategyLabel.textContent = dict.nonArcherStrategyLabel;
+        const txtOptBalancedTitle = document.getElementById('txtOptBalancedTitle');
+        if (txtOptBalancedTitle) txtOptBalancedTitle.textContent = dict.optBalancedTitle;
+        const txtOptBalancedDesc = document.getElementById('txtOptBalancedDesc');
+        if (txtOptBalancedDesc) txtOptBalancedDesc.textContent = dict.optBalancedDesc;
+        const txtOptCavPriorityTitle = document.getElementById('txtOptCavPriorityTitle');
+        if (txtOptCavPriorityTitle) txtOptCavPriorityTitle.textContent = dict.optCavPriorityTitle;
+        const txtOptCavPriorityDesc = document.getElementById('txtOptCavPriorityDesc');
+        if (txtOptCavPriorityDesc) txtOptCavPriorityDesc.textContent = dict.optCavPriorityDesc;
+        const txtMinInfLabel = document.getElementById('txtMinInfLabel');
+        if (txtMinInfLabel) txtMinInfLabel.textContent = dict.minInfLabel;
+        const txtMinInfHelp = document.getElementById('txtMinInfHelp');
+        if (txtMinInfHelp) txtMinInfHelp.textContent = dict.minInfHelp;
+
         document.getElementById('txtResultTitle').textContent = dict.deploymentSummary;
         document.getElementById('txtInvariantMsg').textContent = dict.invariantMsg;
         document.getElementById('lblTotalAvail').textContent = dict.totalAvailable;
@@ -3442,6 +3710,20 @@
           }
           if (Array.isArray(saved.customCapacities)) {
             customCapacities = [...saved.customCapacities];
+          }
+          if (saved.nonArcherStrategy === 'CAVALRY_PRIORITY') {
+            if (els.radStrategyCavPriority) els.radStrategyCavPriority.checked = true;
+            if (els.minInfantryConfig) els.minInfantryConfig.style.display = 'block';
+            document.getElementById('cardStrategyCavPriority')?.classList.add('active');
+            document.getElementById('cardStrategyBalanced')?.classList.remove('active');
+          } else {
+            if (els.radStrategyBalanced) els.radStrategyBalanced.checked = true;
+            if (els.minInfantryConfig) els.minInfantryConfig.style.display = 'none';
+            document.getElementById('cardStrategyBalanced')?.classList.add('active');
+            document.getElementById('cardStrategyCavPriority')?.classList.remove('active');
+          }
+          if (saved.minInfantryPct !== undefined && els.inputMinInfPct) {
+            els.inputMinInfPct.value = saved.minInfantryPct;
           }
           if (saved.lang) currentLang = saved.lang;
         }

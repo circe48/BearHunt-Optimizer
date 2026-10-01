@@ -68,7 +68,7 @@ def compute_bounded_targets(total_to_distribute, bounds):
     return res
 
 
-def optimize_marches(infantry, cavalry, archers, march_count=5, max_troops_per_march=80000, archer_threshold_pct=100/3, custom_capacities=None):
+def optimize_marches(infantry, cavalry, archers, march_count=5, max_troops_per_march=80000, archer_threshold_pct=100/3, custom_capacities=None, non_archer_strategy="BALANCED", min_infantry_pct=10):
     if custom_capacities is not None and len(custom_capacities) > 0:
         capacities = [max(1, int(c)) for c in custom_capacities]
         M = len(capacities)
@@ -93,23 +93,35 @@ def optimize_marches(infantry, cavalry, archers, march_count=5, max_troops_per_m
     total_deployed = min(total_available, total_capacity)
     needed_non_archers = total_deployed - deployed_archers
     
-    # Quaternary Objective: Fill remaining capacity targeting 50/50 Infantry/Cavalry
-    # with scarce pool fully deployed (0 unnecessary reserve)
+    # Quaternary Objective: Fill remaining capacity based on non-archer strategy
     available_non_archers = infantry + cavalry
     if available_non_archers == 0 or needed_non_archers == 0:
         deployed_infantry = 0
         deployed_cavalry = 0
     else:
-        # Ideal 50% target for infantry (break odd remainder to larger available pool)
-        if needed_non_archers % 2 == 1:
-            ideal_inf = (needed_non_archers + 1) // 2 if infantry >= cavalry else needed_non_archers // 2
+        if non_archer_strategy == "CAVALRY_PRIORITY":
+            # Süvari Öncelikli (Piyadeleri Yedeğe Bırak)
+            # Minimum Infantry percentage floor across total deployed troops (default 10%)
+            # to prevent Kingshot 0-troop penalty and ensure hero skills trigger.
+            min_pct = max(0.0, min(100.0, float(min_infantry_pct)))
+            target_min_inf = round(total_deployed * (min_pct / 100.0))
+            guaranteed_inf = min(infantry, min(needed_non_archers, target_min_inf))
+            
+            rem_for_cav = needed_non_archers - guaranteed_inf
+            deployed_cavalry = min(cavalry, rem_for_cav)
+            deployed_infantry = needed_non_archers - deployed_cavalry
         else:
-            ideal_inf = needed_non_archers // 2
+            # 50/50 Balanced Strategy
+            # Ideal 50% target for infantry (break odd remainder to larger available pool)
+            if needed_non_archers % 2 == 1:
+                ideal_inf = (needed_non_archers + 1) // 2 if infantry >= cavalry else needed_non_archers // 2
+            else:
+                ideal_inf = needed_non_archers // 2
 
-        min_inf = max(0, needed_non_archers - cavalry)
-        max_inf = min(infantry, needed_non_archers)
-        deployed_infantry = max(min_inf, min(max_inf, ideal_inf))
-        deployed_cavalry = needed_non_archers - deployed_infantry
+            min_inf = max(0, needed_non_archers - cavalry)
+            max_inf = min(infantry, needed_non_archers)
+            deployed_infantry = max(min_inf, min(max_inf, ideal_inf))
+            deployed_cavalry = needed_non_archers - deployed_infantry
         
     reserve_infantry = infantry - deployed_infantry
     reserve_cavalry = cavalry - deployed_cavalry
@@ -481,6 +493,53 @@ if __name__ == "__main__":
     assert all(cust2["marches"][i]["total"] == 80000 for i in range(4))
     print("Custom 2 PASSED")
 
-    print("\nALL 22 REGRESSION, ADVERSARIAL AND CUSTOM CAPACITY TESTS + 1,000 STRESS TESTS PASSED SUCCESSFULLY!")
+    # Cav Priority Test 1: Kemal Scenario with CAVALRY_PRIORITY
+    print("Cav Priority 1: Kemal Scenario with CAVALRY_PRIORITY")
+    cp1 = optimize_marches(124650, 124651, 125112, custom_capacities=[80000, 80000, 80000, 80000, 71800], non_archer_strategy="CAVALRY_PRIORITY")
+    assert cp1["totalDeployed"] == 374413
+    assert cp1["reserve"]["total"] == 0
+    assert sum(m["infantry"] for m in cp1["marches"]) == 124650
+    assert sum(m["cavalry"] for m in cp1["marches"]) == 124651
+    assert sum(m["archers"] for m in cp1["marches"]) == 125112
+    print("Cav Priority 1 PASSED (Zero reserves deployed completely)")
+
+    # Cav Priority Test 2: 200k/200k/200k (5x80k) with Cavalry Priority (Reserve Infantry)
+    print("Cav Priority 2: 200k/200k/200k -> 40k Inf (10%), 160k Cav (40%), 200k Arc (50%)")
+    cp2 = optimize_marches(200000, 200000, 200000, 5, 80000, non_archer_strategy="CAVALRY_PRIORITY", min_infantry_pct=10)
+    assert cp2["totalCapacity"] == 400000
+    assert cp2["totalDeployed"] == 400000
+    assert sum(m["archers"] for m in cp2["marches"]) == 200000
+    assert sum(m["cavalry"] for m in cp2["marches"]) == 160000
+    assert sum(m["infantry"] for m in cp2["marches"]) == 40000
+    assert cp2["reserve"]["infantry"] == 160000  # 160k Infantry left in reserve!
+    assert cp2["reserve"]["cavalry"] == 40000    # Only 40k Cavalry in reserve
+    assert cp2["reserve"]["archers"] == 0
+    # Check per-march distribution
+    assert all(m["archers"] == 40000 for m in cp2["marches"])
+    assert all(m["cavalry"] == 32000 for m in cp2["marches"])
+    assert all(m["infantry"] == 8000 for m in cp2["marches"])
+    print("Cav Priority 2 PASSED (160k Infantry safely reserved at home, 160k Cav deployed!)")
+
+    # Cav Priority Test 3: Scarce Cavalry (300k Inf / 50k Cav / 200k Arc)
+    print("Cav Priority 3: Scarce Cavalry (300k Inf / 50k Cav / 200k Arc)")
+    cp3 = optimize_marches(300000, 50000, 200000, 5, 80000, non_archer_strategy="CAVALRY_PRIORITY", min_infantry_pct=10)
+    assert cp3["totalDeployed"] == 400000
+    assert sum(m["archers"] for m in cp3["marches"]) == 200000
+    assert sum(m["cavalry"] for m in cp3["marches"]) == 50000  # All available cavalry deployed!
+    assert sum(m["infantry"] for m in cp3["marches"]) == 150000 # Remaining non-archer filled by infantry
+    assert cp3["reserve"]["cavalry"] == 0
+    assert cp3["reserve"]["infantry"] == 150000
+    print("Cav Priority 3 PASSED")
+
+    # Cav Priority Test 4: Custom min_infantry_pct (e.g. 0% min infantry)
+    print("Cav Priority 4: Pure Cav Priority with 0% min infantry")
+    cp4 = optimize_marches(200000, 200000, 200000, 5, 80000, non_archer_strategy="CAVALRY_PRIORITY", min_infantry_pct=0)
+    assert sum(m["cavalry"] for m in cp4["marches"]) == 200000 # All 200k Cav deployed
+    assert sum(m["infantry"] for m in cp4["marches"]) == 0      # 0 Inf deployed
+    assert cp4["reserve"]["infantry"] == 200000                # All 200k Inf reserved
+    assert cp4["reserve"]["cavalry"] == 0
+    print("Cav Priority 4 PASSED")
+
+    print("\nALL REGRESSION, ADVERSARIAL, CUSTOM CAPACITY & CAVALRY PRIORITY TESTS PASSED SUCCESSFULLY!")
 
 
