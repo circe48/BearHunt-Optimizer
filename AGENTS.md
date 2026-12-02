@@ -33,15 +33,21 @@ uygulamasıdır.
 - **Per-march capacity:** `customCapacities` array ile destekleniyor (UI'da checkbox: "Bireysel Yürüyüş Kapasitelerini Özelleştir")
 - **Dil:** TR / EN toggle (localStorage'da saklanır)
 - **Veri saklama:** Tüm ayarlar localStorage'da
+- **Ralli Lideri Düşümü:** "Ayı Rallisi Açıyorum (Ralli Lideri Yürüyüşü)" toggle'ı. Açılan ralliye ayrılan değişken birlikler (10/10/80 veya elle girilen Piyade/Süvari/Okçu) toplam ordudan düşülür, kalan birlikler joiner yürüyüşlerine Gale-Ryser ile paylaştırılır. Sonuç ekranında özel altın rengi Lider Kartı ve Discord formatı desteği mevcuttur.
 
 ## Kullanıcının Mevcut Durumu
 
-- **Oyuncu:** Kingshot, ittifak rally joiner
+- **Oyuncu:** Kingshot, hem ittifak rally joiner hem rally leader (Ayı rallisi açıcı)
 - **Mevcut yürüyüşler:** 5 (VIP ile 6'ya çıktı)
-- **Hero düzeni:** Chenko / Amane / Yeonwoo / Hilde / No Hero (5. yürüyüş herosuz = 71.800 kapasite)
-- **Aktif preset:** "★ Mevcut Düzen (4×80K + 71.8K)"
-- **Rekor hasar:** ~789M; 6. march açıldıktan sonra geçici düşüş yaşandı
-- **Temel sorun:** 5. march herosuz olduğu için kapasitesi 71.800 — ittifak hero kuralları nedeniyle rastgele hero eklenemiyor
+- **Hero düzeni:** Chenko / Amane / Yeonwoo / Hilde / Margot / No Hero (1.-4. yürüyüşler = 80.000, 5. yürüyüş Margot = 90.000, 6. yürüyüş herosuz = 71.800 kapasite)
+- **Aktif preset'ler:**
+  - "★ S4 Katılımcı (6Y • 2/8/90 Süvari Öncelikli)"
+  - "★ Mevcut Düzen (5Y: 4×80K + 90K)"
+  - "★ Mevcut Düzen (6Y: 4×80K + 90K + 71.8K)"
+  - "★ Ayı Lideri (Ralli Açılışı + 6Y: 4×80K + 90K + 71.8K)"
+- **S4 Süvari Önceliği:** Piyade ayı avında katılımcı olarak düşük hasar verdiği için `CAVALRY_PRIORITY` + `TOTAL_PERCENT` (%2 veya %1 toplam yürüyüş piyade güvencesi, opsiyonel %90 okçu tavanı) ile tüm süvariler öncelikli konuşlandırılır; `NONE` (%0) modu da dahil tüm modlar doğrulandı.
+- **Rekor hasar:** ~789M; ralli açarak yüksek hasar veriyor
+- **Ralli açılışı:** Değişken ralli lideri kapasitesi (varsayılan 131.520 veya kullanıcının o an girdiği herhangi bir sayı; 10/10/80 kuralı ile anlık çift yönlü senkronize edilir, istenirse birlik sayıları tek tek de elle girilebilir). Açılan ralli ordudan düşülür ve kalan birliklerle 6 yürüyüş doldurulur.
 
 ## Yerel Sunucu ile Açma (Playwright / tarayıcı testleri için)
 

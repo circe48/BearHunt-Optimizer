@@ -375,6 +375,45 @@
       text-align: right;
     }
 
+    /* Rally Leader (Rally Starter) Deduction Panel & Card */
+    .rally-leader-wrapper {
+      margin-top: 14px;
+      padding: 12px;
+      background: rgba(245, 158, 11, 0.05);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      border-radius: var(--radius-md);
+      transition: all 0.2s ease;
+    }
+
+    .rally-leader-wrapper:hover {
+      border-color: rgba(245, 158, 11, 0.55);
+    }
+
+    .rally-leader-card {
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.95), rgba(41, 37, 36, 0.95)) !important;
+      border: 1px solid rgba(245, 158, 11, 0.5) !important;
+      box-shadow: 0 4px 20px rgba(245, 158, 11, 0.12) !important;
+      margin-bottom: 14px;
+    }
+
+    .rally-leader-card:hover {
+      border-color: #f59e0b !important;
+    }
+
+    .rally-leader-badge {
+      background: linear-gradient(135deg, #d97706, #b45309);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      letter-spacing: 0.03em;
+      box-shadow: 0 2px 8px rgba(217, 119, 6, 0.3);
+    }
+
     .actions-row {
       display: flex;
       gap: 10px;
@@ -879,6 +918,18 @@
       color: #93c5fd;
     }
 
+    .copy-discord-btn {
+      background: rgba(88, 101, 242, 0.15);
+      border-color: rgba(88, 101, 242, 0.4);
+      color: #a5b4fc;
+    }
+
+    .copy-discord-btn:hover {
+      background: rgba(88, 101, 242, 0.3);
+      border-color: #5865f2;
+      color: #ffffff;
+    }
+
     .march-cards-grid {
       display: flex;
       flex-direction: column;
@@ -1051,6 +1102,90 @@
     .stacked-seg.cavalry { background-color: var(--color-cavalry); }
     .stacked-seg.archers { background-color: var(--color-archer); }
 
+    .march-deficit-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #ef4444;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 4px;
+      padding: 1px 5px;
+      margin-left: 6px;
+      white-space: nowrap;
+    }
+
+    .march-full-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #10b981;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 4px;
+      padding: 1px 5px;
+      margin-left: 6px;
+      white-space: nowrap;
+    }
+
+    .march-slider-helper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 6px 8px;
+      background: rgba(15, 23, 42, 0.5);
+      border: 1px dashed var(--border-subtle);
+      border-radius: var(--radius-sm);
+      font-size: 0.73rem;
+      color: var(--text-dim);
+      flex-wrap: wrap;
+    }
+
+    .slider-helper-label {
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .slider-ratio-pill {
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .slider-ratio-pill.infantry {
+      color: #f59e0b;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+    }
+
+    .slider-ratio-pill.cavalry {
+      color: #0ea5e9;
+      background: rgba(14, 165, 233, 0.12);
+      border: 1px solid rgba(14, 165, 233, 0.25);
+    }
+
+    .slider-ratio-pill.archers {
+      color: #10b981;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+
+    .slider-ratio-sum {
+      font-weight: 600;
+      color: #34d399;
+      font-size: 0.7rem;
+    }
+
+    .clickable-val {
+      cursor: pointer;
+      border-bottom: 1px dotted rgba(255, 255, 255, 0.25);
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .clickable-val:hover {
+      color: #60a5fa !important;
+      border-bottom-color: #60a5fa;
+    }
+
     /* -------------------------------------------------------------
        EXPLANATION & METHODOLOGY PANELS
        ------------------------------------------------------------- */
@@ -1220,6 +1355,155 @@
       margin-top: 16px;
     }
 
+    /* Active March Pills, Hero Badges, Stepper Quick Copy & Modals */
+    .active-marches-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .active-march-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      font-size: 0.76rem;
+      font-weight: 600;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.12);
+      color: #a7f3d0;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+    .active-march-chip.inactive {
+      border-color: var(--border-subtle);
+      background: rgba(15, 23, 42, 0.6);
+      color: var(--text-dim);
+      opacity: 0.72;
+      text-decoration: line-through;
+    }
+    .hero-tip-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: var(--radius-full);
+      white-space: nowrap;
+    }
+    .hero-tip-badge.good { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .hero-tip-badge.ok { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .hero-tip-badge.warn { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .hero-tip-badge.muted { background: rgba(100, 116, 139, 0.2); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.25); }
+
+    .preset-del-x {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: 4px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      font-size: 0.72rem;
+      line-height: 1;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .preset-del-x:hover {
+      background: rgba(239, 68, 68, 0.5);
+      color: #ffffff;
+    }
+
+    .quick-stepper-bar {
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.96), rgba(15, 23, 42, 0.98));
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .quick-stepper-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .quick-stepper-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-quick-next {
+      flex: 1;
+      min-width: 210px;
+      min-height: 46px;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 10px 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 3px 12px rgba(37, 99, 235, 0.35);
+    }
+    .btn-quick-next:hover { filter: brightness(1.08); }
+
+    .tier-badge-line {
+      font-size: 0.68rem;
+      color: #cbd5e1;
+      margin-top: 2px;
+      opacity: 0.9;
+    }
+
+    .compact-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .compact-table th, .compact-table td {
+      padding: 7px 6px;
+      border-bottom: 1px solid var(--border-subtle);
+      text-align: right;
+    }
+    .compact-table th:first-child, .compact-table td:first-child { text-align: left; }
+    .compact-table th { color: var(--text-dim); font-size: 0.72rem; text-transform: uppercase; }
+
+    .advisor-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      font-size: 0.8rem;
+      color: #d1fae5;
+      line-height: 1.45;
+    }
+    .cav-adv-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(14, 165, 233, 0.12);
+      border: 1px solid rgba(14, 165, 233, 0.35);
+      color: #bae6fd;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
     /* Helper utility classes */
     .sr-only {
       position: absolute;
@@ -1247,6 +1531,9 @@
         <p class="app-subtitle" id="txtSubtitle">Equalize your marches. Maximize your Archers.</p>
       </div>
       <div class="header-actions">
+        <button type="button" class="lang-btn" id="btnOpenSyncModal" aria-label="PC & Mobile Sync">
+          <span id="txtSyncBtnLabel">🔗 PC ↔ Mobil</span>
+        </button>
         <button type="button" class="lang-btn" id="btnToggleLang" aria-label="Toggle language">
           <span id="txtLangLabel">TR / EN</span>
         </button>
@@ -1257,8 +1544,17 @@
     <div class="presets-wrapper">
       <span class="presets-label" id="txtPresetsLabel">Presets & Scenarios</span>
       <div class="presets-scroll">
-        <button type="button" class="preset-pill active" data-preset="user-example" id="presetBtnUser">
-          ★ Current Bear Setup
+        <button type="button" class="preset-pill active" data-preset="s4-joiner-6m" id="presetBtnS4Joiner6m">
+          ★ S4 Katılımcı (6Y • 2/8/90 Süvari Öncelikli)
+        </button>
+        <button type="button" class="preset-pill" data-preset="user-example" id="presetBtnUser">
+          ★ Current Setup (5M: 4×80K + 90K)
+        </button>
+        <button type="button" class="preset-pill" data-preset="user-example-6m" id="presetBtnUser6m">
+          ★ Current Setup (6M: 4×80K + 90K + 71.8K)
+        </button>
+        <button type="button" class="preset-pill" data-preset="rally-leader-6m" id="presetBtnRallyLeader6m">
+          ★ Ayı Lideri (Ralli Açılışı + 6Y)
         </button>
         <button type="button" class="preset-pill" data-preset="80k-5m">
           5 × 80K Standard
@@ -1407,7 +1703,7 @@
         <div id="customCapacitiesPanel" style="display: none; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border-subtle);">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
             <span style="font-size: 0.78rem; color: var(--text-dim);" id="txtCustomCapsHelp">
-              Set specific troop capacity for each march (e.g. 71,800 for 5th march without hero).
+              Set specific troop capacity for each march (e.g. 90,000 for 5th march Margot, 71,800 for 6th march without hero).
             </span>
             <button type="button" id="btnResetCapsToDefault" class="preset-pill" style="padding: 3px 10px; font-size: 0.72rem;">
               <span id="txtBtnResetCaps">Sync with Max Troops</span>
@@ -1415,6 +1711,259 @@
           </div>
           <div id="customCapacitiesList" class="custom-caps-grid">
             <!-- Injected dynamically by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Active March Slots & Alliance Joiner Cap -->
+      <div class="custom-caps-wrapper" style="margin-top: 10px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
+          <span style="font-size: 0.82rem; font-weight: 600; color: #cbd5e1;" id="txtActiveMarchesLabel">
+            Aktif Yürüyüş Slotları (Yolda/dolu olanı geçici kapat):
+          </span>
+          <button type="button" id="btnEnableAllMarches" class="preset-pill" style="padding: 2px 9px; font-size: 0.72rem;">
+            <span id="txtBtnAllMarches">Tümünü Aç</span>
+          </button>
+        </div>
+        <div id="activeMarchesList" class="active-marches-bar">
+          <!-- Injected dynamically by JS -->
+        </div>
+
+        <div style="margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(148, 163, 184, 0.25);">
+          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none;">
+            <input type="checkbox" id="chkUseAllianceCap" style="width: 16px; height: 16px; accent-color: #f59e0b; cursor: pointer;">
+            <span style="font-size: 0.84rem; font-weight: 600; color: #fde68a;" id="txtAllianceCapToggle">
+              İttifak Katılım Limiti Uygula (Joiner Cap — Kapasiteleri Bozmaz)
+            </span>
+          </label>
+          <div id="allianceCapPanel" style="display: none; margin-top: 8px; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <input 
+              type="text" 
+              id="inputAllianceCap" 
+              class="input-field formatted-number" 
+              inputmode="numeric" 
+              value="75,000" 
+              style="max-width: 130px; height: 34px; font-size: 0.88rem;"
+            />
+            <button type="button" class="preset-pill quick-alliance-cap" data-cap="75000" style="padding: 3px 9px; font-size: 0.73rem;">75K</button>
+            <button type="button" class="preset-pill quick-alliance-cap" data-cap="92000" style="padding: 3px 9px; font-size: 0.73rem;">92K</button>
+            <button type="button" class="preset-pill quick-alliance-cap" data-cap="110000" style="padding: 3px 9px; font-size: 0.73rem;">110K</button>
+            <button type="button" class="preset-pill quick-alliance-cap" data-cap="120000" style="padding: 3px 9px; font-size: 0.73rem;">120K</button>
+            <span style="font-size: 0.74rem; color: var(--text-dim);" id="txtAllianceCapHelp">Her yürüyüş en fazla bu sınırla kısıtlanır.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Optional High-Tier (T10/T11) Troop Split -->
+      <div class="custom-caps-wrapper" style="margin-top: 10px;">
+        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none;">
+          <input type="checkbox" id="chkEnableTiers" style="width: 16px; height: 16px; accent-color: #10b981; cursor: pointer;">
+          <span style="font-size: 0.84rem; font-weight: 600; color: #6ee7b7;" id="txtTiersToggle">
+            Üst Kademe Asker Önceliği (T10/T11 Adedi — Önce Lider &amp; İlk Slotlara)
+          </span>
+        </label>
+        <div id="tiersPanel" style="display: none; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border-subtle);">
+          <div style="font-size: 0.75rem; color: var(--text-dim); margin-bottom: 8px;" id="txtTiersHelp">
+            Mevcut ordunuzun içindeki en yüksek kademe (T10/T11) asker sayısını girin. Kalan yerler alt kademe ile doldurulur.
+          </div>
+          <div class="inputs-grid inputs-grid-troops" style="grid-template-columns: repeat(3, 1fr); gap: 8px;">
+            <div class="custom-cap-item">
+              <span class="custom-cap-item-title" style="color:#f87171;" id="txtTierInfLabel">Üst Kademe Piyade</span>
+              <input type="text" id="inputTierInf" class="input-field formatted-number custom-cap-input" inputmode="numeric" value="0" style="height: 32px; font-size: 0.86rem;" />
+            </div>
+            <div class="custom-cap-item">
+              <span class="custom-cap-item-title" style="color:#60a5fa;" id="txtTierCavLabel">Üst Kademe Süvari</span>
+              <input type="text" id="inputTierCav" class="input-field formatted-number custom-cap-input" inputmode="numeric" value="0" style="height: 32px; font-size: 0.86rem;" />
+            </div>
+            <div class="custom-cap-item">
+              <span class="custom-cap-item-title" style="color:#34d399;" id="txtTierArcLabel">Üst Kademe Okçu</span>
+              <input type="text" id="inputTierArc" class="input-field formatted-number custom-cap-input" inputmode="numeric" value="0" style="height: 32px; font-size: 0.86rem;" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bear Rally Leader (Rally Starter) Deduction Toggle & Panel -->
+      <div class="rally-leader-wrapper">
+        <label class="rally-leader-toggle-label" style="display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none;">
+          <input type="checkbox" id="chkEnableRallyLeader" style="width: 17px; height: 17px; accent-color: #f59e0b; cursor: pointer;">
+          <span style="font-size: 0.86rem; font-weight: 700; color: #fbbf24;" id="txtRallyLeaderToggle">
+            Ayı Rallisi Açıyorum (Ralli Lideri Yürüyüşü)
+          </span>
+        </label>
+        
+        <div id="rallyLeaderPanel" style="display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(245, 158, 11, 0.25);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 6px;">
+            <span style="font-size: 0.78rem; color: var(--text-dim);" id="txtRallyLeaderHelp">
+              Açtığınız ralliye giden askerler toplam ordudan düşülür, kalan birlikleriniz yürüyüşlerinize paylaştırılır.
+            </span>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+              <button type="button" id="btnLeaderAuto101080" class="preset-pill" style="padding: 3px 10px; font-size: 0.74rem; background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.4); color: #fde68a;">
+                <span id="txtBtnLeaderAuto">⚡ 10/10/80</span>
+              </button>
+              <button type="button" id="btnLeaderAuto2890" class="preset-pill" style="padding: 3px 10px; font-size: 0.74rem; background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.4); color: #bae6fd;">
+                <span>⚡ 2/8/90</span>
+              </button>
+              <button type="button" id="btnLeaderAuto1990" class="preset-pill" style="padding: 3px 10px; font-size: 0.74rem; background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.4); color: #a7f3d0;">
+                <span>⚡ 1/9/90</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Leader March Capacity & Live Ratio -->
+          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap;">
+            <label for="inputLeaderCapacity" style="font-size: 0.82rem; font-weight: 700; color: #fde68a;" id="txtLeaderCapLabel">
+              Ralli Asker Kapasitesi:
+            </label>
+            <div class="input-field-wrap" style="max-width: 160px;">
+              <input 
+                type="text" 
+                id="inputLeaderCapacity" 
+                class="input-field" 
+                inputmode="numeric" 
+                value="131,520" 
+                placeholder="örn. 131,520"
+                style="height: 36px; padding: 0 10px; font-size: 0.95rem; font-weight: 800; color: #fbbf24; border-color: rgba(245, 158, 11, 0.5); background: rgba(15, 23, 42, 0.8);"
+              />
+            </div>
+            <span id="txtLeaderLiveRatio" style="font-size: 0.78rem; font-weight: 700; color: #f59e0b;">
+              (%10.0 P / %10.0 S / %80.0 O)
+            </span>
+          </div>
+
+          <!-- Custom Leader % Ratio Setter -->
+          <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; font-size: 0.76rem; color: var(--text-dim);">
+            <span id="txtLeaderCustomPctLabel">Özel Oran (%P / %S):</span>
+            <input type="number" id="inputLeaderPctInf" class="input-field" min="0" max="100" step="1" value="2" style="max-width: 56px; height: 28px; padding: 2px 6px; font-size: 0.78rem;" />
+            <span>/</span>
+            <input type="number" id="inputLeaderPctCav" class="input-field" min="0" max="100" step="1" value="8" style="max-width: 56px; height: 28px; padding: 2px 6px; font-size: 0.78rem;" />
+            <button type="button" id="btnApplyLeaderCustomPct" class="preset-pill" style="padding: 3px 9px; font-size: 0.72rem; border-color: rgba(245, 158, 11, 0.4); color: #fde68a;">
+              <span id="txtBtnLeaderCustomApply">Oranı Uygula</span>
+            </button>
+          </div>
+
+          <!-- 3 Troop Inputs for Leader March -->
+          <div class="inputs-grid inputs-grid-troops" style="grid-template-columns: repeat(3, 1fr); gap: 8px;">
+            <div class="custom-cap-item" style="border-color: rgba(239, 68, 68, 0.3);">
+              <span class="custom-cap-item-title" style="color: #f87171;">
+                <span class="troop-tag infantry"></span> <span id="txtLeaderInfLabel">Piyade</span>
+              </span>
+              <input 
+                type="text" 
+                id="inputLeaderInfantry" 
+                class="input-field custom-cap-input" 
+                inputmode="numeric" 
+                value="13,152"
+                style="height: 34px; font-size: 0.9rem;"
+              />
+            </div>
+            <div class="custom-cap-item" style="border-color: rgba(59, 130, 246, 0.3);">
+              <span class="custom-cap-item-title" style="color: #60a5fa;">
+                <span class="troop-tag cavalry"></span> <span id="txtLeaderCavLabel">Süvari</span>
+              </span>
+              <input 
+                type="text" 
+                id="inputLeaderCavalry" 
+                class="input-field custom-cap-input" 
+                inputmode="numeric" 
+                value="13,152"
+                style="height: 34px; font-size: 0.9rem;"
+              />
+            </div>
+            <div class="custom-cap-item" style="border-color: rgba(16, 185, 129, 0.3);">
+              <span class="custom-cap-item-title" style="color: #34d399;">
+                <span class="troop-tag archers"></span> <span id="txtLeaderArcLabel">Okçu</span>
+              </span>
+              <input 
+                type="text" 
+                id="inputLeaderArchers" 
+                class="input-field custom-cap-input" 
+                inputmode="numeric" 
+                value="105,216"
+                style="height: 34px; font-size: 0.9rem;"
+              />
+            </div>
+          </div>
+
+          <!-- Live Deduction Notice -->
+          <div id="rallyLeaderNoticeBox" style="margin-top: 10px; padding: 8px 12px; background: rgba(15, 23, 42, 0.7); border: 1px dashed rgba(245, 158, 11, 0.3); border-radius: 6px; font-size: 0.78rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
+            <span id="txtRallyLeaderStatus" style="color: #cbd5e1;">
+              🎯 Ralliye Ayrılan: <strong style="color: #fbbf24;">131,520</strong>
+            </span>
+            <span id="txtRallyLeaderRemaining" style="color: #94a3b8;">
+              Kalan ordu ile yürüyüşler doldurulacak
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Non-Archer Allocation Strategy (Directly Visible for S4 Cavalry Utilization) -->
+      <div class="input-group" style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border-subtle);">
+        <label class="input-label" id="txtNonArcherStrategyLabel">
+          Non-Archer Troop Strategy (Infantry & Cavalry Allocation)
+        </label>
+        <div class="strategy-options-grid">
+          <label class="strategy-option-card" id="cardStrategyBalanced">
+            <input type="radio" name="nonArcherStrategy" value="BALANCED" id="radStrategyBalanced">
+            <div>
+              <strong style="color: #f1f5f9; font-size: 0.88rem;" id="txtOptBalancedTitle">50/50 Balanced (Classic)</strong>
+              <div style="font-size: 0.78rem; color: var(--text-dim); margin-top: 2px;" id="txtOptBalancedDesc">
+                Distributes remaining march capacity equally between Infantry and Cavalry.
+              </div>
+            </div>
+          </label>
+
+          <label class="strategy-option-card active" id="cardStrategyCavPriority">
+            <input type="radio" name="nonArcherStrategy" value="CAVALRY_PRIORITY" id="radStrategyCavPriority" checked>
+            <div>
+              <strong style="color: #38bdf8; font-size: 0.88rem;" id="txtOptCavPriorityTitle">S4 Cavalry Priority (Use All Cavalry First)</strong>
+              <div style="font-size: 0.78rem; color: var(--text-dim); margin-top: 2px;" id="txtOptCavPriorityDesc">
+                Deploys all Archers first, keeps a minimal Infantry buffer, and fills ALL remaining capacity with Cavalry (targeting 2/8/90 or 1/9/90). Excess Infantry stays home.
+              </div>
+            </div>
+          </label>
+        </div>
+
+        <!-- Minimum Infantry Buffer & S4 Archer Cap options (shown when CAVALRY_PRIORITY is selected) -->
+        <div id="minInfantryConfig" style="margin-top: 10px; padding: 12px 14px; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: var(--radius-sm); display: block;">
+          <div style="font-size: 0.8rem; font-weight: 600; color: #93c5fd; margin-bottom: 8px;" id="txtMinInfSectionTitle">
+            Piyade Güvencesi Ayarı (S4 Katılımcı Düzeni):
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <label style="display: flex; align-items: center; gap: 8px; font-size: 0.82rem; cursor: pointer; color: #f1f5f9; flex-wrap: wrap;">
+              <input type="radio" name="minInfMode" value="TOTAL_PERCENT" id="radMinInfTotalPct" checked style="accent-color: #3b82f6;">
+              <span id="txtMinInfTotalPct">Toplam Yürüyüşte Min Piyade (%):</span>
+              <input 
+                type="number" 
+                id="inputMinInfPct" 
+                class="input-field" 
+                step="0.5" 
+                min="0" 
+                max="50" 
+                value="2"
+                style="max-width: 68px; padding: 3px 6px; font-size: 0.82rem; margin-left: 2px;"
+              />
+              <button type="button" id="btnQuickInf2" class="preset-pill" style="padding: 2px 8px; font-size: 0.72rem; border-color: rgba(56,189,248,0.45); color: #bae6fd;">%2 (2/8/90)</button>
+              <button type="button" id="btnQuickInf1" class="preset-pill" style="padding: 2px 8px; font-size: 0.72rem; border-color: rgba(16,185,129,0.45); color: #a7f3d0;">%1 (1/9/90)</button>
+              <span style="font-size: 0.74rem; color: var(--text-dim);" id="txtMinInfPercentHelp">(Kalan tüm kontenjan Süvariye gider)</span>
+            </label>
+
+            <label style="display: flex; align-items: center; gap: 8px; font-size: 0.82rem; cursor: pointer; color: #f1f5f9;">
+              <input type="radio" name="minInfMode" value="ONE_PER_MARCH" id="radMinInfOne" style="accent-color: #3b82f6;">
+              <span id="txtMinInfOne">Her Yürüyüşe 1 Sembolik Piyade (Kahraman 3-birlik becerilerini tetiklemek için)</span>
+            </label>
+
+            <label style="display: flex; align-items: center; gap: 8px; font-size: 0.82rem; cursor: pointer; color: #f1f5f9;">
+              <input type="radio" name="minInfMode" value="NONE" id="radMinInfNone" style="accent-color: #3b82f6;">
+              <span id="txtMinInfNone">Saf Süvari (%0 Piyade — Kalan tüm yer Süvariye)</span>
+            </label>
+
+            <div style="margin-top: 4px; padding-top: 8px; border-top: 1px dashed rgba(148, 163, 184, 0.25);">
+              <label style="display: flex; align-items: center; gap: 8px; font-size: 0.8rem; cursor: pointer; color: #cbd5e1;">
+                <input type="checkbox" id="chkCapArchers90" style="width: 15px; height: 15px; accent-color: #10b981; cursor: pointer;">
+                <span id="txtCapArchers90Label">Okçu Tavanını %90 ile Sınırla (Okçu &gt; %90 iken tam 2/8/90 veya 1/9/90 oranını korur)</span>
+              </label>
+            </div>
           </div>
         </div>
       </div>
@@ -1466,69 +2015,6 @@
             Note: This is an optimization strategy threshold based on total march capacity, not an official game rule.
           </p>
         </div>
-
-        <!-- Non-Archer Allocation Strategy (50/50 Balanced vs Cavalry Priority) -->
-        <div class="input-group" style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border-subtle);">
-          <label class="input-label" id="txtNonArcherStrategyLabel">
-            Non-Archer Troop Strategy (Infantry & Cavalry Allocation)
-          </label>
-          <div class="strategy-options-grid">
-            <label class="strategy-option-card active" id="cardStrategyBalanced">
-              <input type="radio" name="nonArcherStrategy" value="BALANCED" id="radStrategyBalanced" checked>
-              <div>
-                <strong style="color: #f1f5f9; font-size: 0.88rem;" id="txtOptBalancedTitle">50/50 Balanced (Default)</strong>
-                <div style="font-size: 0.78rem; color: var(--text-dim); margin-top: 2px;" id="txtOptBalancedDesc">
-                  Distributes remaining march capacity equally between Infantry and Cavalry. Excess troops remain evenly split in reserve.
-                </div>
-              </div>
-            </label>
-
-            <label class="strategy-option-card" id="cardStrategyCavPriority">
-              <input type="radio" name="nonArcherStrategy" value="CAVALRY_PRIORITY" id="radStrategyCavPriority">
-              <div>
-                <strong style="color: #38bdf8; font-size: 0.88rem;" id="txtOptCavPriorityTitle">Cavalry Priority (Reserve Infantry First)</strong>
-                <div style="font-size: 0.78rem; color: var(--text-dim); margin-top: 2px;" id="txtOptCavPriorityDesc">
-                  Prioritizes deploying Cavalry to maximize damage against Bear, leaving excess Infantry at home in reserve. Guarantees a minimum Infantry ratio.
-                </div>
-              </div>
-            </label>
-          </div>
-
-          <!-- Minimum Infantry Buffer options (shown when CAVALRY_PRIORITY is selected) -->
-          <div id="minInfantryConfig" style="margin-top: 10px; margin-left: 28px; padding: 12px 14px; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); display: none;">
-            <div style="font-size: 0.8rem; font-weight: 600; color: #93c5fd; margin-bottom: 8px;" id="txtMinInfSectionTitle">
-              Piyade Güvencesi Ayarı (Kalan Kontenjanda):
-            </div>
-            <div style="display: flex; flex-direction: column; gap: 8px;">
-              <label style="display: flex; align-items: center; gap: 8px; font-size: 0.82rem; cursor: pointer; color: #f1f5f9;">
-                <input type="radio" name="minInfMode" value="NONE" id="radMinInfNone" checked style="accent-color: #3b82f6;">
-                <span id="txtMinInfNone">Saf Süvari (%0 Piyade — Kalan tüm yer Süvariye, maksimum hasar)</span>
-              </label>
-
-              <label style="display: flex; align-items: center; gap: 8px; font-size: 0.82rem; cursor: pointer; color: #f1f5f9;">
-                <input type="radio" name="minInfMode" value="ONE_PER_MARCH" id="radMinInfOne" style="accent-color: #3b82f6;">
-                <span id="txtMinInfOne">Her Yürüyüşe 1 Sembolik Piyade (Kahraman 3-birlik becerilerini tetiklemek için)</span>
-              </label>
-
-              <label style="display: flex; align-items: center; gap: 8px; font-size: 0.82rem; cursor: pointer; color: #f1f5f9; flex-wrap: wrap;">
-                <input type="radio" name="minInfMode" value="PERCENT" id="radMinInfPercent" style="accent-color: #3b82f6;">
-                <span id="txtMinInfPercent">Özel Piyade Oranı (%):</span>
-                <input 
-                  type="number" 
-                  id="inputMinInfPct" 
-                  class="input-field" 
-                  step="1" 
-                  min="0" 
-                  max="50" 
-                  value="10"
-                  style="max-width: 65px; padding: 3px 6px; font-size: 0.8rem; margin-left: 2px;"
-                />
-                <span style="font-size: 0.76rem; color: var(--text-dim);" id="txtMinInfPercentHelp">% (Kalan kontenjanın en fazla %50'si)</span>
-              </label>
-            </div>
-          </div>
-        </div>
-
       </div>
 
     </section>
@@ -1563,6 +2049,9 @@
         </div>
         <div class="mode-badge" id="modeBadge">BALANCED</div>
       </div>
+
+      <!-- Cavalry Advantage vs 50/50 & Zero-Infantry Notice -->
+      <div id="cavAdvantageBanner" class="cav-adv-pill" style="display: none;"></div>
 
       <!-- Unavoidable Reserve Warning (if archers > capacity) -->
       <div class="unavoidable-alert" id="unavoidableAlert" style="display: none;">
@@ -1713,6 +2202,9 @@
             <div class="target-item-detail" id="valDistance80">80,000 Archers needed</div>
           </div>
         </div>
+
+        <!-- Training / Prep Gap Advisor -->
+        <div class="advisor-box" id="trainingAdvisorBox" style="display: none;"></div>
       </div>
 
     </section>
@@ -1730,14 +2222,60 @@
           <span id="txtMarchesTitle">March Formations & Troop Distribution</span>
         </h2>
 
-        <button type="button" class="copy-all-btn" id="btnCopyAllMarches">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-          </svg>
-          <span id="txtBtnCopyAll">Copy All Marches</span>
-        </button>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="copy-all-btn" id="btnOpenCompactModal" style="border-color: rgba(56, 189, 248, 0.45); color: #bae6fd;">
+            <span>📱</span>
+            <span id="txtBtnCompactTable">Tek Ekran Özeti</span>
+          </button>
+          <button type="button" class="copy-all-btn" id="btnCopyAllMarches">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span id="txtBtnCopyAll">Tümünü Kopyala</span>
+          </button>
+          <button type="button" class="copy-all-btn copy-discord-btn" id="btnCopyDiscord">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <span id="txtBtnCopyDiscord">Discord / Klan Formatı</span>
+          </button>
+        </div>
       </div>
+
+      <!-- Quick Step-by-Step Kingshot Formation Entry Assistant -->
+      <div class="quick-stepper-bar" id="quickCopyStepperBar">
+        <div class="quick-stepper-top">
+          <div style="font-size: 0.82rem; font-weight: 700; color: #7dd3fc;" id="txtStepperTitle">
+            ⚡ Hızlı Kıta Kayıt Asistanı (Kingshot'a Adım Adım Gir):
+          </div>
+          <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+            <button type="button" id="btnStepperModeTroops" class="preset-pill active" style="padding: 2px 9px; font-size: 0.72rem;">Asker Sayısı</button>
+            <button type="button" id="btnStepperModeSliders" class="preset-pill" style="padding: 2px 9px; font-size: 0.72rem;">Slider (%)</button>
+          </div>
+        </div>
+        <div class="quick-stepper-controls">
+          <button type="button" class="btn-quick-next" id="btnQuickCopyNext">
+            📋 <span id="txtStepperCurrent">Y1 [Chenko] → Piyade: 0</span>
+          </button>
+          <button type="button" class="preset-pill" id="btnQuickCopyPrev" style="padding: 8px 12px;">◀</button>
+          <button type="button" class="preset-pill" id="btnQuickCopyReset" style="padding: 8px 12px;">↺</button>
+        </div>
+      </div>
+
+      <datalist id="kingshotHeroSuggestions">
+        <option value="Chenko"></option>
+        <option value="Yeonwoo"></option>
+        <option value="Amane"></option>
+        <option value="Hilde"></option>
+        <option value="Margot"></option>
+        <option value="Rosa"></option>
+        <option value="Amadeus"></option>
+        <option value="No Hero"></option>
+      </datalist>
+
+      <!-- Rally Leader March Card (Rendered when Rally Leader mode is active) -->
+      <div id="rallyLeaderCardContainer"></div>
 
       <!-- Container where march cards are dynamically rendered -->
       <div class="march-cards-grid" id="marchCardsContainer">
@@ -1826,10 +2364,68 @@
       <div class="input-group">
         <label for="inputPresetName" class="input-label" id="lblPresetName">Preset Name</label>
         <input type="text" id="inputPresetName" class="input-field" placeholder="e.g. My Bear March Setup" maxlength="30" />
+        <p style="font-size: 0.74rem; color: var(--text-dim); margin-top: 4px;" id="txtPresetOverwriteHint">
+          Aynı isimde kayıtlı bir özel ayar varsa üzerine yazarak günceller.
+        </p>
       </div>
       <div class="modal-actions">
         <button type="button" class="btn btn-secondary" id="btnCancelPreset">Cancel</button>
         <button type="button" class="btn btn-primary" id="btnConfirmSavePreset">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PC <-> ANDROID SYNC & BACKUP -->
+  <div class="modal-overlay" id="modalSync" role="dialog" aria-modal="true" aria-labelledby="modalSyncTitle">
+    <div class="modal-box" style="max-width: 480px;">
+      <h3 class="modal-title" id="modalSyncTitle">🔗 PC ↔ Mobil Senkronizasyon &amp; Yedek</h3>
+      <p style="font-size: 0.8rem; color: var(--text-dim); margin-bottom: 10px;" id="txtSyncDesc">
+        Tüm asker havuzunuzu, yürüyüş kapasitelerinizi, kahramanları ve kayıtlı ayarları PC ile Android telefonunuz arasında tek tıkla taşıyın.
+      </p>
+
+      <div class="input-group" style="margin-bottom: 12px;">
+        <label for="inputSyncExport" class="input-label" id="lblSyncExport">Dışa Aktar (Link veya Sync Kodu):</label>
+        <textarea id="inputSyncExport" class="input-field" rows="3" readonly style="height: auto; padding: 8px; font-family: monospace; font-size: 0.74rem;"></textarea>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px;">
+          <button type="button" class="btn btn-primary" id="btnCopySyncCode" style="flex: 1; min-height: 40px; font-size: 0.82rem;">
+            📋 <span id="txtBtnCopySync">Kodu / Linki Kopyala</span>
+          </button>
+          <button type="button" class="btn btn-secondary" id="btnDownloadJson" style="min-height: 40px; font-size: 0.82rem;">
+            💾 <span id="txtBtnDownloadJson">.json İndir</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="input-group" style="padding-top: 10px; border-top: 1px solid var(--border-subtle);">
+        <label for="inputSyncImport" class="input-label" id="lblSyncImport">İçe Aktar (Kodu/Linki Yapıştır veya Dosya Seç):</label>
+        <textarea id="inputSyncImport" class="input-field" rows="2" placeholder="BH2:... veya #s=BH2:... yapıştırın" style="height: auto; padding: 8px; font-family: monospace; font-size: 0.74rem;"></textarea>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px;">
+          <button type="button" class="btn btn-primary" id="btnApplySyncImport" style="flex: 1; min-height: 40px; font-size: 0.82rem;">
+            📥 <span id="txtBtnApplySync">Kodu Uygula</span>
+          </button>
+          <label class="btn btn-secondary" style="min-height: 40px; font-size: 0.82rem; cursor: pointer;">
+            📂 <span id="txtBtnUploadJson">.json Yükle</span>
+            <input type="file" id="inputJsonFile" accept=".json,application/json" style="display: none;" />
+          </label>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="btnCloseSyncModal">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: COMPACT ONE-SCREEN FORMATION TABLE -->
+  <div class="modal-overlay" id="modalCompactTable" role="dialog" aria-modal="true" aria-labelledby="modalCompactTitle">
+    <div class="modal-box" style="max-width: 620px; max-height: 90vh; overflow-y: auto;">
+      <h3 class="modal-title" id="modalCompactTitle">📱 Tek Ekranda Kingshot Kıta Özeti</h3>
+      <p style="font-size: 0.76rem; color: var(--text-dim); margin-bottom: 10px;" id="txtCompactDesc">
+        Bölünmüş ekran veya ekran görüntüsü için tüm kıtaların özet tablosu (değerlere dokunup kopyalayabilirsiniz).
+      </p>
+      <div id="compactTableContainer" style="overflow-x: auto;"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="btnCloseCompactModal">Kapat</button>
       </div>
     </div>
   </div>
@@ -1856,7 +2452,10 @@
           appTitle: 'Bear Hunt March Optimizer',
           subtitle: 'Equalize your marches. Maximize your Archers.',
           presetsLabel: 'Presets & Scenarios',
-          presetCurrent: '★ Current Setup (4×80K + 71.8K)',
+          presetS4Joiner6m: '★ S4 Joiner (6M • 2/8/90 Cav Priority)',
+          presetCurrent: '★ Current Setup (5M: 4×80K + 90K)',
+          presetCurrent6m: '★ Current Setup (6M: 4×80K + 90K + 71.8K)',
+          presetRallyLeader6m: '★ Rally Leader (Rally Starter + 6M)',
           preset80k5m: '5 × 80K Standard',
           preset100k5m: '5 × 100K High Cap',
           preset80k6m: '6 × 80K Standard',
@@ -1871,23 +2470,36 @@
           marchesAvailable: 'Marches Available',
           maxTroopsPerMarch: 'Max Troops / March',
           customCapsToggle: 'Customize Individual March Capacities (No-Hero Marches)',
-          customCapsHelp: 'Set specific troop capacity for each march (e.g. 71,800 for 5th march without hero).',
+          customCapsHelp: 'Set specific troop capacity for each march (e.g. 90,000 for 5th march Margot, 71,800 for 6th march without hero).',
           btnResetCaps: 'Sync with Max Troops',
+          rallyLeaderToggle: 'Leading a Bear Hunt Rally (Rally Starter)',
+          rallyLeaderHelp: 'Troops sent to your rally are deducted from total pool; remaining troops fill your marches.',
+          btnLeaderAuto: '⚡ 10/10/80',
+          leaderCapLabel: 'Rally Troop Capacity:',
+          rallyLeaderBadge: 'RALLY LEADER',
+          rallyLeaderTitle: 'Bear Rally Starter March (Your Rally)',
+          leaderWarningExceed: '⚠️ Warning: Rally leader troops exceed your total available troops!',
+          rallyLeaderNoticePrefix: 'Rally Allocation',
+          rallyLeaderRemainingNotice: 'Remaining for Marches',
+          rallyLeaderCopiedToast: 'Rally Leader March copied!',
           marchCapLabel: 'March %d Capacity',
           calculate: 'Calculate',
           reset: 'Reset',
-          advancedToggle: 'Advanced Strategy Settings (Archer Threshold & Non-Archer Priority)',
+          advancedToggle: 'Advanced Strategy Settings (Archer Threshold)',
           thresholdLabel: 'Archer Priority Threshold (% of Total March Capacity)',
-          nonArcherStrategyLabel: 'Non-Archer Strategy (Remaining Capacity Allocation)',
-          optBalancedTitle: '50/50 Balanced (Default)',
+          thresholdHelp: 'Note: This is an optimization strategy threshold based on total march capacity, not an official game rule.',
+          nonArcherStrategyLabel: 'Non-Archer Strategy (Infantry & Cavalry Allocation)',
+          optBalancedTitle: '50/50 Balanced (Classic)',
           optBalancedDesc: 'Distributes remaining march capacity equally between Infantry and Cavalry. Excess troops remain evenly split in reserve.',
-          optCavPriorityTitle: 'Cavalry Priority (Reserve Infantry First)',
-          optCavPriorityDesc: 'Prioritizes deploying Cavalry to maximize damage against Bear, leaving excess Infantry in reserve.',
-          minInfSectionTitle: 'Infantry Buffer in Remaining Slots:',
-          minInfNone: 'Pure Cavalry (0% Infantry — All remaining slots to Cavalry, maximum damage)',
+          optCavPriorityTitle: 'S4 Cavalry Priority (Use All Cavalry First)',
+          optCavPriorityDesc: 'Deploys all Archers first, keeps a minimal Infantry buffer (2% or 1%), and fills ALL remaining slots with Cavalry so none sit idle.',
+          minInfSectionTitle: 'Infantry Buffer (S4 Joiner Floor):',
+          minInfTotalPct: 'Min Infantry of Total March (%):',
+          minInfNone: 'Pure Cavalry (0% Infantry — All remaining slots to Cavalry)',
           minInfOne: '1 Token Infantry per March (To trigger 3-troop hero skill buffs)',
-          minInfPercent: 'Custom Infantry Ratio (%):',
-          minInfPercentHelp: '% (Max 50% of remaining non-archer slots)',
+          minInfPercentHelp: '(All remaining non-archer slots go to Cavalry)',
+          capArchers90Label: 'Cap Archers at 90% max (Preserves exact 2/8/90 or 1/9/90 when Archers > 90%)',
+          archerCappedAlert: 'S4 90% Archer cap active: %s excess Archers intentionally kept in reserve to preserve Cavalry/Infantry ratio.',
           deploymentSummary: 'Deployment Summary',
           invariantMsg: 'Integer Apportionment Exact & Validated',
           balancedMode: 'BALANCED DISTRIBUTION',
@@ -1913,28 +2525,36 @@
           archerRoadmap: 'Archer Share vs Total March Capacity',
           markerThresh: '33.3% Threshold',
           markerTarget: '80% (10/10/80)',
+          markerTarget90: '90% (2/8/90)',
           distThreshTitle: 'Distance to Priority Threshold',
           dist80Title: 'Distance to 80% Target (10/10/80)',
+          dist90Title: 'Distance to 90% S4 Target',
           thresholdReached: 'Threshold Reached (Active)',
           targetReached: 'Target Reached (10/10/80)',
+          target90Reached: 'S4 Target Reached (90%)',
           archersNeeded: 'Archers needed',
           marchesTitle: 'March Formations & Troop Distribution',
           copyAll: 'Copy All Marches',
+          copyDiscord: 'Discord / Clan Format',
           copyMarch: 'Copy',
           marchBadge: 'March',
           totalSize: 'Total Size',
           arcShort: 'Arc',
+          sliderRatiosLabel: 'In-Game Slider Ratios',
+          sliderRatiosHelp: 'Integer percentages summing to 100% to avoid decimal rounding loss in Kingshot',
           copiedToast: 'Copied to clipboard!',
+          discordCopiedToast: 'Copied in Discord / Clan format!',
           marchCopiedToast: 'March copied!',
+          quickCopiedToast: '%s copied!',
           howItWorksTitle: 'How the Optimizer Works',
           step1: 'Uses all available marches configured.',
           step2: 'Calculates total capacity dynamically (<code style="color:#93c5fd;">marchCount × maxTroopsPerMarch</code>).',
           step3: 'Before the Archer threshold (default 33.33% of capacity), all troop types are evenly balanced.',
           step4: 'After the threshold, Archers receive priority.',
           step5: 'All usable Archers are spread as equally as mathematically possible across marches.',
-          step6: 'Remaining march capacity is filled with Infantry and Cavalry while preserving their available proportions.',
-          step7: 'Extra Infantry and Cavalry remain in reserve when capacity is full.',
-          step8: '<strong>10/10/80 is a natural reference point</strong> that naturally emerges when Archers reach 80% of total capacity, not a rigid hard-coded restriction.',
+          step6: 'Remaining march capacity is filled either 50/50 (Classic Balanced) or via <strong>S4 Cavalry Priority</strong> (keeping only a minimal 1%–2% Infantry buffer and deploying ALL available Cavalry first).',
+          step7: 'Extra Infantry and Cavalry remain in reserve when capacity is full (in S4 Cavalry Priority, Infantry stays in reserve before Cavalry).',
+          step8: '<strong>10/10/80 (Balanced) & 2/8/90 / 1/9/90 (S4 Cavalry Priority) are natural reference points</strong> that emerge when Archers reach 80% or 90% of capacity, not rigid hard-coded restrictions.',
           strategyNote: '<strong>Strategy Setting:</strong> The 33.33% threshold is a user strategy setting used by this optimizer to optimize bear score progression, not an official game rule.',
           methodologyTitle: 'Methodology & Game Mechanics Note',
           methodology1: 'This tool is a pure mathematical troop distribution optimizer, not a full Bear Hunt combat damage engine.',
@@ -1948,14 +2568,45 @@
           testFailBadge: '✗ FAIL',
           savePresetTitle: 'Save Current Setup as Preset',
           presetNameLabel: 'Preset Name',
+          presetOverwriteHint: 'If an existing custom preset shares this name, it will be updated.',
           cancel: 'Cancel',
-          save: 'Save'
+          save: 'Save',
+          syncBtnLabel: '🔗 PC ↔ Mobile',
+          activeMarchesLabel: 'Active March Slots (Temporarily toggle off busy/away marches):',
+          btnAllMarches: 'Enable All',
+          allianceCapToggle: 'Apply Alliance Joiner Cap (Keeps custom hero caps intact)',
+          allianceCapHelp: 'Caps each joiner march at this max limit.',
+          tiersToggle: 'High-Tier Troop Priority (T10/T11 counts — Rally Leader & Top Slots first)',
+          tiersHelp: 'Enter how many T10/T11 troops you have per class. Lower tiers fill the remaining slots.',
+          tierInfLabel: 'High-Tier Infantry',
+          tierCavLabel: 'High-Tier Cavalry',
+          tierArcLabel: 'High-Tier Archers',
+          leaderCustomPctLabel: 'Custom Ratio (%Inf / %Cav):',
+          btnLeaderCustomApply: 'Apply Ratio',
+          btnCompactTable: 'One-Screen Summary',
+          stepperTitle: '⚡ Quick Formation Entry (Step-by-Step into Kingshot):',
+          stepperModeTroops: 'Troop Counts',
+          stepperModeSliders: 'Sliders (%)',
+          syncTitle: '🔗 PC ↔ Mobile Sync & Backup',
+          syncDesc: 'Transfer your full troop pool, capacities, heroes, S4 settings and custom presets between PC and Android in one click.',
+          lblSyncExport: 'Export (Link or Sync Code):',
+          btnCopySync: 'Copy Code / Link',
+          btnDownloadJson: 'Download .json',
+          lblSyncImport: 'Import (Paste Code/Link or Upload File):',
+          btnApplySync: 'Apply Code',
+          btnUploadJson: 'Upload .json',
+          closeBtn: 'Close',
+          compactTitle: '📱 One-Screen Kingshot Formation Summary',
+          compactDesc: 'All active squads & sliders on one screen for split-screen or screenshot (tap any value to copy).'
         },
         tr: {
           appTitle: 'Ayı Avı Yürüyüş Optimize Edici',
           subtitle: 'Yürüyüşlerinizi dengeleyin. Okçularınızı maksimize edin.',
           presetsLabel: 'Hazır Ayarlar & Senaryolar',
-          presetCurrent: '★ Mevcut Düzen (4×80K + 71.8K)',
+          presetS4Joiner6m: '★ S4 Katılımcı (6Y • 2/8/90 Süvari Öncelikli)',
+          presetCurrent: '★ Mevcut Düzen (5Y: 4×80K + 90K)',
+          presetCurrent6m: '★ Mevcut Düzen (6Y: 4×80K + 90K + 71.8K)',
+          presetRallyLeader6m: '★ Ayı Lideri (Ralli Açılışı + 6Y)',
           preset80k5m: '5 × 80K Standart',
           preset100k5m: '5 × 100K Yüksek Kapasite',
           preset80k6m: '6 × 80K Standart',
@@ -1970,24 +2621,36 @@
           marchesAvailable: 'Kullanılabilir Yürüyüş',
           maxTroopsPerMarch: 'Yürüyüş Başına Maksimum Asker',
           customCapsToggle: 'Bireysel Yürüyüş Kapasitelerini Özelleştir (Herosuz vb.)',
-          customCapsHelp: 'Her yürüyüşe özel asker tavanı belirleyin (örn. Herosuz 5. yürüyüş için 71.800).',
+          customCapsHelp: 'Her yürüyüşe özel asker tavanı belirleyin (örn. 5. yürüyüş Margot için 90.000, Herosuz 6. yürüyüş için 71.800).',
           btnResetCaps: 'Maksimum Asker ile Eşitle',
+          rallyLeaderToggle: 'Ayı Rallisi Açıyorum (Ralli Lideri Yürüyüşü)',
+          rallyLeaderHelp: 'Açtığınız ralliye giden askerler toplam ordudan düşülür, kalan birlikleriniz yürüyüşlerinize paylaştırılır.',
+          btnLeaderAuto: '⚡ 10/10/80',
+          leaderCapLabel: 'Ralli Asker Kapasitesi:',
+          rallyLeaderBadge: 'RALLİ LİDERİ',
+          rallyLeaderTitle: 'Ayı Açılış Yürüyüşü (Açtığınız Ralli)',
+          leaderWarningExceed: '⚠️ Uyarı: Ralliye gönderilen asker sayısı mevcut ordunuzdan fazladır!',
+          rallyLeaderNoticePrefix: 'Ralliye Ayrılan',
+          rallyLeaderRemainingNotice: 'Katılınan Yürüyüşlere Kalan',
+          rallyLeaderCopiedToast: 'Ralli Lideri Yürüyüşü kopyalandı!',
           marchCapLabel: '%d. Yürüyüş Kapasitesi',
           calculate: 'Hesapla',
           reset: 'Sıfırla',
-          advancedToggle: 'Gelişmiş Strateji Ayarları (Okçu Eşiği & Dağıtım Stratejisi)',
+          advancedToggle: 'Gelişmiş Strateji Ayarları (Okçu Eşiği)',
           thresholdLabel: 'Okçu Önceliği Eşiği (Toplam Kapasitenin %\'si)',
           thresholdHelp: 'Not: Bu eşik resmi oyun kuralı değil, toplam kapasiteye dayalı kullanıcı stratejisi eşiğidir.',
           nonArcherStrategyLabel: 'Kalan Kapasite Dağıtım Stratejisi (Piyade & Süvari)',
-          optBalancedTitle: '50/50 Dengeli (Varsayılan)',
+          optBalancedTitle: '50/50 Dengeli (Klasik)',
           optBalancedDesc: 'Kalan yürüyüş kapasitesini Piyade ve Süvari arasında eşit paylaştırır. Artan askerler dengeli olarak yedekte kalır.',
-          optCavPriorityTitle: 'Süvari Öncelikli (Piyadeleri Yedeğe Bırak)',
-          optCavPriorityDesc: 'Ayı avında daha yüksek hasar veren Süvarileri öncelikli konuşlandırır; artan Piyadeleri kalede/yedekte bırakır.',
-          minInfSectionTitle: 'Piyade Güvencesi Ayarı (Kalan Kontenjanda):',
-          minInfNone: 'Saf Süvari (%0 Piyade — Kalan tüm yer Süvariye, maksimum hasar)',
+          optCavPriorityTitle: 'S4 Süvari Öncelikli (Tüm Süvarileri Kullan)',
+          optCavPriorityDesc: 'Önce tüm Okçuları yerleştirir, Piyadeyi sadece %1-%2 minimum seviyede tutar ve kalan TÜM kontenjanı Süvari ile doldurur (2/8/90 veya 1/9/90 uyumlu).',
+          minInfSectionTitle: 'Piyade Güvencesi Ayarı (S4 Katılımcı Düzeni):',
+          minInfTotalPct: 'Toplam Yürüyüşte Min Piyade (%):',
+          minInfNone: 'Saf Süvari (%0 Piyade — Kalan tüm yer Süvariye)',
           minInfOne: 'Her Yürüyüşe 1 Sembolik Piyade (Kahraman 3-birlik becerilerini tetiklemek için)',
-          minInfPercent: 'Özel Piyade Oranı (%):',
-          minInfPercentHelp: '% (Kalan kontenjanın en fazla %50\'si)',
+          minInfPercentHelp: '(Kalan tüm boşluk öncelikle Süvari ile doldurulur)',
+          capArchers90Label: 'Okçu Tavanını %90 ile Sınırla (Okçu > %90 iken tam 2/8/90 veya 1/9/90 oranını korur)',
+          archerCappedAlert: 'S4 %90 Okçu tavanı aktif: 2/8/90 (veya 1/9/90) dengesini korumak için %s fazla Okçu bilinçli olarak yedekte bırakıldı.',
           deploymentSummary: 'Dağıtım Özeti',
           invariantMsg: 'Tamsayı Paylaştırma Kusursuz ve Doğrulandı',
           balancedMode: 'DENGELİ DAĞITIM',
@@ -2013,28 +2676,36 @@
           archerRoadmap: 'Okçu Payı / Toplam Kapasite',
           markerThresh: '%33.3 Eşiği',
           markerTarget: '%80 (10/10/80)',
+          markerTarget90: '%90 (2/8/90)',
           distThreshTitle: 'Öncelik Eşiğine Kalan Okçu',
           dist80Title: '%80 Hedefine (10/10/80) Kalan Okçu',
+          dist90Title: '%90 S4 Hedefine Kalan Okçu',
           thresholdReached: 'Eşik Aşıldı (Aktif)',
           targetReached: 'Hedefe Ulaşıldı (10/10/80)',
+          target90Reached: 'S4 Hedefine Ulaşıldı (%90)',
           archersNeeded: 'Okçu gerekli',
           marchesTitle: 'Yürüyüş Düzenleri ve Asker Dağılımı',
           copyAll: 'Tüm Yürüyüşleri Kopyala',
+          copyDiscord: 'Discord / Klan Formatı',
           copyMarch: 'Kopyala',
           marchBadge: 'Yürüyüş',
           totalSize: 'Toplam Boyut',
           arcShort: 'Okç',
+          sliderRatiosLabel: 'Oyun İçi Slider Oranları',
+          sliderRatiosHelp: 'Kingshot kıta düzeni / slider ayarında tam %100 dolduran tam sayı yüzdeler',
           copiedToast: 'Panoya kopyalandı!',
+          discordCopiedToast: 'Discord / Klan formatında kopyalandı!',
           marchCopiedToast: 'Yürüyüş kopyalandı!',
+          quickCopiedToast: '%s kopyalandı!',
           howItWorksTitle: 'Optimize Edici Nasıl Çalışır?',
           step1: 'Yapılandırılan tüm kullanılabilir yürüyüşleri kullanır.',
           step2: 'Toplam kapasiteyi dinamik olarak hesaplar (<code style="color:#93c5fd;">yürüyüşSayısı × yürüyüşBaşınaMaksimumAsker</code>).',
           step3: 'Okçu eşiğinden önce (varsayılan olarak kapasitenin %33.33\'ü), tüm birlik türleri dengeli şekilde paylaştırılır.',
           step4: 'Eşik aşıldıktan sonra Okçulara öncelik verilir.',
           step5: 'Kullanılabilir tüm Okçular matematiksel olarak mümkün olan en eşit şekilde yürüyüşlere dağıtılır.',
-          step6: 'Kalan yürüyüş kapasitesi, mevcut oranları korunarak Piyade ve Süvari ile doldurulur.',
-          step7: 'Kapasite dolduğunda artan Piyade ve Süvariler yedekte kalır.',
-          step8: '<strong>10/10/80 doğal bir referans noktasıdır</strong>; katı ve sabit kodlanmış bir kural değil, Okçular toplam kapasitenin %80\'ine ulaştığında kendiliğinden oluşan doğal bir dağılımdır.',
+          step6: 'Kalan yürüyüş kapasitesi 50/50 (Klasik) veya <strong>S4 Süvari Öncelikli</strong> modda doldurulur (Piyade sadece %1-%2 minimum seviyede tutulup kalan tüm boşluk önce Süvari ile doldurulur; sadece Süvari yetmezse Piyade tamamlar).',
+          step7: 'Kapasite dolduğunda artan askerler yedekte kalır (Süvari Öncelikli modda önce Piyadeler kalede bırakılır, tüm Süvariler kullanılır).',
+          step8: '<strong>10/10/80 (Dengeli) ve 2/8/90 / 1/9/90 (S4 Süvari Öncelikli) doğal referans noktalarıdır</strong>; Okçular kapasitenin %80 veya %90\'ına ulaştığında kendiliğinden oluşurlar.',
           strategyNote: '<strong>Strateji Ayarı:</strong> %33.33 eşiği, ayı puanı gelişimini optimize etmek için bu hesaplayıcı tarafından kullanılan bir kullanıcı stratejisi ayarıdır; resmi bir oyun kuralı değildir.',
           methodologyTitle: 'Metodoloji ve Oyun Mekaniği Notu',
           methodology1: 'Bu araç saf bir matematiksel birlik dağıtım optimize edicisidir, tam kapsamlı bir Ayı Avı savaş hasarı simülatörü değildir.',
@@ -2048,8 +2719,36 @@
           testFailBadge: '✗ BAŞARISIZ',
           savePresetTitle: 'Mevcut Ayarları Kaydet',
           presetNameLabel: 'Ayar Adı',
+          presetOverwriteHint: 'Aynı isimde kayıtlı bir özel ayar varsa üzerine yazarak günceller.',
           cancel: 'İptal',
-          save: 'Kaydet'
+          save: 'Kaydet',
+          syncBtnLabel: '🔗 PC ↔ Mobil',
+          activeMarchesLabel: 'Aktif Yürüyüş Slotları (Yolda/dolu olanı geçici kapat):',
+          btnAllMarches: 'Tümünü Aç',
+          allianceCapToggle: 'İttifak Katılım Limiti Uygula (Joiner Cap — Kapasiteleri Bozmaz)',
+          allianceCapHelp: 'Her yürüyüş en fazla bu sınırla kısıtlanır.',
+          tiersToggle: 'Üst Kademe Asker Önceliği (T10/T11 Adedi — Önce Lider & İlk Slotlara)',
+          tiersHelp: 'Mevcut ordunuzun içindeki en yüksek kademe (T10/T11) asker sayısını girin. Kalan yerler alt kademe ile doldurulur.',
+          tierInfLabel: 'Üst Kademe Piyade',
+          tierCavLabel: 'Üst Kademe Süvari',
+          tierArcLabel: 'Üst Kademe Okçu',
+          leaderCustomPctLabel: 'Özel Oran (%P / %S):',
+          btnLeaderCustomApply: 'Oranı Uygula',
+          btnCompactTable: 'Tek Ekran Özeti',
+          stepperTitle: '⚡ Hızlı Kıta Kayıt Asistanı (Kingshot\'a Adım Adım Gir):',
+          stepperModeTroops: 'Asker Sayısı',
+          stepperModeSliders: 'Slider (%)',
+          syncTitle: '🔗 PC ↔ Mobil Senkronizasyon & Yedek',
+          syncDesc: 'Tüm asker havuzunuzu, yürüyüş kapasitelerinizi, kahramanları ve kayıtlı ayarları PC ile Android telefonunuz arasında tek tıkla taşıyın.',
+          lblSyncExport: 'Dışa Aktar (Link veya Sync Kodu):',
+          btnCopySync: 'Kodu / Linki Kopyala',
+          btnDownloadJson: '.json İndir',
+          lblSyncImport: 'İçe Aktar (Kodu/Linki Yapıştır veya Dosya Seç):',
+          btnApplySync: 'Kodu Uygula',
+          btnUploadJson: '.json Yükle',
+          closeBtn: 'Kapat',
+          compactTitle: '📱 Tek Ekranda Kingshot Kıta Özeti',
+          compactDesc: 'Bölünmüş ekran veya ekran görüntüsü için tüm kıtaların özet tablosu (değerlere dokunup kopyalayabilirsiniz).'
         }
       };
 
@@ -2059,7 +2758,7 @@
         'Amane',
         'Yeonwoo',
         'Hilde',
-        'No Hero',
+        'Margot',
         'No Hero',
         'Hero 7',
         'Hero 8'
@@ -2163,8 +2862,10 @@
         customCapacities = null,
         archerThreshold = 100 / 3,
         nonArcherStrategy = 'BALANCED',
-        minInfantryMode = 'NONE',
-        minInfantryPct = 0
+        minInfantryMode = null,
+        minInfantryPct = 0,
+        maxArcherPct = 100,
+        allianceJoinerCap = null
       }) {
         const inf = Math.max(0, Math.floor(Number(infantry) || 0));
         const cav = Math.max(0, Math.floor(Number(cavalry) || 0));
@@ -2181,6 +2882,14 @@
           capacities = new Array(M_val).fill(C_val);
         }
 
+        const capLimit = (allianceJoinerCap !== null && allianceJoinerCap !== undefined && Number(allianceJoinerCap) > 0)
+          ? Math.max(1, Math.floor(Number(allianceJoinerCap)))
+          : null;
+        if (capLimit !== null) {
+          capacities = capacities.map(c => Math.min(c, capLimit));
+          isUniform = capacities.every(c => c === capacities[0]);
+        }
+
         const M = capacities.length;
         const C = capacities[0];
         const threshPct = Math.max(0, Math.min(100, Number(archerThreshold) || (100 / 3)));
@@ -2191,31 +2900,51 @@
 
         const mode = (arc <= thresholdArchers) ? 'BALANCED' : 'ARCHER_PRIORITY';
 
-        // Primary Objective: Maximize usable Archers
-        const deployedArchers = Math.min(arc, totalCapacity);
-        const reserveArchers = arc - deployedArchers;
-
-        // Secondary Objective: Use as many total troops as march capacity permits
+        // Secondary Objective first to bound capacity: Use as many total troops as march capacity permits
         const totalDeployed = Math.min(totalAvailable, totalCapacity);
+        const availableNonArchers = inf + cav;
+
+        // Primary Objective: Maximize usable Archers (up to optional S4 maxArcherPct ceiling while never leaving capacity empty)
+        const rawMaxArcPct = (maxArcherPct === null || maxArcherPct === undefined) ? 100 : Number(maxArcherPct);
+        const capArcPct = Math.max(0, Math.min(100, isNaN(rawMaxArcPct) ? 100 : rawMaxArcPct));
+        let deployedArchers;
+        if (capArcPct >= 100) {
+          deployedArchers = Math.min(arc, totalCapacity);
+        } else {
+          const targetMaxArchers = Math.round(totalDeployed * (capArcPct / 100));
+          const minArchersNeededToFill = Math.max(0, totalDeployed - availableNonArchers);
+          const allowedArchers = Math.max(targetMaxArchers, minArchersNeededToFill);
+          deployedArchers = Math.min(arc, Math.min(totalCapacity, allowedArchers));
+        }
+        const reserveArchers = arc - deployedArchers;
         const neededNonArchers = totalDeployed - deployedArchers;
 
         // Quaternary Objective: Fill remaining capacity based on non-archer strategy
-        const availableNonArchers = inf + cav;
+        const effMinInfMode = (minInfantryMode === null || minInfantryMode === undefined)
+          ? ((Number(minInfantryPct) > 0) ? 'PERCENT' : 'NONE')
+          : minInfantryMode;
+
         let deployedInfantry = 0;
         let deployedCavalry = 0;
 
         if (availableNonArchers > 0 && neededNonArchers > 0) {
           if (nonArcherStrategy === 'CAVALRY_PRIORITY') {
-            // Süvari Öncelikli (Piyadeleri Yedeğe Bırak)
+            // S4 Süvari Öncelikli (Önce Süvarileri Kullan, Piyadeleri Yedeğe Bırak)
             let guaranteedInf = 0;
-            if (minInfantryMode === 'ONE_PER_MARCH') {
+            if (effMinInfMode === 'ONE_PER_MARCH') {
               guaranteedInf = Math.min(inf, Math.min(neededNonArchers, M));
-            } else if (minInfantryMode === 'PERCENT' || (minInfantryPct !== undefined && Number(minInfantryPct) > 0)) {
+            } else if (effMinInfMode === 'TOTAL_PERCENT') {
+              const pct = Math.max(0, Math.min(50, Number(minInfantryPct) || 0));
+              const maxAllowedInf = Math.floor(neededNonArchers / 2);
+              const targetInf = Math.round(totalDeployed * (pct / 100));
+              guaranteedInf = Math.min(inf, Math.min(maxAllowedInf, targetInf));
+            } else if (effMinInfMode === 'PERCENT') {
               const pct = Math.max(0, Math.min(50, Number(minInfantryPct) || 0));
               const maxAllowedInf = Math.floor(neededNonArchers / 2);
               const targetInf = Math.round(neededNonArchers * (pct / 100));
               guaranteedInf = Math.min(inf, Math.min(maxAllowedInf, targetInf));
             } else {
+              // 'NONE': Pure cavalry priority (0 guaranteed infantry)
               guaranteedInf = 0;
             }
 
@@ -2335,8 +3064,10 @@
         const archerDeployedShare = totalDeployed > 0 ? (deployedArchers / totalDeployed) * 100 : 0;
         const archerUtilization = arc > 0 ? (deployedArchers / arc) * 100 : 100;
         const reference80Percent = Math.round(totalCapacity * 0.8);
+        const reference90Percent = Math.round(totalCapacity * 0.9);
         const distanceToThreshold = Math.max(0, Math.ceil(thresholdArchers) - arc);
         const distanceTo80Percent = Math.max(0, reference80Percent - arc);
+        const distanceTo90Percent = Math.max(0, reference90Percent - arc);
 
         // Invariant Validation
         const sumInf = marches.reduce((acc, m) => acc + m.infantry, 0);
@@ -2367,8 +3098,10 @@
         return {
           mode,
           nonArcherStrategy,
-          minInfantryMode,
+          minInfantryMode: effMinInfMode,
           minInfantryPct,
+          maxArcherPct: capArcPct,
+          allianceJoinerCap: capLimit,
           totalCapacity,
           totalAvailable,
           totalDeployed,
@@ -2386,15 +3119,84 @@
             thresholdArchers,
             thresholdPct: threshPct,
             reference80Percent,
+            reference90Percent,
             distanceToThreshold,
             distanceTo80Percent,
-            isArcherReserveUnavoidable: reserveArchers > 0 && deployedArchers === totalCapacity
+            distanceTo90Percent,
+            isArcherReserveUnavoidable: reserveArchers > 0 && deployedArchers === totalCapacity,
+            isArcherCappedByRatio: reserveArchers > 0 && deployedArchers < totalCapacity && capArcPct < 100
           },
           validation: {
             valid: errors.length === 0,
             errors
           }
         };
+      }
+
+      /**
+       * Assigns high-tier troops (e.g. T10/T11) in strict priority order:
+       * Rally Leader first, then joiner marches in order (#1 -> #M).
+       */
+      function assignTiersToMarches({ marches, leaderMarch = null, highTierPool = null }) {
+        if (!highTierPool) return { leaderTiers: null, marchTiers: marches.map(() => null), remainingHighTier: null };
+        let remInf = Math.max(0, Math.floor(Number(highTierPool.infantry) || 0));
+        let remCav = Math.max(0, Math.floor(Number(highTierPool.cavalry) || 0));
+        let remArc = Math.max(0, Math.floor(Number(highTierPool.archers) || 0));
+
+        const takeTier = (reqInf, reqCav, reqArc) => {
+          const hInf = Math.min(reqInf, remInf);
+          const hCav = Math.min(reqCav, remCav);
+          const hArc = Math.min(reqArc, remArc);
+          remInf -= hInf;
+          remCav -= hCav;
+          remArc -= hArc;
+          return {
+            high: { infantry: hInf, cavalry: hCav, archers: hArc, total: hInf + hCav + hArc },
+            low: {
+              infantry: reqInf - hInf,
+              cavalry: reqCav - hCav,
+              archers: reqArc - hArc,
+              total: (reqInf - hInf) + (reqCav - hCav) + (reqArc - hArc)
+            }
+          };
+        };
+
+        const leaderTiers = leaderMarch ? takeTier(leaderMarch.infantry, leaderMarch.cavalry, leaderMarch.archers) : null;
+        const marchTiers = marches.map(m => takeTier(m.infantry, m.cavalry, m.archers));
+        return {
+          leaderTiers,
+          marchTiers,
+          remainingHighTier: { infantry: remInf, cavalry: remCav, archers: remArc }
+        };
+      }
+
+      function encodeSyncPayload(obj) {
+        const json = JSON.stringify(obj);
+        const bytes = new TextEncoder().encode(json);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        const b64 = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        return 'BH2:' + b64;
+      }
+
+      function decodeSyncPayload(raw) {
+        if (!raw || typeof raw !== 'string') throw new Error('Invalid sync code');
+        let token = raw.trim();
+        const hashIdx = token.indexOf('#s=');
+        if (hashIdx !== -1) token = token.slice(hashIdx + 3);
+        try { token = decodeURIComponent(token); } catch {}
+        if (token.startsWith('BH2:')) token = token.slice(4);
+        const pad = token.length % 4 === 0 ? '' : '='.repeat(4 - (token.length % 4));
+        const b64 = token.replace(/-/g, '+').replace(/_/g, '/') + pad;
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const json = new TextDecoder().decode(bytes);
+        const parsed = JSON.parse(json);
+        if (!parsed || typeof parsed !== 'object' || !parsed.state) {
+          throw new Error('Malformed sync payload');
+        }
+        return parsed;
       }
 
       // -------------------------------------------------------------
@@ -2447,7 +3249,9 @@
       }
 
       function formatNumber(num) {
-        if (num === null || num === undefined || isNaN(num)) return '0';
+        if (num === null || num === undefined) return '0';
+        if (typeof num === 'string') num = parseNumber(num);
+        if (isNaN(num)) return '0';
         return Math.floor(num).toLocaleString('en-US');
       }
 
@@ -2479,10 +3283,13 @@
         radStrategyBalanced: document.getElementById('radStrategyBalanced'),
         radStrategyCavPriority: document.getElementById('radStrategyCavPriority'),
         minInfantryConfig: document.getElementById('minInfantryConfig'),
+        radMinInfTotalPct: document.getElementById('radMinInfTotalPct'),
         radMinInfNone: document.getElementById('radMinInfNone'),
         radMinInfOne: document.getElementById('radMinInfOne'),
-        radMinInfPercent: document.getElementById('radMinInfPercent'),
         inputMinInfPct: document.getElementById('inputMinInfPct'),
+        btnQuickInf2: document.getElementById('btnQuickInf2'),
+        btnQuickInf1: document.getElementById('btnQuickInf1'),
+        chkCapArchers90: document.getElementById('chkCapArchers90'),
 
         // Result displays
         modeBanner: document.getElementById('modeBanner'),
@@ -2519,12 +3326,16 @@
         trackFill: document.getElementById('trackFill'),
         txtArcherRoadmapPct: document.getElementById('txtArcherRoadmapPct'),
         markerThreshold: document.getElementById('markerThreshold'),
+        markerTarget: document.getElementById('markerTarget'),
+        txtMarkerTarget: document.getElementById('txtMarkerTarget'),
+        txtTarget80Title: document.getElementById('txtTarget80Title'),
         valDistanceThresh: document.getElementById('valDistanceThresh'),
         valDistance80: document.getElementById('valDistance80'),
 
         // Marches
         marchCardsContainer: document.getElementById('marchCardsContainer'),
         btnCopyAllMarches: document.getElementById('btnCopyAllMarches'),
+        btnCopyDiscord: document.getElementById('btnCopyDiscord'),
 
         // Collapsibles
         btnToggleHowItWorks: document.getElementById('btnToggleHowItWorks'),
@@ -2553,12 +3364,125 @@
         txtCustomCapsHelp: document.getElementById('txtCustomCapsHelp'),
         txtBtnResetCaps: document.getElementById('txtBtnResetCaps'),
 
+        // Rally Leader controls
+        chkEnableRallyLeader: document.getElementById('chkEnableRallyLeader'),
+        rallyLeaderPanel: document.getElementById('rallyLeaderPanel'),
+        inputLeaderCapacity: document.getElementById('inputLeaderCapacity'),
+        btnLeaderAuto101080: document.getElementById('btnLeaderAuto101080'),
+        btnLeaderAuto2890: document.getElementById('btnLeaderAuto2890'),
+        btnLeaderAuto1990: document.getElementById('btnLeaderAuto1990'),
+        inputLeaderPctInf: document.getElementById('inputLeaderPctInf'),
+        inputLeaderPctCav: document.getElementById('inputLeaderPctCav'),
+        btnApplyLeaderCustomPct: document.getElementById('btnApplyLeaderCustomPct'),
+        inputLeaderInfantry: document.getElementById('inputLeaderInfantry'),
+        inputLeaderCavalry: document.getElementById('inputLeaderCavalry'),
+        inputLeaderArchers: document.getElementById('inputLeaderArchers'),
+        txtRallyLeaderToggle: document.getElementById('txtRallyLeaderToggle'),
+        txtRallyLeaderHelp: document.getElementById('txtRallyLeaderHelp'),
+        txtBtnLeaderAuto: document.getElementById('txtBtnLeaderAuto'),
+        txtLeaderCapLabel: document.getElementById('txtLeaderCapLabel'),
+        txtLeaderLiveRatio: document.getElementById('txtLeaderLiveRatio'),
+        txtLeaderInfLabel: document.getElementById('txtLeaderInfLabel'),
+        txtLeaderCavLabel: document.getElementById('txtLeaderCavLabel'),
+        txtLeaderArcLabel: document.getElementById('txtLeaderArcLabel'),
+        txtRallyLeaderStatus: document.getElementById('txtRallyLeaderStatus'),
+        txtRallyLeaderRemaining: document.getElementById('txtRallyLeaderRemaining'),
+        rallyLeaderCardContainer: document.getElementById('rallyLeaderCardContainer'),
+
+        // Active marches, Alliance cap, Tiers, Advisor, Stepper, Sync & Compact modals
+        activeMarchesList: document.getElementById('activeMarchesList'),
+        btnEnableAllMarches: document.getElementById('btnEnableAllMarches'),
+        chkUseAllianceCap: document.getElementById('chkUseAllianceCap'),
+        allianceCapPanel: document.getElementById('allianceCapPanel'),
+        inputAllianceCap: document.getElementById('inputAllianceCap'),
+        chkEnableTiers: document.getElementById('chkEnableTiers'),
+        tiersPanel: document.getElementById('tiersPanel'),
+        inputTierInf: document.getElementById('inputTierInf'),
+        inputTierCav: document.getElementById('inputTierCav'),
+        inputTierArc: document.getElementById('inputTierArc'),
+        cavAdvantageBanner: document.getElementById('cavAdvantageBanner'),
+        trainingAdvisorBox: document.getElementById('trainingAdvisorBox'),
+        btnOpenCompactModal: document.getElementById('btnOpenCompactModal'),
+        modalCompactTable: document.getElementById('modalCompactTable'),
+        compactTableContainer: document.getElementById('compactTableContainer'),
+        btnCloseCompactModal: document.getElementById('btnCloseCompactModal'),
+        btnStepperModeTroops: document.getElementById('btnStepperModeTroops'),
+        btnStepperModeSliders: document.getElementById('btnStepperModeSliders'),
+        btnQuickCopyNext: document.getElementById('btnQuickCopyNext'),
+        btnQuickCopyPrev: document.getElementById('btnQuickCopyPrev'),
+        btnQuickCopyReset: document.getElementById('btnQuickCopyReset'),
+        txtStepperCurrent: document.getElementById('txtStepperCurrent'),
+        btnOpenSyncModal: document.getElementById('btnOpenSyncModal'),
+        modalSync: document.getElementById('modalSync'),
+        inputSyncExport: document.getElementById('inputSyncExport'),
+        btnCopySyncCode: document.getElementById('btnCopySyncCode'),
+        btnDownloadJson: document.getElementById('btnDownloadJson'),
+        inputSyncImport: document.getElementById('inputSyncImport'),
+        btnApplySyncImport: document.getElementById('btnApplySyncImport'),
+        inputJsonFile: document.getElementById('inputJsonFile'),
+        btnCloseSyncModal: document.getElementById('btnCloseSyncModal'),
+
         toastContainer: document.getElementById('toastContainer')
       };
 
-      // In-memory heroes mapping and custom capacities
+      // In-memory heroes mapping, custom capacities and active march flags
+      const defaultCustomCapacities = [80000, 80000, 80000, 80000, 90000, 71800, 80000, 80000];
       let heroLabels = [...defaultHeroes];
-      let customCapacities = [80000, 80000, 80000, 80000, 71800, 80000, 80000, 80000];
+      let customCapacities = [...defaultCustomCapacities];
+      let activeMarchFlags = [true, true, true, true, true, true, true, true, true, true, true, true];
+      let stepperMode = 'troops';
+      let stepperIndex = 0;
+      let stepperQueue = [];
+      let lastTierPlan = null;
+
+      function getJoinerHeroTip(name) {
+        const n = String(name || '').trim().toLowerCase();
+        if (!n || n === 'no hero' || n === 'herosuz' || n.startsWith('hero ')) {
+          return { badge: currentLang === 'tr' ? 'Herosuz' : 'No Hero', tone: 'muted' };
+        }
+        if (n.includes('chenko') || n.includes('yeonwoo') || n.includes('amadeus')) {
+          return { badge: '+25% Lethality ✓', tone: 'good' };
+        }
+        if (n.includes('amane') || n.includes('hilde')) {
+          return { badge: currentLang === 'tr' ? '+Saldırı ✓' : '+Attack ✓', tone: 'ok' };
+        }
+        if (n.includes('alcar')) {
+          return { badge: currentLang === 'tr' ? '⚠️ Savunma (Joiner önerilmez)' : '⚠️ Defense (Avoid Joiner)', tone: 'warn' };
+        }
+        if (n.includes('rosa') || n.includes('margot')) {
+          return { badge: currentLang === 'tr' ? 'S4 Ofansif' : 'S4 Offense', tone: 'ok' };
+        }
+        return null;
+      }
+
+      function renderActiveMarchesUI() {
+        if (!els.activeMarchesList) return;
+        const count = Math.max(1, Math.min(12, parseInt(els.inputMarchCount.value, 10) || 5));
+        while (activeMarchFlags.length < count) activeMarchFlags.push(true);
+        els.activeMarchesList.innerHTML = '';
+
+        for (let i = 0; i < count; i++) {
+          const isActive = activeMarchFlags[i] !== false;
+          const heroName = heroLabels[i] || (i < defaultHeroes.length ? defaultHeroes[i] : `Hero ${i + 1}`);
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = `active-march-chip${isActive ? '' : ' inactive'}`;
+          chip.setAttribute('data-active-index', String(i));
+          chip.innerHTML = `<span>${isActive ? '✓' : '✕'}</span><span>#${i + 1} ${escapeHtml(heroName)}</span>`;
+          chip.addEventListener('click', () => {
+            const activeCount = activeMarchFlags.slice(0, count).filter(f => f !== false).length;
+            if (isActive && activeCount <= 1) {
+              showToast(currentLang === 'tr' ? 'En az 1 yürüyüş aktif kalmalıdır!' : 'At least 1 march must stay active!');
+              return;
+            }
+            activeMarchFlags[i] = !isActive;
+            renderActiveMarchesUI();
+            saveCurrentState();
+            triggerCalculation();
+          });
+          els.activeMarchesList.appendChild(chip);
+        }
+      }
 
       function renderCustomCapacitiesUI() {
         if (!els.customCapacitiesPanel || !els.customCapacitiesList) return;
@@ -2610,6 +3534,69 @@
         }
       }
 
+      function renderRallyLeaderUI() {
+        if (!els.rallyLeaderPanel) return;
+        const isLeader = els.chkEnableRallyLeader && els.chkEnableRallyLeader.checked;
+        els.rallyLeaderPanel.style.display = isLeader ? 'block' : 'none';
+        updateLeaderLiveRatio();
+      }
+
+      let activeLeaderRatio = { inf: 0.10, cav: 0.10, label: '10/10/80' };
+
+      function applyLeaderRatio(infShare, cavShare, label, silent = false) {
+        activeLeaderRatio = { inf: infShare, cav: cavShare, label };
+        const cap = parseNumber(els.inputLeaderCapacity.value) || 0;
+        const inf = Math.round(cap * infShare);
+        const cav = Math.round(cap * cavShare);
+        const arc = Math.max(0, cap - (inf + cav));
+
+        if (els.inputLeaderInfantry) els.inputLeaderInfantry.value = cap > 0 ? formatNumber(inf) : '0';
+        if (els.inputLeaderCavalry) els.inputLeaderCavalry.value = cap > 0 ? formatNumber(cav) : '0';
+        if (els.inputLeaderArchers) els.inputLeaderArchers.value = cap > 0 ? formatNumber(arc) : '0';
+        updateLeaderLiveRatio();
+        if (!silent) {
+          saveCurrentState();
+          triggerCalculation();
+          showToast(currentLang === 'en' ? `${label} filled for Rally Leader!` : `Ralli Lideri için ${label} dolduruldu!`);
+        }
+      }
+
+      function updateLeaderLiveRatio() {
+        if (!els.txtLeaderLiveRatio) return;
+        const inf = parseNumber(els.inputLeaderInfantry.value) || 0;
+        const cav = parseNumber(els.inputLeaderCavalry.value) || 0;
+        const arc = parseNumber(els.inputLeaderArchers.value) || 0;
+        const total = inf + cav + arc;
+
+        if (total > 0) {
+          const infPct = ((inf / total) * 100).toFixed(1);
+          const cavPct = ((cav / total) * 100).toFixed(1);
+          const arcPct = ((arc / total) * 100).toFixed(1);
+          els.txtLeaderLiveRatio.textContent = `(%${infPct} P / %${cavPct} S / %${arcPct} O)`;
+        } else {
+          els.txtLeaderLiveRatio.textContent = '(0 Asker)';
+        }
+
+        const totalInf = parseNumber(els.inputInfantry.value) || 0;
+        const totalCav = parseNumber(els.inputCavalry.value) || 0;
+        const totalArc = parseNumber(els.inputArchers.value) || 0;
+
+        const isExceeded = (inf > totalInf) || (cav > totalCav) || (arc > totalArc);
+        if (els.txtRallyLeaderStatus && els.txtRallyLeaderRemaining) {
+          if (isExceeded) {
+            els.txtRallyLeaderStatus.innerHTML = `<span style="color:#ef4444; font-weight:700;">${i18n[currentLang].leaderWarningExceed}</span>`;
+            els.txtRallyLeaderRemaining.textContent = '';
+          } else {
+            const remInf = Math.max(0, totalInf - inf);
+            const remCav = Math.max(0, totalCav - cav);
+            const remArc = Math.max(0, totalArc - arc);
+            const remTotal = remInf + remCav + remArc;
+            els.txtRallyLeaderStatus.innerHTML = `🎯 ${i18n[currentLang].rallyLeaderNoticePrefix}: <strong style="color:#fbbf24;">${formatNumber(total)}</strong>`;
+            els.txtRallyLeaderRemaining.innerHTML = `📦 ${i18n[currentLang].rallyLeaderRemainingNotice}: <strong style="color:#60a5fa;">${formatNumber(remTotal)}</strong> (${formatNumber(remInf)} P / ${formatNumber(remCav)} S / ${formatNumber(remArc)} O)`;
+          }
+        }
+      }
+
       // -------------------------------------------------------------
       // 6. TOAST NOTIFICATION HELPER
       // -------------------------------------------------------------
@@ -2624,7 +3611,7 @@
       }
 
       // -------------------------------------------------------------
-      // 7. INPUT NORMALIZATION & CURSOR-SAFE NUMBER FORMATTING
+      // 7. INPUT NORMALIZATION & TWO-WAY LIVE LEADER SYNCHRONIZATION
       // -------------------------------------------------------------
       function setupFormattedInput(inputEl) {
         inputEl.addEventListener('input', (e) => {
@@ -2638,17 +3625,353 @@
         });
       }
 
-      [els.inputInfantry, els.inputCavalry, els.inputArchers, els.inputMaxTroops].forEach(setupFormattedInput);
+      [
+        els.inputInfantry, 
+        els.inputCavalry, 
+        els.inputArchers, 
+        els.inputMaxTroops
+      ].filter(Boolean).forEach(setupFormattedInput);
+
+      function setupLeaderInputs() {
+        if (!els.inputLeaderCapacity) return;
+
+        // When user types in "Ralli Asker Kapasitesi"
+        els.inputLeaderCapacity.addEventListener('input', () => {
+          const raw = els.inputLeaderCapacity.value.replace(/,/g, '').replace(/[^0-9]/g, '');
+          const cap = raw ? parseInt(raw, 10) : 0;
+          els.inputLeaderCapacity.value = raw ? Number(raw).toLocaleString('en-US') : '';
+
+          // Dynamically compute using activeLeaderRatio (default 10/10/80 or chosen 2/8/90 / 1/9/90)
+          const inf = Math.round(cap * activeLeaderRatio.inf);
+          const cav = Math.round(cap * activeLeaderRatio.cav);
+          const arc = Math.max(0, cap - (inf + cav));
+
+          if (els.inputLeaderInfantry) els.inputLeaderInfantry.value = cap > 0 ? Number(inf).toLocaleString('en-US') : '';
+          if (els.inputLeaderCavalry) els.inputLeaderCavalry.value = cap > 0 ? Number(cav).toLocaleString('en-US') : '';
+          if (els.inputLeaderArchers) els.inputLeaderArchers.value = cap > 0 ? Number(arc).toLocaleString('en-US') : '';
+
+          updateLeaderLiveRatio();
+          saveCurrentState();
+          triggerCalculation();
+        });
+
+        // When user edits individual troop numbers directly (custom composition)
+        [els.inputLeaderInfantry, els.inputLeaderCavalry, els.inputLeaderArchers].filter(Boolean).forEach(inputEl => {
+          inputEl.addEventListener('input', () => {
+            const raw = inputEl.value.replace(/,/g, '').replace(/[^0-9]/g, '');
+            inputEl.value = raw ? Number(raw).toLocaleString('en-US') : '';
+
+            const inf = parseNumber(els.inputLeaderInfantry.value) || 0;
+            const cav = parseNumber(els.inputLeaderCavalry.value) || 0;
+            const arc = parseNumber(els.inputLeaderArchers.value) || 0;
+            const sum = inf + cav + arc;
+
+            if (els.inputLeaderCapacity) {
+              els.inputLeaderCapacity.value = sum > 0 ? Number(sum).toLocaleString('en-US') : '';
+            }
+
+            updateLeaderLiveRatio();
+            saveCurrentState();
+            triggerCalculation();
+          });
+        });
+      }
+
+      setupLeaderInputs();
 
       // -------------------------------------------------------------
-      // 8. RENDER MARCH CARDS
+      // 8. RENDER MARCH CARDS & INTEGER FORMATION SLIDER RATIOS
       // -------------------------------------------------------------
+      function computeIntegerSliderPercentages(inf, cav, arc, total) {
+        if (total === undefined) total = inf + cav + arc;
+        if (total <= 0) return { inf: 0, cav: 0, arc: 0 };
+        const raw = [
+          { type: 'inf', val: (inf / total) * 100 },
+          { type: 'cav', val: (cav / total) * 100 },
+          { type: 'arc', val: (arc / total) * 100 }
+        ];
+        const items = raw.map(r => ({
+          type: r.type,
+          floor: Math.floor(r.val),
+          rem: r.val - Math.floor(r.val)
+        }));
+        let sumFloor = items.reduce((s, it) => s + it.floor, 0);
+        let deficit = 100 - sumFloor;
+        // Largest Remainder Method (Hare-Niemeyer) for 100% exact integer sum
+        items.sort((a, b) => b.rem - a.rem);
+        for (let k = 0; k < deficit; k++) {
+          items[k].floor++;
+        }
+        const res = {};
+        items.forEach(it => { res[it.type] = it.floor; });
+        return res;
+      }
+
+      function copyToClipboard(text, toastMsg) {
+        const done = () => { if (toastMsg) showToast(toastMsg); };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(() => {
+            fallbackCopyText(text);
+            done();
+          });
+        } else {
+          fallbackCopyText(text);
+          done();
+        }
+      }
+
+      function bindQuickCopyValues(rootEl) {
+        rootEl.querySelectorAll('.clickable-val').forEach(valEl => {
+          valEl.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const val = valEl.getAttribute('data-copy-val');
+            if (val !== null && val !== '') {
+              const formatted = formatNumber(Number(val));
+              const toastMsg = (i18n[currentLang].quickCopiedToast || '%s kopyalandı!').replace('%s', formatted);
+              copyToClipboard(val, toastMsg);
+            }
+          });
+        });
+      }
+
+      function formatTierLine(tierObj, typeKey) {
+        if (!tierObj) return '';
+        const h = tierObj.high[typeKey];
+        const l = tierObj.low[typeKey];
+        const hiLbl = currentLang === 'tr' ? 'T10+' : 'Hi';
+        const loLbl = currentLang === 'tr' ? 'Alt' : 'Lo';
+        return `<div class="tier-badge-line">${hiLbl}: ${formatNumber(h)} • ${loLbl}: ${formatNumber(l)}</div>`;
+      }
+
+      function buildStepperQueue(result) {
+        const queue = [];
+        const isTr = currentLang === 'tr';
+        const isLeader = els.chkEnableRallyLeader && els.chkEnableRallyLeader.checked;
+        const pushEntry = (title, inf, cav, arc) => {
+          if (stepperMode === 'sliders') {
+            const s = computeIntegerSliderPercentages(inf, cav, arc);
+            queue.push({ label: `${title} → ${isTr ? 'Piyade %' : 'Inf %'}: %${s.inf}`, value: String(s.inf) });
+            queue.push({ label: `${title} → ${isTr ? 'Süvari %' : 'Cav %'}: %${s.cav}`, value: String(s.cav) });
+            queue.push({ label: `${title} → ${isTr ? 'Okçu %' : 'Arc %'}: %${s.arc}`, value: String(s.arc) });
+          } else {
+            queue.push({ label: `${title} → ${i18n[currentLang].infantry}: ${formatNumber(inf)}`, value: String(inf) });
+            queue.push({ label: `${title} → ${i18n[currentLang].cavalry}: ${formatNumber(cav)}`, value: String(cav) });
+            queue.push({ label: `${title} → ${i18n[currentLang].archers}: ${formatNumber(arc)}`, value: String(arc) });
+          }
+        };
+
+        if (isLeader) {
+          const lInf = parseNumber(els.inputLeaderInfantry.value) || 0;
+          const lCav = parseNumber(els.inputLeaderCavalry.value) || 0;
+          const lArc = parseNumber(els.inputLeaderArchers.value) || 0;
+          pushEntry(isTr ? '🎯 Ralli Lideri' : '🎯 Rally Leader', lInf, lCav, lArc);
+        }
+
+        result.marches.forEach((m) => {
+          const idx = m.origIndex !== undefined ? m.origIndex : (m.number - 1);
+          const hero = heroLabels[idx] || (idx < defaultHeroes.length ? defaultHeroes[idx] : `Hero ${idx + 1}`);
+          pushEntry(`${isTr ? 'Y' : 'M'}${m.number} [${hero}]`, m.infantry, m.cavalry, m.archers);
+        });
+
+        stepperQueue = queue;
+        if (stepperIndex >= stepperQueue.length) stepperIndex = 0;
+        updateStepperUI();
+      }
+
+      function updateStepperUI() {
+        if (!els.txtStepperCurrent) return;
+        if (!stepperQueue.length) {
+          els.txtStepperCurrent.textContent = '-';
+          return;
+        }
+        const item = stepperQueue[stepperIndex];
+        els.txtStepperCurrent.textContent = `${item.label} (${stepperIndex + 1}/${stepperQueue.length})`;
+      }
+
+      function renderCompactTable(result) {
+        if (!els.compactTableContainer || !result) return;
+        const isTr = currentLang === 'tr';
+        const isLeader = els.chkEnableRallyLeader && els.chkEnableRallyLeader.checked;
+        let rowsHtml = '';
+
+        if (isLeader) {
+          const lInf = parseNumber(els.inputLeaderInfantry.value) || 0;
+          const lCav = parseNumber(els.inputLeaderCavalry.value) || 0;
+          const lArc = parseNumber(els.inputLeaderArchers.value) || 0;
+          const s = computeIntegerSliderPercentages(lInf, lCav, lArc);
+          rowsHtml += `
+            <tr style="background: rgba(245, 158, 11, 0.1);">
+              <td><strong style="color:#fbbf24;">🎯 ${isTr ? 'Lider' : 'Leader'}</strong></td>
+              <td><code>${s.inf}/${s.cav}/${s.arc}</code></td>
+              <td><span class="clickable-val" data-copy-val="${lInf}">${formatNumber(lInf)}</span></td>
+              <td><span class="clickable-val" data-copy-val="${lCav}">${formatNumber(lCav)}</span></td>
+              <td><span class="clickable-val" data-copy-val="${lArc}" style="color:#34d399;font-weight:700;">${formatNumber(lArc)}</span></td>
+            </tr>
+          `;
+        }
+
+        result.marches.forEach((m) => {
+          const idx = m.origIndex !== undefined ? m.origIndex : (m.number - 1);
+          const hero = heroLabels[idx] || (idx < defaultHeroes.length ? defaultHeroes[idx] : `Hero ${idx + 1}`);
+          const s = computeIntegerSliderPercentages(m.infantry, m.cavalry, m.archers);
+          rowsHtml += `
+            <tr>
+              <td><strong>${isTr ? 'Y' : 'M'}${m.number}</strong> <span style="color:var(--text-dim);">${escapeHtml(hero)}</span></td>
+              <td><code>${s.inf}/${s.cav}/${s.arc}</code></td>
+              <td><span class="clickable-val" data-copy-val="${m.infantry}">${formatNumber(m.infantry)}</span></td>
+              <td><span class="clickable-val" data-copy-val="${m.cavalry}">${formatNumber(m.cavalry)}</span></td>
+              <td><span class="clickable-val" data-copy-val="${m.archers}" style="color:#34d399;font-weight:700;">${formatNumber(m.archers)}</span></td>
+            </tr>
+          `;
+        });
+
+        els.compactTableContainer.innerHTML = `
+          <table class="compact-table">
+            <thead>
+              <tr>
+                <th>${isTr ? 'Kıta / Kahraman' : 'Squad / Hero'}</th>
+                <th>Slider (%)</th>
+                <th>${i18n[currentLang].infantry}</th>
+                <th>${i18n[currentLang].cavalry}</th>
+                <th>${i18n[currentLang].archers}</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        `;
+        bindQuickCopyValues(els.compactTableContainer);
+      }
+
+      function copyLeaderMarchData(inf, cav, arc, total, slider) {
+        const text = [
+          `🎯 ${i18n[currentLang].rallyLeaderTitle}`,
+          `${i18n[currentLang].infantry}: ${formatNumber(inf)} (%${slider.inf})`,
+          `${i18n[currentLang].cavalry}: ${formatNumber(cav)} (%${slider.cav})`,
+          `${i18n[currentLang].archers}: ${formatNumber(arc)} (%${slider.arc})`,
+          `${i18n[currentLang].total}: ${formatNumber(total)}`
+        ].join('\n');
+
+        copyToClipboard(text, i18n[currentLang].rallyLeaderCopiedToast);
+      }
+
       function renderMarches(result) {
+        if (els.rallyLeaderCardContainer) {
+          els.rallyLeaderCardContainer.innerHTML = '';
+          const isLeader = els.chkEnableRallyLeader && els.chkEnableRallyLeader.checked;
+          if (isLeader) {
+            const lInf = parseNumber(els.inputLeaderInfantry.value) || 0;
+            const lCav = parseNumber(els.inputLeaderCavalry.value) || 0;
+            const lArc = parseNumber(els.inputLeaderArchers.value) || 0;
+            const lTotal = lInf + lCav + lArc;
+            const lCap = lTotal;
+
+            const lInfPct = lTotal > 0 ? (lInf / lTotal) * 100 : 0;
+            const lCavPct = lTotal > 0 ? (lCav / lTotal) * 100 : 0;
+            const lArcPct = lTotal > 0 ? (lArc / lTotal) * 100 : 0;
+            const lSlider = computeIntegerSliderPercentages(lInf, lCav, lArc);
+            const lTier = lastTierPlan ? lastTierPlan.leaderTiers : null;
+
+            const leaderCard = document.createElement('div');
+            leaderCard.className = 'march-card rally-leader-card';
+            leaderCard.innerHTML = `
+              <div class="march-card-header" style="border-bottom-color: rgba(245, 158, 11, 0.3);">
+                <div class="march-card-identity">
+                  <span class="rally-leader-badge">🎯 ${i18n[currentLang].rallyLeaderBadge}</span>
+                  <span style="font-weight: 700; color: #fbbf24; font-size: 0.9rem;">
+                    ${i18n[currentLang].rallyLeaderTitle}
+                  </span>
+                  <span class="march-full-badge" style="background: rgba(245, 158, 11, 0.2); color: #fde68a; border-color: rgba(245, 158, 11, 0.4);">
+                    ✓ 100% (${formatNumber(lTotal)})
+                  </span>
+                </div>
+                <div class="march-card-actions">
+                  <span style="font-size: 0.76rem; font-weight: 700; color: #34d399;">
+                    ${lArcPct.toFixed(1)}% ${i18n[currentLang].arcShort}
+                  </span>
+                  <button type="button" class="copy-march-btn" id="btnCopyLeaderMarch" style="border-color: rgba(245, 158, 11, 0.4);" aria-label="${i18n[currentLang].copyMarch} (${i18n[currentLang].rallyLeaderBadge})">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    <span>${i18n[currentLang].copyMarch}</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Troops 3-col breakdown -->
+              <div class="march-troops-row">
+                <div class="march-troop-cell">
+                  <span class="troop-cell-label infantry">
+                    <span class="troop-tag infantry"></span> ${i18n[currentLang].infantry}
+                  </span>
+                  <span class="troop-cell-val clickable-val" data-copy-val="${lInf}" title="Tıkla kopyala: ${formatNumber(lInf)}">${formatNumber(lInf)}</span>
+                  <span class="troop-cell-pct">${lInfPct.toFixed(1)}%</span>
+                  ${formatTierLine(lTier, 'infantry')}
+                </div>
+                <div class="march-troop-cell">
+                  <span class="troop-cell-label cavalry">
+                    <span class="troop-tag cavalry"></span> ${i18n[currentLang].cavalry}
+                  </span>
+                  <span class="troop-cell-val clickable-val" data-copy-val="${lCav}" title="Tıkla kopyala: ${formatNumber(lCav)}">${formatNumber(lCav)}</span>
+                  <span class="troop-cell-pct">${lCavPct.toFixed(1)}%</span>
+                  ${formatTierLine(lTier, 'cavalry')}
+                </div>
+                <div class="march-troop-cell">
+                  <span class="troop-cell-label archers">
+                    <span class="troop-tag archers"></span> ${i18n[currentLang].archers}
+                  </span>
+                  <span class="troop-cell-val clickable-val" data-copy-val="${lArc}" style="color: #34d399;" title="Tıkla kopyala: ${formatNumber(lArc)}">${formatNumber(lArc)}</span>
+                  <span class="troop-cell-pct">${lArcPct.toFixed(1)}%</span>
+                  ${formatTierLine(lTier, 'archers')}
+                </div>
+              </div>
+
+              <!-- Total Capacity Bar -->
+              <div class="march-bar-row">
+                <div class="march-bar-header">
+                  <span>${i18n[currentLang].totalSize}</span>
+                  <span class="march-bar-total" style="color: #fbbf24;">${formatNumber(lTotal)} / ${formatNumber(lCap)} (100.0%)</span>
+                </div>
+                <div class="stacked-progress" title="Infantry: ${lInfPct.toFixed(1)}%, Cavalry: ${lCavPct.toFixed(1)}%, Archers: ${lArcPct.toFixed(1)}%">
+                  <div class="stacked-seg infantry" style="width: ${lInfPct}%;"></div>
+                  <div class="stacked-seg cavalry" style="width: ${lCavPct}%;"></div>
+                  <div class="stacked-seg archers" style="width: ${lArcPct}%;"></div>
+                </div>
+              </div>
+
+              <!-- In-Game Slider Helper (Integer % sum = 100%) -->
+              <div class="march-slider-helper" title="${escapeHtml(i18n[currentLang].sliderRatiosHelp)}">
+                <span class="slider-helper-label">${escapeHtml(i18n[currentLang].sliderRatiosLabel)}:</span>
+                <div class="slider-ratio-pills">
+                  <span class="slider-ratio-pill inf" title="${escapeHtml(i18n[currentLang].infantry)}">P: %${lSlider.inf}</span>
+                  <span class="slider-ratio-pill cav" title="${escapeHtml(i18n[currentLang].cavalry)}">S: %${lSlider.cav}</span>
+                  <span class="slider-ratio-pill arc" title="${escapeHtml(i18n[currentLang].archers)}">O: %${lSlider.arc}</span>
+                </div>
+              </div>
+            `;
+
+            const copyLeaderBtn = leaderCard.querySelector('#btnCopyLeaderMarch');
+            if (copyLeaderBtn) {
+              copyLeaderBtn.addEventListener('click', () => {
+                copyLeaderMarchData(lInf, lCav, lArc, lTotal, lSlider);
+              });
+            }
+
+            bindQuickCopyValues(leaderCard);
+            els.rallyLeaderCardContainer.appendChild(leaderCard);
+          }
+        }
+
         els.marchCardsContainer.innerHTML = '';
         const C = result.totalCapacity / result.marches.length;
 
-        result.marches.forEach((m, idx) => {
+        result.marches.forEach((m, renderIdx) => {
+          const idx = m.origIndex !== undefined ? m.origIndex : (m.number - 1);
           const heroName = heroLabels[idx] || (idx < defaultHeroes.length ? defaultHeroes[idx] : `Hero ${idx + 1}`);
+          const heroTip = getJoinerHeroTip(heroName);
+          const heroTipHtml = heroTip
+            ? `<span class="hero-tip-badge ${heroTip.tone}">${escapeHtml(heroTip.badge)}</span>`
+            : '';
 
           const card = document.createElement('div');
           card.className = 'march-card';
@@ -2657,7 +3980,22 @@
           const cavPct = m.total > 0 ? (m.cavalry / m.total) * 100 : 0;
           const arcPct = m.total > 0 ? (m.archers / m.total) * 100 : 0;
           const marchCap = m.capacity || C;
-          const marchUtil = marchCap > 0 ? (m.total / marchCap) * 100 : 0;
+          const deficit = Math.max(0, marchCap - m.total);
+          const isUnderCap = deficit > 0;
+          const rawUtil = marchCap > 0 ? (m.total / marchCap) * 100 : 0;
+
+          // Prevent misleading 100.0% when march is actually short of capacity (e.g. 99.95%)
+          let utilDisplay = rawUtil.toFixed(1);
+          if (isUnderCap && parseFloat(utilDisplay) >= 100.0) {
+            utilDisplay = '99.9';
+          }
+
+          const sliderRatios = computeIntegerSliderPercentages(m.infantry, m.cavalry, m.archers);
+          const mTier = lastTierPlan && lastTierPlan.marchTiers ? lastTierPlan.marchTiers[renderIdx] : null;
+
+          const statusBadgeHtml = isUnderCap
+            ? `<span class="march-deficit-badge" title="Eksik Asker Sayısı">-${formatNumber(deficit)} (${utilDisplay}%)</span>`
+            : `<span class="march-full-badge">✓ 100%</span>`;
 
           card.innerHTML = `
             <div class="march-card-header">
@@ -2666,11 +4004,14 @@
                 <input 
                   type="text" 
                   class="hero-name-input" 
+                  list="kingshotHeroSuggestions"
                   value="${escapeHtml(heroName)}" 
                   data-march-index="${idx}"
                   title="Click to rename hero label"
                   aria-label="${i18n[currentLang].marchBadge} ${m.number}"
                 />
+                ${heroTipHtml}
+                ${statusBadgeHtml}
               </div>
               <div class="march-card-actions">
                 <span style="font-size: 0.76rem; font-weight: 700; color: #10b981;">
@@ -2692,22 +4033,25 @@
                 <span class="troop-cell-label infantry">
                   <span class="troop-tag infantry"></span> ${i18n[currentLang].infantry}
                 </span>
-                <span class="troop-cell-val">${formatNumber(m.infantry)}</span>
+                <span class="troop-cell-val clickable-val" data-copy-val="${m.infantry}" title="Tıkla kopyala: ${formatNumber(m.infantry)}">${formatNumber(m.infantry)}</span>
                 <span class="troop-cell-pct">${infPct.toFixed(1)}%</span>
+                ${formatTierLine(mTier, 'infantry')}
               </div>
               <div class="march-troop-cell">
                 <span class="troop-cell-label cavalry">
                   <span class="troop-tag cavalry"></span> ${i18n[currentLang].cavalry}
                 </span>
-                <span class="troop-cell-val">${formatNumber(m.cavalry)}</span>
+                <span class="troop-cell-val clickable-val" data-copy-val="${m.cavalry}" title="Tıkla kopyala: ${formatNumber(m.cavalry)}">${formatNumber(m.cavalry)}</span>
                 <span class="troop-cell-pct">${cavPct.toFixed(1)}%</span>
+                ${formatTierLine(mTier, 'cavalry')}
               </div>
               <div class="march-troop-cell">
                 <span class="troop-cell-label archers">
                   <span class="troop-tag archers"></span> ${i18n[currentLang].archers}
                 </span>
-                <span class="troop-cell-val" style="color: #34d399;">${formatNumber(m.archers)}</span>
+                <span class="troop-cell-val clickable-val" data-copy-val="${m.archers}" style="color: #34d399;" title="Tıkla kopyala: ${formatNumber(m.archers)}">${formatNumber(m.archers)}</span>
                 <span class="troop-cell-pct">${arcPct.toFixed(1)}%</span>
+                ${formatTierLine(mTier, 'archers')}
               </div>
             </div>
 
@@ -2715,7 +4059,7 @@
             <div class="march-bar-row">
               <div class="march-bar-header">
                 <span>${i18n[currentLang].totalSize}</span>
-                <span class="march-bar-total">${formatNumber(m.total)} / ${formatNumber(marchCap)} (${marchUtil.toFixed(1)}%)</span>
+                <span class="march-bar-total">${formatNumber(m.total)} / ${formatNumber(marchCap)} (${utilDisplay}%)</span>
               </div>
               <div class="stacked-progress" title="Infantry: ${infPct.toFixed(1)}%, Cavalry: ${cavPct.toFixed(1)}%, Archers: ${arcPct.toFixed(1)}%">
                 <div class="stacked-seg infantry" style="width: ${infPct}%;"></div>
@@ -2723,14 +4067,28 @@
                 <div class="stacked-seg archers" style="width: ${arcPct}%;"></div>
               </div>
             </div>
+
+            <!-- In-Game Slider Helper (Integer % sum = 100%) -->
+            <div class="march-slider-helper" title="${escapeHtml(i18n[currentLang].sliderRatiosHelp)}">
+              <span class="slider-helper-label">${escapeHtml(i18n[currentLang].sliderRatiosLabel)}:</span>
+              <div class="slider-ratio-pills">
+                <span class="slider-ratio-pill inf" title="${escapeHtml(i18n[currentLang].infantry)}">P: %${sliderRatios.inf}</span>
+                <span class="slider-ratio-pill cav" title="${escapeHtml(i18n[currentLang].cavalry)}">S: %${sliderRatios.cav}</span>
+                <span class="slider-ratio-pill arc" title="${escapeHtml(i18n[currentLang].archers)}">O: %${sliderRatios.arc}</span>
+              </div>
+            </div>
           `;
+
+          bindQuickCopyValues(card);
 
           // Hero name input handler
           const heroInput = card.querySelector('.hero-name-input');
           heroInput.addEventListener('change', () => {
             heroLabels[idx] = heroInput.value.trim() || `Hero ${idx + 1}`;
             renderCustomCapacitiesUI();
+            renderActiveMarchesUI();
             saveCurrentState();
+            renderMarches(lastResult);
           });
 
           // Copy March button handler
@@ -2741,6 +4099,9 @@
 
           els.marchCardsContainer.appendChild(card);
         });
+
+        buildStepperQueue(result);
+        renderCompactTable(result);
       }
 
       function escapeHtml(str) {
@@ -2764,24 +4125,42 @@
           `${i18n[currentLang].total}: ${formatNumber(march.total)}`
         ].join('\n');
 
-        navigator.clipboard.writeText(text).then(() => {
-          showToast(`${i18n[currentLang].marchCopiedToast} (${i18n[currentLang].marchBadge} ${march.number})`);
-        }).catch(() => {
-          fallbackCopyText(text);
-          showToast(`${i18n[currentLang].marchCopiedToast} (${i18n[currentLang].marchBadge} ${march.number})`);
-        });
+        copyToClipboard(text, `${i18n[currentLang].marchCopiedToast} (${i18n[currentLang].marchBadge} ${march.number})`);
       }
 
       function copyAllMarches(result) {
+        const isLeader = els.chkEnableRallyLeader && els.chkEnableRallyLeader.checked;
+        const lInf = isLeader ? (parseNumber(els.inputLeaderInfantry.value) || 0) : 0;
+        const lCav = isLeader ? (parseNumber(els.inputLeaderCavalry.value) || 0) : 0;
+        const lArc = isLeader ? (parseNumber(els.inputLeaderArchers.value) || 0) : 0;
+        const lTotal = lInf + lCav + lArc;
+
+        const totalDeployedAll = result.totalDeployed + (isLeader ? lTotal : 0);
+        const totalCapacityAll = result.totalCapacity + (isLeader ? lTotal : 0);
+        const totalDeployedArchersAll = result.marches.reduce((s, m) => s + m.archers, 0) + (isLeader ? lArc : 0);
+
         const lines = [
           `=== Bear Hunt Marches ===`,
           `Mode: ${result.mode}`,
-          `Deployed: ${formatNumber(result.totalDeployed)} / ${formatNumber(result.totalCapacity)}`,
-          `Archers Deployed: ${formatNumber(result.totalDeployed - result.reserve.infantry - result.reserve.cavalry - result.reserve.archers + result.reserve.archers)}`,
+          `Deployed: ${formatNumber(totalDeployedAll)} / ${formatNumber(totalCapacityAll)}`,
+          `Archers Deployed: ${formatNumber(totalDeployedArchersAll)}`,
           ``
         ];
 
-        result.marches.forEach((m, idx) => {
+        if (isLeader) {
+          const lSlider = computeIntegerSliderPercentages(lInf, lCav, lArc);
+          lines.push(`=== Rally Leader March ===`);
+          lines.push(`🎯 ${i18n[currentLang].rallyLeaderTitle}`);
+          lines.push(`Infantry: ${formatNumber(lInf)} (%${lSlider.inf})`);
+          lines.push(`Cavalry: ${formatNumber(lCav)} (%${lSlider.cav})`);
+          lines.push(`Archers: ${formatNumber(lArc)} (%${lSlider.arc})`);
+          lines.push(`Total: ${formatNumber(lTotal)}`);
+          lines.push(``);
+          lines.push(`=== Joiner Marches (${result.marches.length}) ===`);
+        }
+
+        result.marches.forEach((m) => {
+          const idx = m.origIndex !== undefined ? m.origIndex : (m.number - 1);
           const hero = heroLabels[idx] || (idx < defaultHeroes.length ? defaultHeroes[idx] : `Hero ${idx + 1}`);
           lines.push(`March ${m.number} — ${hero}`);
           lines.push(`Infantry: ${formatNumber(m.infantry)}`);
@@ -2791,13 +4170,78 @@
           lines.push(``);
         });
 
-        const text = lines.join('\n');
-        navigator.clipboard.writeText(text).then(() => {
-          showToast(i18n[currentLang].copiedToast);
-        }).catch(() => {
-          fallbackCopyText(text);
-          showToast(i18n[currentLang].copiedToast);
+        copyToClipboard(lines.join('\n'), i18n[currentLang].copiedToast);
+      }
+
+      function copyDiscordFormat(result) {
+        const C = result.totalCapacity / result.marches.length;
+        const isLeader = els.chkEnableRallyLeader && els.chkEnableRallyLeader.checked;
+        const lInf = isLeader ? (parseNumber(els.inputLeaderInfantry.value) || 0) : 0;
+        const lCav = isLeader ? (parseNumber(els.inputLeaderCavalry.value) || 0) : 0;
+        const lArc = isLeader ? (parseNumber(els.inputLeaderArchers.value) || 0) : 0;
+        const lTotal = lInf + lCav + lArc;
+
+        const totalDeployedArchers = result.marches.reduce((s, m) => s + m.archers, 0);
+        const totalDeployedArchersAll = totalDeployedArchers + (isLeader ? lArc : 0);
+        const totalDeployedAll = result.totalDeployed + (isLeader ? lTotal : 0);
+        const totalCapacityAll = result.totalCapacity + (isLeader ? lTotal : 0);
+        const arcCapShare = totalCapacityAll > 0 ? ((totalDeployedArchersAll / totalCapacityAll) * 100).toFixed(1) : '0.0';
+        const isTr = currentLang === 'tr';
+
+        const stratLabel = (result.nonArcherStrategy === 'CAVALRY_PRIORITY')
+          ? (isTr ? ' + S4 Süvari Öncelikli' : ' + S4 Cavalry Priority')
+          : '';
+
+        const lines = [
+          isTr ? `🏹 **AYI AVI BİRLİK DAĞILIMI (BEAR HUNT)** 🏹` : `🏹 **BEAR HUNT MARCH FORMATIONS** 🏹`,
+          `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+          isTr 
+            ? `📊 **Strateji Modu:** ${result.mode === 'ARCHER_PRIORITY' ? 'Okçu Öncelikli' : 'Dengeli Dağıtım'}${stratLabel}`
+            : `📊 **Strategy Mode:** ${result.mode === 'ARCHER_PRIORITY' ? 'Archer Priority' : 'Balanced'}${stratLabel}`,
+          isTr 
+            ? `🎯 **Konuşlandırılan:** ${formatNumber(totalDeployedAll)} / ${formatNumber(totalCapacityAll)} (%${((totalDeployedAll / totalCapacityAll) * 100).toFixed(1)})`
+            : `🎯 **Deployed:** ${formatNumber(totalDeployedAll)} / ${formatNumber(totalCapacityAll)} (%${((totalDeployedAll / totalCapacityAll) * 100).toFixed(1)})`,
+          isTr 
+            ? `🏹 **Toplam Okçu:** ${formatNumber(totalDeployedArchersAll)} (Kapasite Payı: %${arcCapShare})`
+            : `🏹 **Total Archers:** ${formatNumber(totalDeployedArchersAll)} (Capacity Share: %${arcCapShare})`,
+          result.reserve.total > 0 
+            ? (isTr 
+                ? `🛡️ **Yedekte Kalan:** ${formatNumber(result.reserve.total)} (Piyade: ${formatNumber(result.reserve.infantry)}, Süvari: ${formatNumber(result.reserve.cavalry)}, Okçu: ${formatNumber(result.reserve.archers)})`
+                : `🛡️ **In Reserve:** ${formatNumber(result.reserve.total)} (Inf: ${formatNumber(result.reserve.infantry)}, Cav: ${formatNumber(result.reserve.cavalry)}, Arc: ${formatNumber(result.reserve.archers)})`)
+            : (isTr ? `🛡️ **Yedek:** 0 (Tüm askerler konuşlandırıldı)` : `🛡️ **Reserve:** 0 (All troops deployed)`),
+          ``
+        ];
+
+        if (isLeader) {
+          const lSlider = computeIntegerSliderPercentages(lInf, lCav, lArc);
+          const lArcPct = lTotal > 0 ? ((lArc / lTotal) * 100).toFixed(1) : '0.0';
+          lines.push(isTr ? `🎯 **AYI AÇILIŞ RALLİSİ (LİDER YÜRÜYÜŞÜ):**` : `🎯 **BEAR RALLY STARTER (LEADER MARCH):**`);
+          lines.push(`  ↳ 🎚️ **Slider:** \`%${lSlider.inf} P\` | \`%${lSlider.cav} S\` | \`%${lSlider.arc} O\` (%${lArcPct} Okçu)`);
+          lines.push(`  ↳ 👥 **Asker:** Piyade: \`${formatNumber(lInf)}\` | Süvari: \`${formatNumber(lCav)}\` | Okçu: \`${formatNumber(lArc)}\` (Toplam: \`${formatNumber(lTotal)}\`)`);
+          lines.push(``);
+          lines.push(isTr ? `📋 **KATILINAN YÜRÜYÜŞLER (${result.marches.length} Adet):**` : `📋 **JOINER MARCHES (${result.marches.length} Total):**`);
+        } else {
+          lines.push(isTr ? `📋 **Yürüyüş Düzenleri & Oyun İçi Slider Oranları:**` : `📋 **March Formations & In-Game Slider Ratios:**`);
+        }
+
+        result.marches.forEach((m) => {
+          const idx = m.origIndex !== undefined ? m.origIndex : (m.number - 1);
+          const hero = heroLabels[idx] || (idx < defaultHeroes.length ? defaultHeroes[idx] : `Hero ${idx + 1}`);
+          const marchCap = m.capacity || C;
+          const slider = computeIntegerSliderPercentages(m.infantry, m.cavalry, m.archers);
+          const arcPct = m.total > 0 ? ((m.archers / m.total) * 100).toFixed(1) : '0.0';
+          const marchDeficit = Math.max(0, marchCap - m.total);
+          const badgeText = marchDeficit > 0 ? ` [-${formatNumber(marchDeficit)}]` : ` [✓100%]`;
+          
+          lines.push(`• **Y${m.number} [${hero}] (${formatNumber(m.total)} / ${formatNumber(marchCap)}${badgeText}):**`);
+          lines.push(`  ↳ 🎚️ **Slider:** \`%${slider.inf} P\` | \`%${slider.cav} S\` | \`%${slider.arc} O\` (%${arcPct} Okçu)`);
+          lines.push(`  ↳ 👥 **Asker:** Piyade: \`${formatNumber(m.infantry)}\` | Süvari: \`${formatNumber(m.cavalry)}\` | Okçu: \`${formatNumber(m.archers)}\``);
         });
+
+        lines.push(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
+        lines.push(isTr ? `⚙️ *Bear Hunt March Optimizer ile oluşturuldu.*` : `⚙️ *Generated by Bear Hunt March Optimizer.*`);
+
+        copyToClipboard(lines.join('\n'), i18n[currentLang].discordCopiedToast || 'Discord / Klan formatında kopyalandı!');
       }
 
       function fallbackCopyText(text) {
@@ -2816,6 +4260,81 @@
       // -------------------------------------------------------------
       let lastResult = null;
 
+      function getSelectedStrategyConfig() {
+        const nonArcherStrategy = (els.radStrategyCavPriority && els.radStrategyCavPriority.checked)
+          ? 'CAVALRY_PRIORITY'
+          : 'BALANCED';
+        let minInfantryMode = 'NONE';
+        if (els.radMinInfOne && els.radMinInfOne.checked) minInfantryMode = 'ONE_PER_MARCH';
+        else if (els.radMinInfTotalPct && els.radMinInfTotalPct.checked) minInfantryMode = 'TOTAL_PERCENT';
+
+        let rawPct = els.inputMinInfPct ? parseFloat(els.inputMinInfPct.value) : 2;
+        if (isNaN(rawPct)) rawPct = 0;
+        const minInfantryPct = Math.max(0, Math.min(50, rawPct));
+        const maxArcherPct = (els.chkCapArchers90 && els.chkCapArchers90.checked) ? 90 : 100;
+
+        return { nonArcherStrategy, minInfantryMode, minInfantryPct, maxArcherPct };
+      }
+
+      function applyStrategyConfigToUI(cfg = {}) {
+        const strat = cfg.nonArcherStrategy === 'CAVALRY_PRIORITY' ? 'CAVALRY_PRIORITY' : 'BALANCED';
+        if (strat === 'CAVALRY_PRIORITY') {
+          if (els.radStrategyCavPriority) els.radStrategyCavPriority.checked = true;
+          if (els.minInfantryConfig) els.minInfantryConfig.style.display = 'block';
+          document.getElementById('cardStrategyCavPriority')?.classList.add('active');
+          document.getElementById('cardStrategyBalanced')?.classList.remove('active');
+        } else {
+          if (els.radStrategyBalanced) els.radStrategyBalanced.checked = true;
+          if (els.minInfantryConfig) els.minInfantryConfig.style.display = 'none';
+          document.getElementById('cardStrategyBalanced')?.classList.add('active');
+          document.getElementById('cardStrategyCavPriority')?.classList.remove('active');
+        }
+
+        const mode = cfg.minInfantryMode || 'TOTAL_PERCENT';
+        if (mode === 'ONE_PER_MARCH' && els.radMinInfOne) {
+          els.radMinInfOne.checked = true;
+        } else if (mode === 'NONE' && els.radMinInfNone) {
+          els.radMinInfNone.checked = true;
+        } else if (els.radMinInfTotalPct) {
+          els.radMinInfTotalPct.checked = true;
+        }
+
+        if (cfg.minInfantryPct !== undefined && els.inputMinInfPct) {
+          els.inputMinInfPct.value = cfg.minInfantryPct;
+        }
+        if (els.chkCapArchers90) {
+          els.chkCapArchers90.checked = (cfg.maxArcherPct !== undefined && Number(cfg.maxArcherPct) < 100);
+        }
+      }
+
+      function formatStrategySuffix(cfg) {
+        if (cfg.nonArcherStrategy !== 'CAVALRY_PRIORITY') return '';
+        const isTr = currentLang === 'tr';
+        if (cfg.minInfantryMode === 'NONE') {
+          return isTr ? ' • S4 Süvari Öncelikli (%0 Piyade)' : ' • S4 Cavalry Priority (0% Inf)';
+        }
+        if (cfg.minInfantryMode === 'ONE_PER_MARCH') {
+          return isTr ? ' • S4 Süvari Öncelikli (Yürüyüş Başı 1 Piyade)' : ' • S4 Cavalry Priority (1 Inf/March)';
+        }
+        const pctStr = Number(cfg.minInfantryPct || 0);
+        const capTag = cfg.maxArcherPct < 100 ? (isTr ? ` / Max %${cfg.maxArcherPct} Okçu` : ` / ${cfg.maxArcherPct}% Arc Cap`) : '';
+        return isTr
+          ? ` • S4 Süvari Öncelikli (Min %${pctStr} Piyade${capTag})`
+          : ` • S4 Cavalry Priority (Min ${pctStr}% Inf${capTag})`;
+      }
+
+      function renderAllianceCapUI() {
+        if (!els.allianceCapPanel) return;
+        const on = els.chkUseAllianceCap && els.chkUseAllianceCap.checked;
+        els.allianceCapPanel.style.display = on ? 'flex' : 'none';
+      }
+
+      function renderTiersUI() {
+        if (!els.tiersPanel) return;
+        const on = els.chkEnableTiers && els.chkEnableTiers.checked;
+        els.tiersPanel.style.display = on ? 'block' : 'none';
+      }
+
       function triggerCalculation() {
         const inf = parseNumber(els.inputInfantry.value);
         const cav = parseNumber(els.inputCavalry.value);
@@ -2824,46 +4343,116 @@
         const maxTroops = parseNumber(els.inputMaxTroops.value) || 80000;
         const threshold = parseFloat(els.inputThreshold.value) || (100 / 3);
 
-        let customCaps = null;
-        if (els.chkUseCustomCapacities && els.chkUseCustomCapacities.checked) {
-          const defaultCap = maxTroops;
-          customCaps = [];
-          for (let i = 0; i < marchCount; i++) {
-            customCaps.push(customCapacities[i] !== undefined ? customCapacities[i] : defaultCap);
+        const isLeader = els.chkEnableRallyLeader && els.chkEnableRallyLeader.checked;
+        let lInf = 0, lCav = 0, lArc = 0, lTotal = 0;
+        let effInf = inf, effCav = cav, effArc = arc;
+
+        if (isLeader) {
+          let lCap = parseNumber(els.inputLeaderCapacity.value) || 0;
+          lInf = parseNumber(els.inputLeaderInfantry.value) || 0;
+          lCav = parseNumber(els.inputLeaderCavalry.value) || 0;
+          lArc = parseNumber(els.inputLeaderArchers.value) || 0;
+          let lTroopSum = lInf + lCav + lArc;
+
+          // Auto-sync if capacity was changed or state was desynced
+          if (lCap > 0 && lTroopSum !== lCap) {
+            lInf = Math.round(lCap * activeLeaderRatio.inf);
+            lCav = Math.round(lCap * activeLeaderRatio.cav);
+            lArc = Math.max(0, lCap - (lInf + lCav));
+            lTroopSum = lInf + lCav + lArc;
+            if (els.inputLeaderInfantry) els.inputLeaderInfantry.value = formatNumber(lInf);
+            if (els.inputLeaderCavalry) els.inputLeaderCavalry.value = formatNumber(lCav);
+            if (els.inputLeaderArchers) els.inputLeaderArchers.value = formatNumber(lArc);
+          } else if (lCap === 0 && lTroopSum > 0) {
+            lCap = lTroopSum;
+            if (els.inputLeaderCapacity) els.inputLeaderCapacity.value = formatNumber(lCap);
           }
+
+          lTotal = lTroopSum;
+
+          effInf = Math.max(0, inf - lInf);
+          effCav = Math.max(0, cav - lCav);
+          effArc = Math.max(0, arc - lArc);
         }
 
-        const nonArcherStrat = els.radStrategyCavPriority && els.radStrategyCavPriority.checked ? 'CAVALRY_PRIORITY' : 'BALANCED';
-        let minInfModeVal = 'NONE';
-        if (els.radMinInfOne && els.radMinInfOne.checked) minInfModeVal = 'ONE_PER_MARCH';
-        else if (els.radMinInfPercent && els.radMinInfPercent.checked) minInfModeVal = 'PERCENT';
-        const minInfPctVal = els.inputMinInfPct ? parseNumber(els.inputMinInfPct.value) : 0;
+        updateLeaderLiveRatio();
+
+        // Determine active march indices & capacities (preserving original march slot numbers/heroes)
+        const useCustom = Boolean(els.chkUseCustomCapacities && els.chkUseCustomCapacities.checked);
+        const activeIndices = [];
+        const activeCaps = [];
+        for (let i = 0; i < marchCount; i++) {
+          if (activeMarchFlags[i] !== false) {
+            activeIndices.push(i);
+            activeCaps.push(useCustom && customCapacities[i] !== undefined ? customCapacities[i] : maxTroops);
+          }
+        }
+        if (activeIndices.length === 0) {
+          activeMarchFlags[0] = true;
+          activeIndices.push(0);
+          activeCaps.push(useCustom && customCapacities[0] !== undefined ? customCapacities[0] : maxTroops);
+        }
+
+        const allianceCap = (els.chkUseAllianceCap && els.chkUseAllianceCap.checked)
+          ? (parseNumber(els.inputAllianceCap?.value) || null)
+          : null;
+
+        const stratCfg = getSelectedStrategyConfig();
 
         const result = optimizeMarches({
-          infantry: inf,
-          cavalry: cav,
-          archers: arc,
-          marchCount: marchCount,
+          infantry: effInf,
+          cavalry: effCav,
+          archers: effArc,
+          marchCount: activeCaps.length,
           maxTroopsPerMarch: maxTroops,
-          customCapacities: customCaps,
+          customCapacities: activeCaps,
           archerThreshold: threshold,
-          nonArcherStrategy: nonArcherStrat,
-          minInfantryMode: minInfModeVal,
-          minInfantryPct: minInfPctVal
+          nonArcherStrategy: stratCfg.nonArcherStrategy,
+          minInfantryMode: stratCfg.minInfantryMode,
+          minInfantryPct: stratCfg.minInfantryPct,
+          maxArcherPct: stratCfg.maxArcherPct,
+          allianceJoinerCap: allianceCap
         });
+
+        // Map active marches back to their original slot numbers & hero indices
+        result.marches.forEach((m, k) => {
+          m.origIndex = activeIndices[k];
+          m.number = activeIndices[k] + 1;
+        });
+
+        // Optional High-Tier (T10/T11) allocation
+        if (els.chkEnableTiers && els.chkEnableTiers.checked) {
+          const highTierPool = {
+            infantry: parseNumber(els.inputTierInf?.value) || 0,
+            cavalry: parseNumber(els.inputTierCav?.value) || 0,
+            archers: parseNumber(els.inputTierArc?.value) || 0
+          };
+          lastTierPlan = assignTiersToMarches({
+            marches: result.marches,
+            leaderMarch: isLeader ? { infantry: lInf, cavalry: lCav, archers: lArc } : null,
+            highTierPool
+          });
+        } else {
+          lastTierPlan = null;
+        }
 
         lastResult = result;
 
-        const stratSuffix = (nonArcherStrat === 'CAVALRY_PRIORITY' && result.reserve.total > 0)
-          ? (currentLang === 'tr' ? ' • Süvari Öncelikli (Piyadeler Yedekte)' : ' • Cavalry Priority (Infantry Reserved)')
-          : '';
+        // Update remaining archer info inside Rally Leader notice if leader enabled
+        if (isLeader && els.txtRallyLeaderRemaining && els.txtRallyLeaderRemaining.innerHTML) {
+          const avgArcShare = result.totalCapacity > 0 ? ((Math.min(effArc, result.totalCapacity) / result.totalCapacity) * 100).toFixed(1) : '0.0';
+          els.txtRallyLeaderRemaining.innerHTML += ` <span style="color:#34d399;">(• ${activeIndices.length}Y Ort. %${avgArcShare} Okçu)</span>`;
+        }
+
+        const stratSuffix = formatStrategySuffix(stratCfg);
+        const capTag = allianceCap ? (currentLang === 'tr' ? ` • İttifak Tavanı: ${formatNumber(allianceCap)}` : ` • Alliance Cap: ${formatNumber(allianceCap)}`) : '';
 
         // Update Strategy Mode Banner
         if (result.mode === 'ARCHER_PRIORITY') {
           els.modeBanner.className = 'mode-banner archer-priority';
           els.modeBadge.textContent = i18n[currentLang].priorityMode;
           els.modeTitle.textContent = i18n[currentLang].priorityMode;
-          els.modeDesc.textContent = i18n[currentLang].priorityDesc + stratSuffix;
+          els.modeDesc.textContent = i18n[currentLang].priorityDesc + stratSuffix + capTag;
           els.modeIcon.innerHTML = `
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="10"></circle>
@@ -2874,7 +4463,7 @@
           els.modeBanner.className = 'mode-banner balanced';
           els.modeBadge.textContent = i18n[currentLang].balancedMode;
           els.modeTitle.textContent = i18n[currentLang].balancedMode;
-          els.modeDesc.textContent = i18n[currentLang].balancedDesc + stratSuffix;
+          els.modeDesc.textContent = i18n[currentLang].balancedDesc + stratSuffix + capTag;
           els.modeIcon.innerHTML = `
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
               <line x1="3" y1="12" x2="21" y2="12"></line>
@@ -2884,36 +4473,86 @@
           `;
         }
 
-        // Unavoidable Archer reserve notice
+        // Cavalry Advantage vs 50/50 Balanced + Zero-Infantry Penalty Warning
+        if (els.cavAdvantageBanner) {
+          const joinerCav = result.marches.reduce((s, m) => s + m.cavalry, 0);
+          const balancedRef = optimizeMarches({
+            infantry: effInf,
+            cavalry: effCav,
+            archers: effArc,
+            marchCount: activeCaps.length,
+            maxTroopsPerMarch: maxTroops,
+            customCapacities: activeCaps,
+            archerThreshold: threshold,
+            nonArcherStrategy: 'BALANCED',
+            maxArcherPct: stratCfg.maxArcherPct,
+            allianceJoinerCap: allianceCap
+          });
+          const balCav = balancedRef.marches.reduce((s, m) => s + m.cavalry, 0);
+          const extraCav = joinerCav - balCav;
+          const isTr = currentLang === 'tr';
+
+          if (stratCfg.nonArcherStrategy === 'CAVALRY_PRIORITY' && stratCfg.minInfantryMode === 'NONE' && effInf > 0 && result.marches.reduce((s, m) => s + m.infantry, 0) === 0) {
+            els.cavAdvantageBanner.style.display = 'inline-flex';
+            els.cavAdvantageBanner.style.borderColor = 'rgba(245, 158, 11, 0.45)';
+            els.cavAdvantageBanner.style.color = '#fde68a';
+            els.cavAdvantageBanner.textContent = isTr
+              ? `⚠️ %0 Piyade seçili! Kingshot √N formülünde ceza almamak için %1 veya %2 Piyade önerilir (+${formatNumber(Math.max(0, extraCav))} Süvari konuşlandırıldı).`
+              : `⚠️ 0% Infantry active! In Kingshot √N scaling, 1%–2% Infantry is recommended to avoid zero-infantry penalty.`;
+          } else if (stratCfg.nonArcherStrategy === 'CAVALRY_PRIORITY' && extraCav > 0) {
+            els.cavAdvantageBanner.style.display = 'inline-flex';
+            els.cavAdvantageBanner.style.borderColor = 'rgba(14, 165, 233, 0.35)';
+            els.cavAdvantageBanner.style.color = '#bae6fd';
+            els.cavAdvantageBanner.textContent = isTr
+              ? `🐎 Süvari Kazancı: 50/50 Dengeli moda göre +${formatNumber(extraCav)} daha fazla Süvari (zayıf Piyade yerine) savaşa girdi!`
+              : `🐎 Cavalry Gain: +${formatNumber(extraCav)} more Cavalry deployed (replacing low-damage Infantry) vs 50/50 Balanced!`;
+          } else {
+            els.cavAdvantageBanner.style.display = 'none';
+          }
+        }
+
+        // Unavoidable or intentional S4 ratio-capped Archer reserve notice
         if (result.metrics.isArcherReserveUnavoidable) {
           els.unavoidableAlert.style.display = 'flex';
           els.txtUnavoidableMsg.textContent = `${formatNumber(result.reserve.archers)} Archers are in reserve because all marches are at 100% capacity (${formatNumber(result.totalCapacity)} / ${formatNumber(result.totalCapacity)}).`;
+        } else if (result.metrics.isArcherCappedByRatio) {
+          els.unavoidableAlert.style.display = 'flex';
+          els.txtUnavoidableMsg.textContent = (i18n[currentLang].archerCappedAlert || '').replace('%s', formatNumber(result.reserve.archers));
         } else {
           els.unavoidableAlert.style.display = 'none';
         }
 
         // Top Stat Boxes
-        els.valTotalAvail.textContent = formatNumber(result.totalAvailable);
-        els.valTotalCap.textContent = formatNumber(result.totalCapacity);
-        els.valTotalDeployed.textContent = formatNumber(result.totalDeployed);
-        els.valTotalReserve.textContent = formatNumber(result.reserve.total);
+        const totalArmy = inf + cav + arc;
+        const totalCapacityAll = isLeader ? (result.totalCapacity + lTotal) : result.totalCapacity;
+        const totalDeployedAll = isLeader ? (result.totalDeployed + lTotal) : result.totalDeployed;
+        const totalReserveAll = result.reserve.total;
+
+        els.valTotalAvail.textContent = formatNumber(totalArmy);
+        els.valTotalCap.textContent = formatNumber(totalCapacityAll);
+        els.valTotalDeployed.textContent = formatNumber(totalDeployedAll);
+        els.valTotalReserve.textContent = formatNumber(totalReserveAll);
 
         // Troop Reserves Table
+        const depInf = isLeader ? (Math.min(inf, lInf) + (effInf - result.reserve.infantry)) : (inf - result.reserve.infantry);
+        const depCav = isLeader ? (Math.min(cav, lCav) + (effCav - result.reserve.cavalry)) : (cav - result.reserve.cavalry);
+        const depArc = isLeader ? (Math.min(arc, lArc) + (effArc - result.reserve.archers)) : (arc - result.reserve.archers);
+
         els.resInfAvail.textContent = formatNumber(inf);
-        els.resInfDep.textContent = formatNumber(inf - result.reserve.infantry);
+        els.resInfDep.textContent = formatNumber(depInf);
         setReserveBadge(els.resInfRes, result.reserve.infantry);
 
         els.resCavAvail.textContent = formatNumber(cav);
-        els.resCavDep.textContent = formatNumber(cav - result.reserve.cavalry);
+        els.resCavDep.textContent = formatNumber(depCav);
         setReserveBadge(els.resCavRes, result.reserve.cavalry);
 
         els.resArcAvail.textContent = formatNumber(arc);
-        els.resArcDep.textContent = formatNumber(arc - result.reserve.archers);
+        els.resArcDep.textContent = formatNumber(depArc);
         setReserveBadge(els.resArcRes, result.reserve.archers);
 
-        els.resTotalAvail.textContent = formatNumber(result.totalAvailable);
-        els.resTotalDep.textContent = formatNumber(result.totalDeployed);
-        setReserveBadge(els.resTotalRes, result.reserve.total);
+        els.resTotalAvail.textContent = formatNumber(totalArmy);
+        els.resTotalDep.textContent = formatNumber(totalDeployedAll);
+        setReserveBadge(els.resTotalRes, totalReserveAll);
 
         // Archer Status Card
         els.valArcCapShare.textContent = formatPercent(result.metrics.archerCapacityShare);
@@ -2926,9 +4565,26 @@
         els.trackFill.style.width = `${capShareClamped}%`;
         els.txtArcherRoadmapPct.textContent = `${capShareClamped.toFixed(1)}% of total capacity`;
 
-        // Position threshold marker
+        // Position threshold & target markers dynamically (80% 10/10/80 for Balanced, 90% 2/8/90 or 1/9/90 for S4 Cav Priority)
         const threshPercent = result.metrics.thresholdPct;
         els.markerThreshold.style.left = `${Math.min(100, Math.max(0, threshPercent))}%`;
+
+        const isS4Target90 = (stratCfg.nonArcherStrategy === 'CAVALRY_PRIORITY' && stratCfg.minInfantryMode === 'TOTAL_PERCENT');
+        if (els.markerTarget) {
+          els.markerTarget.style.left = isS4Target90 ? '90%' : '80%';
+        }
+        if (els.txtMarkerTarget) {
+          if (isS4Target90) {
+            const pInf = Number(stratCfg.minInfantryPct || 0);
+            const pCav = Math.max(0, 10 - pInf);
+            els.txtMarkerTarget.textContent = `90% (${pInf}/${pCav}/90)`;
+          } else {
+            els.txtMarkerTarget.textContent = i18n[currentLang].markerTarget;
+          }
+        }
+        if (els.txtTarget80Title) {
+          els.txtTarget80Title.textContent = isS4Target90 ? i18n[currentLang].dist90Title : i18n[currentLang].dist80Title;
+        }
 
         // Distances
         if (result.metrics.distanceToThreshold === 0) {
@@ -2939,12 +4595,40 @@
           els.valDistanceThresh.style.color = '#cbd5e1';
         }
 
-        if (result.metrics.distanceTo80Percent === 0) {
-          els.valDistance80.textContent = i18n[currentLang].targetReached;
+        const distTarget = isS4Target90 ? result.metrics.distanceTo90Percent : result.metrics.distanceTo80Percent;
+        if (distTarget === 0) {
+          els.valDistance80.textContent = isS4Target90 ? i18n[currentLang].target90Reached : i18n[currentLang].targetReached;
           els.valDistance80.style.color = '#fbbf24';
         } else {
-          els.valDistance80.textContent = `${formatNumber(result.metrics.distanceTo80Percent)} ${i18n[currentLang].archersNeeded}`;
+          els.valDistance80.textContent = `${formatNumber(distTarget)} ${i18n[currentLang].archersNeeded}`;
           els.valDistance80.style.color = '#cbd5e1';
+        }
+
+        // Training / Prep Gap Advisor
+        if (els.trainingAdvisorBox) {
+          const isTr = currentLang === 'tr';
+          const targetPct = isS4Target90 ? 0.90 : 0.80;
+          const pInf = isS4Target90 ? Number(stratCfg.minInfantryPct || 0) : 10;
+          const pCav = isS4Target90 ? Math.max(0, 10 - pInf) : 10;
+          const ratioStr = isS4Target90 ? `${pInf}/${pCav}/90` : '10/10/80';
+          const reqArc = Math.round(result.totalCapacity * targetPct);
+          const reqCav = Math.round(result.totalCapacity * (pCav / 100));
+          const gapArc = Math.max(0, reqArc - effArc);
+          const gapCav = Math.max(0, reqCav - effCav);
+
+          els.trainingAdvisorBox.style.display = 'block';
+          if (gapArc === 0 && gapCav === 0) {
+            els.trainingAdvisorBox.innerHTML = isTr
+              ? `🎯 <strong>Birlik Hedefi (${ratioStr}):</strong> Aktif ${activeIndices.length} yürüyüşün tamamında <strong>${ratioStr}</strong> oranı için Okçu ve Süvari stoğun tam hazır!`
+              : `🎯 <strong>Training Goal (${ratioStr}):</strong> Your Archers & Cavalry already fully cover <strong>${ratioStr}</strong> across all ${activeIndices.length} active marches!`;
+          } else {
+            const cavStatus = gapCav === 0
+              ? (isTr ? `Süvari stoğun bu hedefi fazlasıyla karşılıyor.` : `Cavalry stock already covers this target.`)
+              : (isTr ? `Ayrıca ${formatNumber(gapCav)} Süvari eksik.` : `Also need ${formatNumber(gapCav)} more Cavalry.`);
+            els.trainingAdvisorBox.innerHTML = isTr
+              ? `🎯 <strong>Ayı Avı Eğitim Tavsiyesi (${ratioStr}):</strong> Aktif yürüyüşlerinde tam ${ratioStr} için <strong>${formatNumber(gapArc)}</strong> Okçu daha basman yeterli. ${cavStatus}`
+              : `🎯 <strong>Training Advisor (${ratioStr}):</strong> Train <strong>${formatNumber(gapArc)}</strong> more Archers to hit full ${ratioStr} across active marches. ${cavStatus}`;
+          }
         }
 
         // Render Individual Marches
@@ -2963,12 +4647,61 @@
         }
       }
 
-      function saveCurrentState() {
-        let minInfModeVal = 'NONE';
-        if (els.radMinInfOne && els.radMinInfOne.checked) minInfModeVal = 'ONE_PER_MARCH';
-        else if (els.radMinInfPercent && els.radMinInfPercent.checked) minInfModeVal = 'PERCENT';
+      function mergeWithDefaults(arr, defaults) {
+        const merged = defaults.map((def, i) => (Array.isArray(arr) && arr[i] !== undefined ? arr[i] : def));
+        if (Array.isArray(arr)) {
+          for (let i = defaults.length; i < arr.length; i++) {
+            merged[i] = arr[i];
+          }
+        }
+        return merged;
+      }
 
-        const state = {
+      function migrateMarch5ToMargot(labels, caps) {
+        let changed = false;
+        let m5WasNoHero = false;
+        if (Array.isArray(labels)) {
+          const m5 = String(labels[4] || '').trim().toLowerCase();
+          if (!m5 || m5 === 'no hero' || m5 === 'herosuz' || m5 === 'hero 5') {
+            labels[4] = 'Margot';
+            m5WasNoHero = true;
+            changed = true;
+          }
+        }
+        if (Array.isArray(caps)) {
+          if (caps[4] === 71800 || caps[4] === undefined || (m5WasNoHero && caps[4] === 80000)) {
+            caps[4] = 90000;
+            changed = true;
+          }
+        }
+        return changed;
+      }
+
+      function migrateCustomPresetsIfNeeded() {
+        const custom = loadCustomPresets();
+        let dirty = false;
+        Object.keys(custom).forEach((k) => {
+          const p = custom[k];
+          if (!p || typeof p !== 'object') return;
+          if (!p.uiVersion || p.uiVersion < 3) {
+            if (Array.isArray(p.heroLabels)) {
+              p.heroLabels = mergeWithDefaults(p.heroLabels, defaultHeroes);
+            }
+            if (Array.isArray(p.customCapacities)) {
+              p.customCapacities = mergeWithDefaults(p.customCapacities, defaultCustomCapacities);
+            }
+            migrateMarch5ToMargot(p.heroLabels, p.customCapacities);
+            p.uiVersion = 3;
+            dirty = true;
+          }
+        });
+        if (dirty) saveCustomPresets(custom);
+      }
+
+      function buildCurrentStateObject() {
+        const stratCfg = getSelectedStrategyConfig();
+        return {
+          uiVersion: 3,
           infantry: els.inputInfantry.value,
           cavalry: els.inputCavalry.value,
           archers: els.inputArchers.value,
@@ -2976,20 +4709,126 @@
           maxTroops: els.inputMaxTroops.value,
           threshold: els.inputThreshold.value,
           useCustomCapacities: els.chkUseCustomCapacities ? els.chkUseCustomCapacities.checked : false,
-          customCapacities: customCapacities,
-          heroLabels: heroLabels,
-          nonArcherStrategy: els.radStrategyCavPriority && els.radStrategyCavPriority.checked ? 'CAVALRY_PRIORITY' : 'BALANCED',
-          minInfantryMode: minInfModeVal,
-          minInfantryPct: els.inputMinInfPct ? parseNumber(els.inputMinInfPct.value) : 10,
+          customCapacities: [...customCapacities],
+          activeMarchFlags: [...activeMarchFlags],
+          useAllianceCap: els.chkUseAllianceCap ? els.chkUseAllianceCap.checked : false,
+          allianceCap: els.inputAllianceCap ? els.inputAllianceCap.value : '75,000',
+          enableTiers: els.chkEnableTiers ? els.chkEnableTiers.checked : false,
+          tierInf: els.inputTierInf ? els.inputTierInf.value : '0',
+          tierCav: els.inputTierCav ? els.inputTierCav.value : '0',
+          tierArc: els.inputTierArc ? els.inputTierArc.value : '0',
+          heroLabels: [...heroLabels],
+          enableRallyLeader: els.chkEnableRallyLeader ? els.chkEnableRallyLeader.checked : false,
+          leaderCapacity: els.inputLeaderCapacity ? els.inputLeaderCapacity.value : '131,520',
+          leaderInfantry: els.inputLeaderInfantry ? els.inputLeaderInfantry.value : '13,152',
+          leaderCavalry: els.inputLeaderCavalry ? els.inputLeaderCavalry.value : '13,152',
+          leaderArchers: els.inputLeaderArchers ? els.inputLeaderArchers.value : '105,216',
+          leaderRatioPreset: activeLeaderRatio.label,
+          leaderRatioInf: activeLeaderRatio.inf,
+          leaderRatioCav: activeLeaderRatio.cav,
+          nonArcherStrategy: stratCfg.nonArcherStrategy,
+          minInfantryMode: stratCfg.minInfantryMode,
+          minInfantryPct: stratCfg.minInfantryPct,
+          maxArcherPct: stratCfg.maxArcherPct,
           lang: currentLang
         };
-        persistState(state);
+      }
+
+      function applyStateObject(saved, isMigration = false) {
+        if (!saved) return;
+        if (saved.infantry !== undefined) els.inputInfantry.value = saved.infantry;
+        if (saved.cavalry !== undefined) els.inputCavalry.value = saved.cavalry;
+        if (saved.archers !== undefined) els.inputArchers.value = saved.archers;
+        if (saved.marchCount !== undefined) els.inputMarchCount.value = saved.marchCount;
+        if (saved.maxTroops !== undefined) els.inputMaxTroops.value = saved.maxTroops;
+        if (saved.threshold !== undefined) els.inputThreshold.value = saved.threshold;
+        if (Array.isArray(saved.heroLabels)) {
+          heroLabels = mergeWithDefaults(saved.heroLabels, defaultHeroes);
+        }
+        if (els.chkUseCustomCapacities && saved.useCustomCapacities !== undefined) {
+          els.chkUseCustomCapacities.checked = Boolean(saved.useCustomCapacities);
+        }
+        if (Array.isArray(saved.customCapacities)) {
+          customCapacities = mergeWithDefaults(saved.customCapacities, defaultCustomCapacities);
+        }
+        if (Array.isArray(saved.activeMarchFlags)) {
+          activeMarchFlags = [...saved.activeMarchFlags];
+        }
+        if (els.chkUseAllianceCap && saved.useAllianceCap !== undefined) {
+          els.chkUseAllianceCap.checked = Boolean(saved.useAllianceCap);
+        }
+        if (els.inputAllianceCap && saved.allianceCap !== undefined) {
+          els.inputAllianceCap.value = formatNumber(saved.allianceCap);
+        }
+        if (els.chkEnableTiers && saved.enableTiers !== undefined) {
+          els.chkEnableTiers.checked = Boolean(saved.enableTiers);
+        }
+        if (els.inputTierInf && saved.tierInf !== undefined) els.inputTierInf.value = formatNumber(saved.tierInf);
+        if (els.inputTierCav && saved.tierCav !== undefined) els.inputTierCav.value = formatNumber(saved.tierCav);
+        if (els.inputTierArc && saved.tierArc !== undefined) els.inputTierArc.value = formatNumber(saved.tierArc);
+
+        if (els.chkEnableRallyLeader && saved.enableRallyLeader !== undefined) {
+          els.chkEnableRallyLeader.checked = Boolean(saved.enableRallyLeader);
+        }
+        if (saved.leaderCapacity && els.inputLeaderCapacity) els.inputLeaderCapacity.value = formatNumber(saved.leaderCapacity);
+        if (saved.leaderInfantry && els.inputLeaderInfantry) els.inputLeaderInfantry.value = formatNumber(saved.leaderInfantry);
+        if (saved.leaderCavalry && els.inputLeaderCavalry) els.inputLeaderCavalry.value = formatNumber(saved.leaderCavalry);
+        if (saved.leaderArchers && els.inputLeaderArchers) els.inputLeaderArchers.value = formatNumber(saved.leaderArchers);
+
+        if (saved.leaderRatioPreset === '2/8/90') activeLeaderRatio = { inf: 0.02, cav: 0.08, label: '2/8/90' };
+        else if (saved.leaderRatioPreset === '1/9/90') activeLeaderRatio = { inf: 0.01, cav: 0.09, label: '1/9/90' };
+        else if (saved.leaderRatioInf !== undefined && saved.leaderRatioCav !== undefined) {
+          activeLeaderRatio = { inf: Number(saved.leaderRatioInf), cav: Number(saved.leaderRatioCav), label: saved.leaderRatioPreset || 'custom' };
+        } else {
+          activeLeaderRatio = { inf: 0.10, cav: 0.10, label: '10/10/80' };
+        }
+
+        if (isMigration && (!saved.uiVersion || saved.uiVersion < 2)) {
+          const upgradedMode = (saved.nonArcherStrategy === 'CAVALRY_PRIORITY' && (saved.minInfantryMode === 'ONE_PER_MARCH' || saved.minInfantryMode === 'NONE'))
+            ? saved.minInfantryMode
+            : 'TOTAL_PERCENT';
+          applyStrategyConfigToUI({
+            nonArcherStrategy: 'CAVALRY_PRIORITY',
+            minInfantryMode: upgradedMode,
+            minInfantryPct: upgradedMode === 'TOTAL_PERCENT' ? 2 : (saved.minInfantryPct ?? 2),
+            maxArcherPct: 100
+          });
+        } else {
+          applyStrategyConfigToUI({
+            nonArcherStrategy: saved.nonArcherStrategy || 'CAVALRY_PRIORITY',
+            minInfantryMode: saved.minInfantryMode || 'TOTAL_PERCENT',
+            minInfantryPct: saved.minInfantryPct !== undefined ? saved.minInfantryPct : 2,
+            maxArcherPct: saved.maxArcherPct !== undefined ? saved.maxArcherPct : 100
+          });
+        }
+        if (isMigration && (!saved.uiVersion || saved.uiVersion < 3)) {
+          migrateMarch5ToMargot(heroLabels, customCapacities);
+        }
+        if (saved.lang) currentLang = saved.lang;
+      }
+
+      function saveCurrentState() {
+        persistState(buildCurrentStateObject());
       }
 
       // -------------------------------------------------------------
       // 11. PRESET LOADER & CUSTOM PRESET STORAGE
       // -------------------------------------------------------------
       const defaultPresets = {
+        's4-joiner-6m': {
+          infantry: '200,000',
+          cavalry: '320,000',
+          archers: '280,000',
+          marchCount: 6,
+          maxTroops: '80,000',
+          threshold: 33.3333,
+          useCustomCapacities: true,
+          customCapacities: [80000, 80000, 80000, 80000, 90000, 71800],
+          nonArcherStrategy: 'CAVALRY_PRIORITY',
+          minInfantryMode: 'TOTAL_PERCENT',
+          minInfantryPct: 2,
+          maxArcherPct: 100
+        },
         'user-example': {
           infantry: '124,650',
           cavalry: '124,651',
@@ -2998,7 +4837,44 @@
           maxTroops: '80,000',
           threshold: 33.3333,
           useCustomCapacities: true,
-          customCapacities: [80000, 80000, 80000, 80000, 71800]
+          customCapacities: [80000, 80000, 80000, 80000, 90000],
+          nonArcherStrategy: 'CAVALRY_PRIORITY',
+          minInfantryMode: 'TOTAL_PERCENT',
+          minInfantryPct: 2,
+          maxArcherPct: 100
+        },
+        'user-example-6m': {
+          infantry: '155,000',
+          cavalry: '155,000',
+          archers: '155,000',
+          marchCount: 6,
+          maxTroops: '80,000',
+          threshold: 33.3333,
+          useCustomCapacities: true,
+          customCapacities: [80000, 80000, 80000, 80000, 90000, 71800],
+          nonArcherStrategy: 'CAVALRY_PRIORITY',
+          minInfantryMode: 'TOTAL_PERCENT',
+          minInfantryPct: 2,
+          maxArcherPct: 100
+        },
+        'rally-leader-6m': {
+          infantry: '170,000',
+          cavalry: '260,000',
+          archers: '270,000',
+          marchCount: 6,
+          maxTroops: '80,000',
+          threshold: 33.3333,
+          useCustomCapacities: true,
+          customCapacities: [80000, 80000, 80000, 80000, 90000, 71800],
+          enableRallyLeader: true,
+          leaderCapacity: '131,520',
+          leaderInfantry: '13,152',
+          leaderCavalry: '13,152',
+          leaderArchers: '105,216',
+          nonArcherStrategy: 'CAVALRY_PRIORITY',
+          minInfantryMode: 'TOTAL_PERCENT',
+          minInfantryPct: 2,
+          maxArcherPct: 100
         },
         '80k-5m': {
           infantry: '150,000',
@@ -3070,29 +4946,12 @@
           els.inputThreshold.value = p.threshold;
         }
 
-        if (p.nonArcherStrategy === 'CAVALRY_PRIORITY') {
-          if (els.radStrategyCavPriority) els.radStrategyCavPriority.checked = true;
-          if (els.minInfantryConfig) els.minInfantryConfig.style.display = 'block';
-          document.getElementById('cardStrategyCavPriority')?.classList.add('active');
-          document.getElementById('cardStrategyBalanced')?.classList.remove('active');
-        } else {
-          if (els.radStrategyBalanced) els.radStrategyBalanced.checked = true;
-          if (els.minInfantryConfig) els.minInfantryConfig.style.display = 'none';
-          document.getElementById('cardStrategyBalanced')?.classList.add('active');
-          document.getElementById('cardStrategyCavPriority')?.classList.remove('active');
-        }
-
-        if (p.minInfantryMode === 'ONE_PER_MARCH') {
-          if (els.radMinInfOne) els.radMinInfOne.checked = true;
-        } else if (p.minInfantryMode === 'PERCENT') {
-          if (els.radMinInfPercent) els.radMinInfPercent.checked = true;
-        } else {
-          if (els.radMinInfNone) els.radMinInfNone.checked = true;
-        }
-
-        if (p.minInfantryPct !== undefined && els.inputMinInfPct) {
-          els.inputMinInfPct.value = p.minInfantryPct;
-        }
+        applyStrategyConfigToUI({
+          nonArcherStrategy: p.nonArcherStrategy || 'BALANCED',
+          minInfantryMode: p.minInfantryMode || (p.nonArcherStrategy === 'CAVALRY_PRIORITY' ? 'NONE' : 'TOTAL_PERCENT'),
+          minInfantryPct: p.minInfantryPct !== undefined ? p.minInfantryPct : 2,
+          maxArcherPct: p.maxArcherPct !== undefined ? p.maxArcherPct : 100
+        });
 
         if (p.useCustomCapacities !== undefined && els.chkUseCustomCapacities) {
           els.chkUseCustomCapacities.checked = Boolean(p.useCustomCapacities);
@@ -3100,11 +4959,37 @@
           els.chkUseCustomCapacities.checked = false;
         }
 
-        if (Array.isArray(p.customCapacities)) {
-          customCapacities = [...p.customCapacities];
+        if (Array.isArray(p.heroLabels)) {
+          heroLabels = mergeWithDefaults(p.heroLabels, defaultHeroes);
         }
+        if (Array.isArray(p.customCapacities)) {
+          customCapacities = mergeWithDefaults(p.customCapacities, defaultCustomCapacities);
+        }
+        activeMarchFlags = Array.isArray(p.activeMarchFlags)
+          ? [...p.activeMarchFlags]
+          : [true, true, true, true, true, true, true, true, true, true, true, true];
+        if (els.chkUseAllianceCap) els.chkUseAllianceCap.checked = Boolean(p.useAllianceCap);
+        if (els.inputAllianceCap && p.allianceCap !== undefined) els.inputAllianceCap.value = formatNumber(p.allianceCap);
+        if (els.chkEnableTiers) els.chkEnableTiers.checked = Boolean(p.enableTiers);
+        if (els.inputTierInf && p.tierInf !== undefined) els.inputTierInf.value = formatNumber(p.tierInf);
+        if (els.inputTierCav && p.tierCav !== undefined) els.inputTierCav.value = formatNumber(p.tierCav);
+        if (els.inputTierArc && p.tierArc !== undefined) els.inputTierArc.value = formatNumber(p.tierArc);
 
         renderCustomCapacitiesUI();
+        renderActiveMarchesUI();
+        renderAllianceCapUI();
+        renderTiersUI();
+
+        if (p.enableRallyLeader !== undefined && els.chkEnableRallyLeader) {
+          els.chkEnableRallyLeader.checked = Boolean(p.enableRallyLeader);
+          if (p.leaderCapacity && els.inputLeaderCapacity) els.inputLeaderCapacity.value = formatNumber(p.leaderCapacity);
+          if (p.leaderInfantry && els.inputLeaderInfantry) els.inputLeaderInfantry.value = formatNumber(p.leaderInfantry);
+          if (p.leaderCavalry && els.inputLeaderCavalry) els.inputLeaderCavalry.value = formatNumber(p.leaderCavalry);
+          if (p.leaderArchers && els.inputLeaderArchers) els.inputLeaderArchers.value = formatNumber(p.leaderArchers);
+        } else if (els.chkEnableRallyLeader) {
+          els.chkEnableRallyLeader.checked = false;
+        }
+        renderRallyLeaderUI();
 
         // Highlight preset pill
         document.querySelectorAll('.preset-pill').forEach(btn => {
@@ -3132,6 +5017,7 @@
         if (val > 1) {
           els.inputMarchCount.value = val - 1;
           renderCustomCapacitiesUI();
+          renderActiveMarchesUI();
           triggerCalculation();
         }
       });
@@ -3141,6 +5027,7 @@
         if (val < 10) {
           els.inputMarchCount.value = val + 1;
           renderCustomCapacitiesUI();
+          renderActiveMarchesUI();
           triggerCalculation();
         }
       });
@@ -3150,8 +5037,48 @@
         if (val < 1) els.inputMarchCount.value = 1;
         if (val > 12) els.inputMarchCount.value = 12;
         renderCustomCapacitiesUI();
+        renderActiveMarchesUI();
         triggerCalculation();
       });
+
+      // Active marches, Alliance Cap & Tiers events
+      if (els.btnEnableAllMarches) {
+        els.btnEnableAllMarches.addEventListener('click', () => {
+          activeMarchFlags = activeMarchFlags.map(() => true);
+          renderActiveMarchesUI();
+          saveCurrentState();
+          triggerCalculation();
+        });
+      }
+
+      if (els.chkUseAllianceCap) {
+        els.chkUseAllianceCap.addEventListener('change', () => {
+          renderAllianceCapUI();
+          saveCurrentState();
+          triggerCalculation();
+        });
+      }
+
+      if (els.inputAllianceCap) setupFormattedInput(els.inputAllianceCap);
+
+      document.querySelectorAll('.quick-alliance-cap').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (els.chkUseAllianceCap) els.chkUseAllianceCap.checked = true;
+          if (els.inputAllianceCap) els.inputAllianceCap.value = formatNumber(Number(btn.getAttribute('data-cap')));
+          renderAllianceCapUI();
+          saveCurrentState();
+          triggerCalculation();
+        });
+      });
+
+      if (els.chkEnableTiers) {
+        els.chkEnableTiers.addEventListener('change', () => {
+          renderTiersUI();
+          saveCurrentState();
+          triggerCalculation();
+        });
+      }
+      [els.inputTierInf, els.inputTierCav, els.inputTierArc].filter(Boolean).forEach(setupFormattedInput);
 
       // Custom capacities events
       if (els.chkUseCustomCapacities) {
@@ -3176,12 +5103,39 @@
         });
       }
 
+      // Rally Leader events
+      if (els.chkEnableRallyLeader) {
+        els.chkEnableRallyLeader.addEventListener('change', () => {
+          renderRallyLeaderUI();
+          saveCurrentState();
+          triggerCalculation();
+        });
+      }
+
+      if (els.btnLeaderAuto101080) {
+        els.btnLeaderAuto101080.addEventListener('click', () => applyLeaderRatio(0.10, 0.10, '10/10/80'));
+      }
+      if (els.btnLeaderAuto2890) {
+        els.btnLeaderAuto2890.addEventListener('click', () => applyLeaderRatio(0.02, 0.08, '2/8/90'));
+      }
+      if (els.btnLeaderAuto1990) {
+        els.btnLeaderAuto1990.addEventListener('click', () => applyLeaderRatio(0.01, 0.09, '1/9/90'));
+      }
+      if (els.btnApplyLeaderCustomPct) {
+        els.btnApplyLeaderCustomPct.addEventListener('click', () => {
+          let pInf = Math.max(0, Math.min(100, parseFloat(els.inputLeaderPctInf?.value) || 0));
+          let pCav = Math.max(0, Math.min(100 - pInf, parseFloat(els.inputLeaderPctCav?.value) || 0));
+          const pArc = Math.max(0, 100 - pInf - pCav);
+          applyLeaderRatio(pInf / 100, pCav / 100, `${pInf}/${pCav}/${pArc}`);
+        });
+      }
+
       // Calculate & Reset
       els.btnCalculate.addEventListener('click', triggerCalculation);
 
       els.btnReset.addEventListener('click', () => {
-        applyPreset('user-example');
-        showToast('Reset to default example');
+        applyPreset('s4-joiner-6m');
+        showToast(currentLang === 'en' ? 'Reset to S4 Cavalry Priority setup' : 'S4 Süvari Öncelikli düzene sıfırlandı');
       });
 
       // Advanced Settings toggle
@@ -3194,39 +5148,44 @@
       els.inputThreshold.addEventListener('input', triggerCalculation);
 
       // Non-Archer Strategy radio selection events
-      if (els.radStrategyBalanced) {
-        els.radStrategyBalanced.addEventListener('change', () => {
-          if (els.minInfantryConfig) els.minInfantryConfig.style.display = 'none';
-          document.getElementById('cardStrategyBalanced')?.classList.add('active');
-          document.getElementById('cardStrategyCavPriority')?.classList.remove('active');
-          saveCurrentState();
-          triggerCalculation();
-        });
-      }
-
-      if (els.radStrategyCavPriority) {
-        els.radStrategyCavPriority.addEventListener('change', () => {
-          if (els.minInfantryConfig) els.minInfantryConfig.style.display = 'block';
-          document.getElementById('cardStrategyCavPriority')?.classList.add('active');
-          document.getElementById('cardStrategyBalanced')?.classList.remove('active');
-          saveCurrentState();
-          triggerCalculation();
-        });
-      }
+      [els.radStrategyBalanced, els.radStrategyCavPriority].forEach(rad => {
+        if (rad) {
+          rad.addEventListener('change', () => {
+            applyStrategyConfigToUI(getSelectedStrategyConfig());
+            saveCurrentState();
+            triggerCalculation();
+          });
+        }
+      });
 
       if (els.inputMinInfPct) {
         els.inputMinInfPct.addEventListener('input', () => {
           let v = parseFloat(els.inputMinInfPct.value);
-          if (isNaN(v) || v < 0) els.inputMinInfPct.value = 0;
-          if (v > 50) els.inputMinInfPct.value = 50;
+          if (!isNaN(v)) {
+            if (v < 0) els.inputMinInfPct.value = 0;
+            if (v > 50) els.inputMinInfPct.value = 50;
+          }
+          if (els.radMinInfTotalPct) els.radMinInfTotalPct.checked = true;
           saveCurrentState();
           triggerCalculation();
         });
       }
 
-      [els.radMinInfNone, els.radMinInfOne, els.radMinInfPercent].forEach(rad => {
-        if (rad) {
-          rad.addEventListener('change', () => {
+      const bindQuickInfPct = (btnEl, pct) => {
+        if (!btnEl) return;
+        btnEl.addEventListener('click', () => {
+          if (els.radMinInfTotalPct) els.radMinInfTotalPct.checked = true;
+          if (els.inputMinInfPct) els.inputMinInfPct.value = pct;
+          saveCurrentState();
+          triggerCalculation();
+        });
+      };
+      bindQuickInfPct(els.btnQuickInf2, 2);
+      bindQuickInfPct(els.btnQuickInf1, 1);
+
+      [els.radMinInfTotalPct, els.radMinInfNone, els.radMinInfOne, els.chkCapArchers90].forEach(el => {
+        if (el) {
+          el.addEventListener('change', () => {
             saveCurrentState();
             triggerCalculation();
           });
@@ -3237,6 +5196,12 @@
       els.btnCopyAllMarches.addEventListener('click', () => {
         if (lastResult) copyAllMarches(lastResult);
       });
+
+      if (els.btnCopyDiscord) {
+        els.btnCopyDiscord.addEventListener('click', () => {
+          if (lastResult) copyDiscordFormat(lastResult);
+        });
+      }
 
       // Collapsibles for info panels
       function setupAccordion(btnEl, bodyEl) {
@@ -3252,6 +5217,152 @@
       setupAccordion(els.btnToggleMethodology, els.bodyMethodology);
       setupAccordion(els.btnToggleVerification, els.bodyVerification);
 
+      // Quick Step-by-Step Copy Assistant & Compact One-Screen Table
+      if (els.btnStepperModeTroops) {
+        els.btnStepperModeTroops.addEventListener('click', () => {
+          stepperMode = 'troops';
+          els.btnStepperModeTroops.classList.add('active');
+          els.btnStepperModeSliders?.classList.remove('active');
+          if (lastResult) buildStepperQueue(lastResult);
+        });
+      }
+      if (els.btnStepperModeSliders) {
+        els.btnStepperModeSliders.addEventListener('click', () => {
+          stepperMode = 'sliders';
+          els.btnStepperModeSliders.classList.add('active');
+          els.btnStepperModeTroops?.classList.remove('active');
+          if (lastResult) buildStepperQueue(lastResult);
+        });
+      }
+      if (els.btnQuickCopyNext) {
+        els.btnQuickCopyNext.addEventListener('click', () => {
+          if (!stepperQueue.length) return;
+          const item = stepperQueue[stepperIndex];
+          copyToClipboard(item.value, (i18n[currentLang].quickCopiedToast || '%s kopyalandı!').replace('%s', item.label));
+          stepperIndex = (stepperIndex + 1) % stepperQueue.length;
+          updateStepperUI();
+        });
+      }
+      if (els.btnQuickCopyPrev) {
+        els.btnQuickCopyPrev.addEventListener('click', () => {
+          if (!stepperQueue.length) return;
+          stepperIndex = (stepperIndex - 1 + stepperQueue.length) % stepperQueue.length;
+          updateStepperUI();
+        });
+      }
+      if (els.btnQuickCopyReset) {
+        els.btnQuickCopyReset.addEventListener('click', () => {
+          stepperIndex = 0;
+          updateStepperUI();
+        });
+      }
+
+      if (els.btnOpenCompactModal) {
+        els.btnOpenCompactModal.addEventListener('click', () => {
+          if (lastResult) renderCompactTable(lastResult);
+          els.modalCompactTable?.classList.add('open');
+        });
+      }
+      if (els.btnCloseCompactModal) {
+        els.btnCloseCompactModal.addEventListener('click', () => {
+          els.modalCompactTable?.classList.remove('open');
+        });
+      }
+
+      // PC <-> Mobile Sync & JSON Backup Modal
+      function applyImportedBundle(bundle) {
+        if (!bundle || typeof bundle !== 'object' || !bundle.state) {
+          throw new Error('Invalid bundle format');
+        }
+        if (bundle.customPresets && typeof bundle.customPresets === 'object') {
+          const merged = { ...loadCustomPresets(), ...bundle.customPresets };
+          saveCustomPresets(merged);
+        }
+        applyStateObject(bundle.state, false);
+        renderCustomCapacitiesUI();
+        renderActiveMarchesUI();
+        renderAllianceCapUI();
+        renderTiersUI();
+        renderRallyLeaderUI();
+        renderPresetPills();
+        applyLanguage(currentLang);
+        triggerCalculation();
+      }
+
+      if (els.btnOpenSyncModal) {
+        els.btnOpenSyncModal.addEventListener('click', () => {
+          const bundle = { state: buildCurrentStateObject(), customPresets: loadCustomPresets() };
+          const code = encodeSyncPayload(bundle);
+          const shareText = (window.location.protocol && window.location.protocol.startsWith('http'))
+            ? `${window.location.origin}${window.location.pathname}#s=${code}`
+            : code;
+          if (els.inputSyncExport) els.inputSyncExport.value = shareText;
+          if (els.inputSyncImport) els.inputSyncImport.value = '';
+          els.modalSync?.classList.add('open');
+        });
+      }
+      if (els.btnCloseSyncModal) {
+        els.btnCloseSyncModal.addEventListener('click', () => {
+          els.modalSync?.classList.remove('open');
+        });
+      }
+      if (els.btnCopySyncCode) {
+        els.btnCopySyncCode.addEventListener('click', () => {
+          const val = els.inputSyncExport?.value || '';
+          if (val) {
+            copyToClipboard(val, currentLang === 'tr' ? 'Sync kodu / linki kopyalandı!' : 'Sync code / link copied!');
+          }
+        });
+      }
+      if (els.btnDownloadJson) {
+        els.btnDownloadJson.addEventListener('click', () => {
+          const bundle = { state: buildCurrentStateObject(), customPresets: loadCustomPresets() };
+          const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'bearhunt-setup.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast(currentLang === 'tr' ? 'Yedek dosyası indirildi!' : 'Backup file downloaded!');
+        });
+      }
+      if (els.btnApplySyncImport) {
+        els.btnApplySyncImport.addEventListener('click', () => {
+          const raw = (els.inputSyncImport?.value || '').trim();
+          if (!raw) return;
+          try {
+            const parsed = raw.startsWith('{') ? JSON.parse(raw) : decodeSyncPayload(raw);
+            applyImportedBundle(parsed);
+            els.modalSync?.classList.remove('open');
+            showToast(currentLang === 'tr' ? 'Ayarlar başarıyla içe aktarıldı!' : 'Settings imported successfully!');
+          } catch (err) {
+            alert((currentLang === 'tr' ? 'Geçersiz sync kodu: ' : 'Invalid sync code: ') + err.message);
+          }
+        });
+      }
+      if (els.inputJsonFile) {
+        els.inputJsonFile.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result || ''));
+              applyImportedBundle(parsed);
+              els.modalSync?.classList.remove('open');
+              showToast(currentLang === 'tr' ? 'Yedek dosyası yüklendi!' : 'Backup file loaded!');
+            } catch (err) {
+              alert((currentLang === 'tr' ? 'Dosya okunamadı: ' : 'Could not parse file: ') + err.message);
+            }
+            els.inputJsonFile.value = '';
+          };
+          reader.readAsText(file);
+        });
+      }
+
       // Custom Preset Modal
       els.btnSaveNewPreset.addEventListener('click', () => {
         els.inputPresetName.value = '';
@@ -3266,33 +5377,21 @@
       els.btnConfirmSavePreset.addEventListener('click', () => {
         const name = els.inputPresetName.value.trim();
         if (!name) {
-          alert('Please enter a preset name');
+          alert(currentLang === 'tr' ? 'Lütfen bir ayar adı girin' : 'Please enter a preset name');
           return;
         }
 
-        let minInfModeVal = 'NONE';
-        if (els.radMinInfOne && els.radMinInfOne.checked) minInfModeVal = 'ONE_PER_MARCH';
-        else if (els.radMinInfPercent && els.radMinInfPercent.checked) minInfModeVal = 'PERCENT';
-
         const custom = loadCustomPresets();
-        const key = 'custom_' + Date.now();
-        custom[key] = {
-          name: name,
-          infantry: els.inputInfantry.value,
-          cavalry: els.inputCavalry.value,
-          archers: els.inputArchers.value,
-          marchCount: els.inputMarchCount.value,
-          maxTroops: els.inputMaxTroops.value,
-          threshold: els.inputThreshold.value,
-          nonArcherStrategy: els.radStrategyCavPriority && els.radStrategyCavPriority.checked ? 'CAVALRY_PRIORITY' : 'BALANCED',
-          minInfantryMode: minInfModeVal,
-          minInfantryPct: els.inputMinInfPct ? parseNumber(els.inputMinInfPct.value) : 10
-        };
+        const existingKey = Object.keys(custom).find(k => (custom[k]?.name || '').trim().toLowerCase() === name.toLowerCase());
+        const key = existingKey || ('custom_' + Date.now());
+        custom[key] = { ...buildCurrentStateObject(), name };
 
         saveCustomPresets(custom);
         els.modalSavePreset.classList.remove('open');
         renderPresetPills();
-        showToast(`Preset "${name}" saved!`);
+        showToast(existingKey
+          ? (currentLang === 'tr' ? `"${name}" güncellendi!` : `Preset "${name}" updated!`)
+          : (currentLang === 'tr' ? `"${name}" kaydedildi!` : `Preset "${name}" saved!`));
       });
 
       function renderPresetPills() {
@@ -3307,8 +5406,19 @@
           btn.type = 'button';
           btn.className = 'preset-pill preset-pill-custom';
           btn.setAttribute('data-preset', k);
-          btn.innerHTML = `<span>★ ${escapeHtml(p.name)}</span>`;
-          btn.addEventListener('click', () => applyPreset(k));
+          btn.innerHTML = `<span>★ ${escapeHtml(p.name)}</span><span class="preset-del-x" data-del-preset="${escapeHtml(k)}" title="Delete">×</span>`;
+          btn.addEventListener('click', (e) => {
+            if (e.target && e.target.classList.contains('preset-del-x')) {
+              e.stopPropagation();
+              const all = loadCustomPresets();
+              delete all[k];
+              saveCustomPresets(all);
+              renderPresetPills();
+              showToast(currentLang === 'tr' ? `"${p.name}" silindi.` : `Preset "${p.name}" deleted.`);
+              return;
+            }
+            applyPreset(k);
+          });
           scrollContainer.insertBefore(btn, els.btnSaveNewPreset);
         });
       }
@@ -3634,6 +5744,192 @@
               if (r.reserve.infantry !== 200000) throw new Error('Inf reserve != 200k');
               if (r.reserve.cavalry !== 0) throw new Error('Cav reserve != 0');
             }
+          },
+          {
+            name: 'Custom 3: Kemal Real 6-March Scenario (4x80K + 2x71.8K = 463,600 Full Capacity)',
+            run: () => {
+              const r = optimizeMarches({
+                infantry: 155000,
+                cavalry: 155000,
+                archers: 155000,
+                customCapacities: [80000, 80000, 80000, 80000, 71800, 71800]
+              });
+              if (r.totalCapacity !== 463600) throw new Error(`Capacity != 463,600: ${r.totalCapacity}`);
+              if (r.totalDeployed !== 463600) throw new Error(`Deployed != 463,600: ${r.totalDeployed}`);
+              if (r.reserve.total !== 1400) throw new Error(`Reserve != 1,400: ${r.reserve.total}`);
+              if (r.marches[0].total !== 80000 || r.marches[1].total !== 80000 || r.marches[2].total !== 80000 || r.marches[3].total !== 80000) {
+                throw new Error('Hero marches (1..4) != 80,000');
+              }
+              if (r.marches[4].total !== 71800 || r.marches[5].total !== 71800) {
+                throw new Error(`No-Hero marches (5..6) != 71,800: m5=${r.marches[4].total}, m6=${r.marches[5].total}`);
+              }
+              if (r.marches.reduce((s, m) => s + m.archers, 0) !== 155000) throw new Error('Archers deployed != 155,000');
+              if (!r.validation.valid) throw new Error(r.validation.errors.join(', '));
+            }
+          },
+          {
+            name: 'Custom 4: Kemal Rally Leader 143K + 6-March Scenario',
+            run: () => {
+              // 170k Inf / 170k Cav / 270k Arc -> Leader 14.3k Inf / 14.3k Cav / 114.4k Arc
+              // Remainder: 155.7k Inf / 155.7k Cav / 155.6k Arc across 4x80k + 2x71.8k = 463.6k
+              const r = optimizeMarches({
+                infantry: 155700,
+                cavalry: 155700,
+                archers: 155600,
+                customCapacities: [80000, 80000, 80000, 80000, 71800, 71800]
+              });
+              if (r.totalCapacity !== 463600) throw new Error(`Capacity != 463,600: ${r.totalCapacity}`);
+              if (r.totalDeployed !== 463600) throw new Error(`Deployed != 463,600: ${r.totalDeployed}`);
+              if (r.reserve.total !== 3400) throw new Error(`Reserve != 3,400: ${r.reserve.total}`);
+              if (r.marches.reduce((s, m) => s + m.archers, 0) !== 155600) throw new Error('Arc mismatch');
+              if (!r.validation.valid) throw new Error(r.validation.errors.join(', '));
+            }
+          },
+          {
+            name: 'Deficit Clamping: Integer Slider Sum Always 100%',
+            run: () => {
+              // 1 token infantry, 25,000 cavalry, 46,799 archers
+              const ratios = computeIntegerSliderPercentages(1, 25000, 46799);
+              const sum = ratios.inf + ratios.cav + ratios.arc;
+              if (sum !== 100) throw new Error(`Slider sum != 100: ${sum}`);
+            }
+          },
+          {
+            name: 'S4 Cav Priority 6: NONE Mode Ignores Non-Zero minInfantryPct Bug Fix',
+            run: () => {
+              const r = optimizeMarches({
+                infantry: 200000,
+                cavalry: 200000,
+                archers: 200000,
+                marchCount: 5,
+                maxTroopsPerMarch: 80000,
+                nonArcherStrategy: 'CAVALRY_PRIORITY',
+                minInfantryMode: 'NONE',
+                minInfantryPct: 10
+              });
+              if (r.marches.reduce((s, m) => s + m.infantry, 0) !== 0) throw new Error('NONE mode leaked infantry');
+              if (r.marches.reduce((s, m) => s + m.cavalry, 0) !== 200000) throw new Error('Cav != 200k');
+            }
+          },
+          {
+            name: 'S4 Cav Priority 7: TOTAL_PERCENT 2% Uses All Cavalry First (200k Inf / 350k Cav / 200k Arc)',
+            run: () => {
+              const r = optimizeMarches({
+                infantry: 200000,
+                cavalry: 350000,
+                archers: 200000,
+                customCapacities: [80000, 80000, 80000, 80000, 71800, 71800],
+                nonArcherStrategy: 'CAVALRY_PRIORITY',
+                minInfantryMode: 'TOTAL_PERCENT',
+                minInfantryPct: 2
+              });
+              // 2% of 463,600 = 9,272 Inf, 254,328 Cav, 200,000 Arc
+              if (r.marches.reduce((s, m) => s + m.infantry, 0) !== 9272) throw new Error('Inf != 9,272');
+              if (r.marches.reduce((s, m) => s + m.cavalry, 0) !== 254328) throw new Error('Cav != 254,328');
+              if (r.marches.reduce((s, m) => s + m.archers, 0) !== 200000) throw new Error('Arc != 200,000');
+              if (!r.validation.valid) throw new Error(r.validation.errors.join(', '));
+            }
+          },
+          {
+            name: 'S4 Cav Priority 8: Natural 2/8/90 & 1/9/90 Emergence + Optional 90% Archer Cap',
+            run: () => {
+              const r2890 = optimizeMarches({
+                infantry: 200000,
+                cavalry: 200000,
+                archers: 450000,
+                marchCount: 5,
+                maxTroopsPerMarch: 80000,
+                nonArcherStrategy: 'CAVALRY_PRIORITY',
+                minInfantryMode: 'TOTAL_PERCENT',
+                minInfantryPct: 2,
+                maxArcherPct: 90
+              });
+              if (!r2890.marches.every(m => m.infantry === 1600 && m.cavalry === 6400 && m.archers === 72000)) {
+                throw new Error('Expected exact 2/8/90 per march');
+              }
+              const r1990 = optimizeMarches({
+                infantry: 200000,
+                cavalry: 200000,
+                archers: 360000,
+                marchCount: 5,
+                maxTroopsPerMarch: 80000,
+                nonArcherStrategy: 'CAVALRY_PRIORITY',
+                minInfantryMode: 'TOTAL_PERCENT',
+                minInfantryPct: 1
+              });
+              if (!r1990.marches.every(m => m.infantry === 800 && m.cavalry === 7200 && m.archers === 72000)) {
+                throw new Error('Expected exact 1/9/90 per march');
+              }
+              // Non-empty guard: scarce Inf+Cav with 90% cap must still fill 100% capacity
+              const rFill = optimizeMarches({
+                infantry: 5000,
+                cavalry: 5000,
+                archers: 400000,
+                marchCount: 5,
+                maxTroopsPerMarch: 80000,
+                nonArcherStrategy: 'CAVALRY_PRIORITY',
+                minInfantryMode: 'TOTAL_PERCENT',
+                minInfantryPct: 2,
+                maxArcherPct: 90
+              });
+              if (rFill.totalDeployed !== 400000) throw new Error('90% cap left empty march slots!');
+            }
+          },
+          {
+            name: 'Alliance Joiner Cap + Tier Priority + Sync Payload Round-Trip',
+            run: () => {
+              const rCap = optimizeMarches({
+                infantry: 200000,
+                cavalry: 300000,
+                archers: 250000,
+                customCapacities: [80000, 80000, 80000, 80000, 71800, 71800],
+                nonArcherStrategy: 'CAVALRY_PRIORITY',
+                minInfantryMode: 'TOTAL_PERCENT',
+                minInfantryPct: 2,
+                allianceJoinerCap: 75000
+              });
+              if (rCap.totalCapacity !== 443600) throw new Error(`Alliance cap capacity mismatch: ${rCap.totalCapacity}`);
+              if (rCap.marches[0].total !== 75000 || rCap.marches[4].total !== 71800) throw new Error('Alliance cap failed');
+
+              const tierPlan = assignTiersToMarches({
+                marches: rCap.marches,
+                leaderMarch: { infantry: 2630, cavalry: 10522, archers: 118368 },
+                highTierPool: { infantry: 5000, cavalry: 100000, archers: 150000 }
+              });
+              if (tierPlan.leaderTiers.high.archers !== 118368) throw new Error('Leader must get T10+ archers first');
+              const sumHiArc = tierPlan.leaderTiers.high.archers + tierPlan.marchTiers.reduce((s, t) => s + t.high.archers, 0);
+              if (sumHiArc !== 150000) throw new Error('High-tier archers leaked');
+
+              const sample = { state: { infantry: '200,000', heroLabels: ['Chenko', 'Amane'] }, customPresets: { test: { name: 'Türkçe Ayar' } } };
+              const decoded = decodeSyncPayload(encodeSyncPayload(sample));
+              if (decoded.customPresets.test.name !== 'Türkçe Ayar') throw new Error('Sync UTF-8 round-trip failed');
+            }
+          },
+          {
+            name: 'Margot 90K 5th March Setup (4x80K + 90K + 71.8K = 481,800 Full Capacity)',
+            run: () => {
+              if (defaultHeroes[4] !== 'Margot') throw new Error(`Expected defaultHeroes[4] === 'Margot', got '${defaultHeroes[4]}'`);
+              const r = optimizeMarches({
+                infantry: 200000,
+                cavalry: 320000,
+                archers: 280000,
+                customCapacities: [80000, 80000, 80000, 80000, 90000, 71800],
+                nonArcherStrategy: 'CAVALRY_PRIORITY',
+                minInfantryMode: 'TOTAL_PERCENT',
+                minInfantryPct: 2
+              });
+              if (r.totalCapacity !== 481800) throw new Error(`Capacity != 481,800: ${r.totalCapacity}`);
+              if (r.totalDeployed !== 481800) throw new Error(`Deployed != 481,800: ${r.totalDeployed}`);
+              if (r.marches[4].total !== 90000) throw new Error(`March 5 (Margot) != 90,000: ${r.marches[4].total}`);
+              if (r.marches[5].total !== 71800) throw new Error(`March 6 (No Hero) != 71,800: ${r.marches[5].total}`);
+              if (r.marches.reduce((s, m) => s + m.archers, 0) !== 280000) throw new Error('Archers != 280,000');
+              if (!r.validation.valid) throw new Error(r.validation.errors.join(', '));
+
+              const migLabels = ['Chenko', 'Amane', 'Yeonwoo', 'Hilde', 'No Hero', 'No Hero', 'Hero 7', 'Hero 8'];
+              const migCaps = [80000, 80000, 80000, 80000, 71800, 71800, 80000, 80000];
+              migrateMarch5ToMargot(migLabels, migCaps);
+              if (migLabels[4] !== 'Margot' || migCaps[4] !== 90000) throw new Error('V3 migration failed');
+            }
           }
         ];
 
@@ -3672,8 +5968,14 @@
         document.getElementById('txtSubtitle').textContent = dict.subtitle;
         document.getElementById('txtPresetsLabel').textContent = dict.presetsLabel;
 
+        const presetS4 = document.getElementById('presetBtnS4Joiner6m');
+        if (presetS4) presetS4.textContent = dict.presetS4Joiner6m;
         const presetUser = document.getElementById('presetBtnUser');
         if (presetUser) presetUser.textContent = dict.presetCurrent;
+        const presetUser6m = document.getElementById('presetBtnUser6m');
+        if (presetUser6m) presetUser6m.textContent = dict.presetCurrent6m;
+        const presetLeader6m = document.getElementById('presetBtnRallyLeader6m');
+        if (presetLeader6m) presetLeader6m.textContent = dict.presetRallyLeader6m;
         const p80k5m = document.querySelector('[data-preset="80k-5m"]');
         if (p80k5m) p80k5m.textContent = dict.preset80k5m;
         const p100k5m = document.querySelector('[data-preset="100k-5m"]');
@@ -3703,6 +6005,21 @@
         const txtBtnResetCaps = document.getElementById('txtBtnResetCaps');
         if (txtBtnResetCaps) txtBtnResetCaps.textContent = dict.btnResetCaps;
 
+        const txtRallyLeaderToggle = document.getElementById('txtRallyLeaderToggle');
+        if (txtRallyLeaderToggle) txtRallyLeaderToggle.textContent = dict.rallyLeaderToggle;
+        const txtRallyLeaderHelp = document.getElementById('txtRallyLeaderHelp');
+        if (txtRallyLeaderHelp) txtRallyLeaderHelp.textContent = dict.rallyLeaderHelp;
+        const txtBtnLeaderAuto = document.getElementById('txtBtnLeaderAuto');
+        if (txtBtnLeaderAuto) txtBtnLeaderAuto.textContent = dict.btnLeaderAuto;
+        const txtLeaderCapLabel = document.getElementById('txtLeaderCapLabel');
+        if (txtLeaderCapLabel) txtLeaderCapLabel.textContent = dict.leaderCapLabel;
+        const txtLeaderInfLabel = document.getElementById('txtLeaderInfLabel');
+        if (txtLeaderInfLabel) txtLeaderInfLabel.textContent = dict.infantry;
+        const txtLeaderCavLabel = document.getElementById('txtLeaderCavLabel');
+        if (txtLeaderCavLabel) txtLeaderCavLabel.textContent = dict.cavalry;
+        const txtLeaderArcLabel = document.getElementById('txtLeaderArcLabel');
+        if (txtLeaderArcLabel) txtLeaderArcLabel.textContent = dict.archers;
+
         document.getElementById('txtBtnCalculate').textContent = dict.calculate;
         document.getElementById('txtBtnReset').textContent = dict.reset;
         document.getElementById('txtAdvancedToggle').textContent = dict.advancedToggle;
@@ -3725,10 +6042,12 @@
         if (txtMinInfNone) txtMinInfNone.textContent = dict.minInfNone;
         const txtMinInfOne = document.getElementById('txtMinInfOne');
         if (txtMinInfOne) txtMinInfOne.textContent = dict.minInfOne;
-        const txtMinInfPercent = document.getElementById('txtMinInfPercent');
-        if (txtMinInfPercent) txtMinInfPercent.textContent = dict.minInfPercent;
+        const txtMinInfTotalPct = document.getElementById('txtMinInfTotalPct');
+        if (txtMinInfTotalPct) txtMinInfTotalPct.textContent = dict.minInfTotalPct;
         const txtMinInfPercentHelp = document.getElementById('txtMinInfPercentHelp');
         if (txtMinInfPercentHelp) txtMinInfPercentHelp.textContent = dict.minInfPercentHelp;
+        const txtCapArchers90Label = document.getElementById('txtCapArchers90Label');
+        if (txtCapArchers90Label) txtCapArchers90Label.textContent = dict.capArchers90Label;
 
         document.getElementById('txtResultTitle').textContent = dict.deploymentSummary;
         document.getElementById('txtInvariantMsg').textContent = dict.invariantMsg;
@@ -3759,6 +6078,8 @@
 
         document.getElementById('txtMarchesTitle').textContent = dict.marchesTitle;
         document.getElementById('txtBtnCopyAll').textContent = dict.copyAll;
+        const txtBtnCopyDiscord = document.getElementById('txtBtnCopyDiscord');
+        if (txtBtnCopyDiscord) txtBtnCopyDiscord.textContent = dict.copyDiscord;
 
         // How the Optimizer Works steps & notes
         document.getElementById('txtHowItWorksTitle').textContent = dict.howItWorksTitle;
@@ -3787,58 +6108,90 @@
         document.getElementById('lblPresetName').textContent = dict.presetNameLabel;
         document.getElementById('btnCancelPreset').textContent = dict.cancel;
         document.getElementById('btnConfirmSavePreset').textContent = dict.save;
+
+        const setTxt = (id, val) => { const el = document.getElementById(id); if (el && val !== undefined) el.textContent = val; };
+        setTxt('txtSyncBtnLabel', dict.syncBtnLabel);
+        setTxt('txtActiveMarchesLabel', dict.activeMarchesLabel);
+        setTxt('txtBtnAllMarches', dict.btnAllMarches);
+        setTxt('txtAllianceCapToggle', dict.allianceCapToggle);
+        setTxt('txtAllianceCapHelp', dict.allianceCapHelp);
+        setTxt('txtTiersToggle', dict.tiersToggle);
+        setTxt('txtTiersHelp', dict.tiersHelp);
+        setTxt('txtTierInfLabel', dict.tierInfLabel);
+        setTxt('txtTierCavLabel', dict.tierCavLabel);
+        setTxt('txtTierArcLabel', dict.tierArcLabel);
+        setTxt('txtLeaderCustomPctLabel', dict.leaderCustomPctLabel);
+        setTxt('txtBtnLeaderCustomApply', dict.btnLeaderCustomApply);
+        setTxt('txtBtnCompactTable', dict.btnCompactTable);
+        setTxt('txtStepperTitle', dict.stepperTitle);
+        setTxt('btnStepperModeTroops', dict.stepperModeTroops);
+        setTxt('btnStepperModeSliders', dict.stepperModeSliders);
+        setTxt('txtPresetOverwriteHint', dict.presetOverwriteHint);
+        setTxt('modalSyncTitle', dict.syncTitle);
+        setTxt('txtSyncDesc', dict.syncDesc);
+        setTxt('lblSyncExport', dict.lblSyncExport);
+        setTxt('txtBtnCopySync', dict.btnCopySync);
+        setTxt('txtBtnDownloadJson', dict.btnDownloadJson);
+        setTxt('lblSyncImport', dict.lblSyncImport);
+        setTxt('txtBtnApplySync', dict.btnApplySync);
+        setTxt('txtBtnUploadJson', dict.btnUploadJson);
+        setTxt('btnCloseSyncModal', dict.closeBtn);
+        setTxt('modalCompactTitle', dict.compactTitle);
+        setTxt('txtCompactDesc', dict.compactDesc);
+        setTxt('btnCloseCompactModal', dict.closeBtn);
       }
 
       // -------------------------------------------------------------
       // 14. INITIALIZATION
       // -------------------------------------------------------------
       function init() {
-        const saved = loadSavedState();
-        if (saved) {
-          if (saved.infantry !== undefined) els.inputInfantry.value = saved.infantry;
-          if (saved.cavalry !== undefined) els.inputCavalry.value = saved.cavalry;
-          if (saved.archers !== undefined) els.inputArchers.value = saved.archers;
-          if (saved.marchCount !== undefined) els.inputMarchCount.value = saved.marchCount;
-          if (saved.maxTroops !== undefined) els.inputMaxTroops.value = saved.maxTroops;
-          if (saved.threshold !== undefined) els.inputThreshold.value = saved.threshold;
-          if (Array.isArray(saved.heroLabels)) heroLabels = saved.heroLabels;
-          if (saved.useCustomCapacities !== undefined && els.chkUseCustomCapacities) {
-            els.chkUseCustomCapacities.checked = Boolean(saved.useCustomCapacities);
+        // Check URL hash (#s=BH2:...) first for 1-click PC <-> Mobile transfer
+        let hashImported = false;
+        if (window.location.hash && window.location.hash.includes('#s=')) {
+          try {
+            const payload = decodeSyncPayload(window.location.hash);
+            if (payload.customPresets && typeof payload.customPresets === 'object') {
+              saveCustomPresets({ ...loadCustomPresets(), ...payload.customPresets });
+            }
+            applyStateObject(payload.state, false);
+            hashImported = true;
+          } catch (e) {
+            console.warn('Could not decode URL sync payload:', e);
           }
-          if (Array.isArray(saved.customCapacities)) {
-            customCapacities = [...saved.customCapacities];
-          }
-          if (saved.nonArcherStrategy === 'CAVALRY_PRIORITY') {
-            if (els.radStrategyCavPriority) els.radStrategyCavPriority.checked = true;
-            if (els.minInfantryConfig) els.minInfantryConfig.style.display = 'block';
-            document.getElementById('cardStrategyCavPriority')?.classList.add('active');
-            document.getElementById('cardStrategyBalanced')?.classList.remove('active');
-          } else {
-            if (els.radStrategyBalanced) els.radStrategyBalanced.checked = true;
-            if (els.minInfantryConfig) els.minInfantryConfig.style.display = 'none';
-            document.getElementById('cardStrategyBalanced')?.classList.add('active');
-            document.getElementById('cardStrategyCavPriority')?.classList.remove('active');
-          }
+        }
 
-          if (saved.minInfantryMode) {
-            if (saved.minInfantryMode === 'ONE_PER_MARCH' && els.radMinInfOne) {
-              els.radMinInfOne.checked = true;
-            } else if (saved.minInfantryMode === 'PERCENT' && els.radMinInfPercent) {
-              els.radMinInfPercent.checked = true;
-            } else if (els.radMinInfNone) {
-              els.radMinInfNone.checked = true;
+        if (!hashImported) {
+          migrateCustomPresetsIfNeeded();
+          const saved = loadSavedState();
+          if (saved) {
+            applyStateObject(saved, true);
+          } else {
+            const p = defaultPresets['s4-joiner-6m'];
+            if (p) {
+              els.inputInfantry.value = p.infantry;
+              els.inputCavalry.value = p.cavalry;
+              els.inputArchers.value = p.archers;
+              els.inputMarchCount.value = p.marchCount;
+              els.inputMaxTroops.value = p.maxTroops;
+              els.inputThreshold.value = p.threshold;
+              if (els.chkUseCustomCapacities) els.chkUseCustomCapacities.checked = Boolean(p.useCustomCapacities);
+              customCapacities = mergeWithDefaults(p.customCapacities, defaultCustomCapacities);
+              applyStrategyConfigToUI(p);
             }
           }
-          if (saved.minInfantryPct !== undefined && els.inputMinInfPct) {
-            els.inputMinInfPct.value = saved.minInfantryPct;
-          }
-          if (saved.lang) currentLang = saved.lang;
         }
 
         renderCustomCapacitiesUI();
+        renderActiveMarchesUI();
+        renderAllianceCapUI();
+        renderTiersUI();
+        renderRallyLeaderUI();
         renderPresetPills();
         applyLanguage(currentLang);
         triggerCalculation();
+        if (hashImported) {
+          showToast(currentLang === 'tr' ? 'Paylaşılan ayar yüklendi!' : 'Shared setup loaded!');
+        }
       }
 
       init();

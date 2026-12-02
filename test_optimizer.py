@@ -68,7 +68,41 @@ def compute_bounded_targets(total_to_distribute, bounds):
     return res
 
 
-def optimize_marches(infantry, cavalry, archers, march_count=5, max_troops_per_march=80000, archer_threshold_pct=100/3, custom_capacities=None, non_archer_strategy="BALANCED", min_infantry_mode="NONE", min_infantry_pct=0):
+def assign_tiers_to_marches(marches, leader_march=None, high_tier_pool=None):
+    if not high_tier_pool:
+        return {"leaderTiers": None, "marchTiers": [None] * len(marches), "remainingHighTier": None}
+    rem_inf = max(0, int(high_tier_pool.get("infantry", 0)))
+    rem_cav = max(0, int(high_tier_pool.get("cavalry", 0)))
+    rem_arc = max(0, int(high_tier_pool.get("archers", 0)))
+
+    def take_tier(req_inf, req_cav, req_arc):
+        nonlocal rem_inf, rem_cav, rem_arc
+        h_inf = min(req_inf, rem_inf)
+        h_cav = min(req_cav, rem_cav)
+        h_arc = min(req_arc, rem_arc)
+        rem_inf -= h_inf
+        rem_cav -= h_cav
+        rem_arc -= h_arc
+        return {
+            "high": {"infantry": h_inf, "cavalry": h_cav, "archers": h_arc, "total": h_inf + h_cav + h_arc},
+            "low": {
+                "infantry": req_inf - h_inf,
+                "cavalry": req_cav - h_cav,
+                "archers": req_arc - h_arc,
+                "total": (req_inf - h_inf) + (req_cav - h_cav) + (req_arc - h_arc),
+            },
+        }
+
+    leader_tiers = take_tier(leader_march["infantry"], leader_march["cavalry"], leader_march["archers"]) if leader_march else None
+    march_tiers = [take_tier(m["infantry"], m["cavalry"], m["archers"]) for m in marches]
+    return {
+        "leaderTiers": leader_tiers,
+        "marchTiers": march_tiers,
+        "remainingHighTier": {"infantry": rem_inf, "cavalry": rem_cav, "archers": rem_arc},
+    }
+
+
+def optimize_marches(infantry, cavalry, archers, march_count=5, max_troops_per_march=80000, archer_threshold_pct=100/3, custom_capacities=None, non_archer_strategy="BALANCED", min_infantry_mode=None, min_infantry_pct=0, max_archer_pct=100, alliance_joiner_cap=None):
     if custom_capacities is not None and len(custom_capacities) > 0:
         capacities = [max(1, int(c)) for c in custom_capacities]
         M = len(capacities)
@@ -78,6 +112,11 @@ def optimize_marches(infantry, cavalry, archers, march_count=5, max_troops_per_m
         capacities = [max(1, int(max_troops_per_march))] * M
         is_uniform = True
 
+    if alliance_joiner_cap is not None and int(alliance_joiner_cap) > 0:
+        cap_lim = max(1, int(alliance_joiner_cap))
+        capacities = [min(c, cap_lim) for c in capacities]
+        is_uniform = len(set(capacities)) <= 1
+
     total_capacity = sum(capacities)
     total_available = infantry + cavalry + archers
     
@@ -85,25 +124,42 @@ def optimize_marches(infantry, cavalry, archers, march_count=5, max_troops_per_m
     
     mode = "BALANCED" if archers <= threshold_archers else "ARCHER_PRIORITY"
     
-    # Primary Objective: Maximize usable archer count
-    deployed_archers = min(archers, total_capacity)
-    reserve_archers = archers - deployed_archers
-    
-    # Secondary Objective: Use as many total troops as march capacity permits
+    # Secondary Objective first to bound capacity: Use as many total troops as march capacity permits
     total_deployed = min(total_available, total_capacity)
+    available_non_archers = infantry + cavalry
+
+    # Primary Objective: Maximize usable archer count (up to optional S4 max_archer_pct ceiling while keeping marches 100% full)
+    cap_arc_pct = max(0.0, min(100.0, 100.0 if max_archer_pct is None else float(max_archer_pct)))
+    if cap_arc_pct >= 100.0:
+        deployed_archers = min(archers, total_capacity)
+    else:
+        target_max_archers = round(total_deployed * (cap_arc_pct / 100.0))
+        min_archers_to_fill = max(0, total_deployed - available_non_archers)
+        allowed_archers = max(target_max_archers, min_archers_to_fill)
+        deployed_archers = min(archers, min(total_capacity, allowed_archers))
+    reserve_archers = archers - deployed_archers
     needed_non_archers = total_deployed - deployed_archers
     
     # Quaternary Objective: Fill remaining capacity based on non-archer strategy
-    available_non_archers = infantry + cavalry
+    if min_infantry_mode is None:
+        eff_min_inf_mode = "PERCENT" if (min_infantry_pct is not None and float(min_infantry_pct) > 0) else "NONE"
+    else:
+        eff_min_inf_mode = min_infantry_mode
+
     if available_non_archers == 0 or needed_non_archers == 0:
         deployed_infantry = 0
         deployed_cavalry = 0
     else:
         if non_archer_strategy == "CAVALRY_PRIORITY":
-            # Süvari Öncelikli (Piyadeleri Yedeğe Bırak)
-            if min_infantry_mode == "ONE_PER_MARCH":
+            # S4 Süvari Öncelikli (Piyadeleri Yedeğe Bırak)
+            if eff_min_inf_mode == "ONE_PER_MARCH":
                 guaranteed_inf = min(infantry, min(needed_non_archers, M))
-            elif min_infantry_mode == "PERCENT" or (min_infantry_pct is not None and float(min_infantry_pct) > 0):
+            elif eff_min_inf_mode == "TOTAL_PERCENT":
+                pct = max(0.0, min(50.0, float(min_infantry_pct)))
+                max_allowed_inf = needed_non_archers // 2
+                target_inf = round(total_deployed * (pct / 100.0))
+                guaranteed_inf = min(infantry, min(max_allowed_inf, target_inf))
+            elif eff_min_inf_mode == "PERCENT":
                 pct = max(0.0, min(50.0, float(min_infantry_pct)))
                 max_allowed_inf = needed_non_archers // 2
                 target_inf = round(needed_non_archers * (pct / 100.0))
@@ -247,6 +303,40 @@ def optimize_marches(infantry, cavalry, archers, march_count=5, max_troops_per_m
             assert max(unconstrained) - min(unconstrained) <= 1, f"Unconstrained march size variance > 1: {unconstrained}"
     
     return res
+
+
+def assign_tiers_to_marches(marches, leader_march=None, high_tier_pool=None):
+    if not high_tier_pool:
+        return {"leaderTiers": None, "marchTiers": [None] * len(marches), "remainingHighTier": None}
+    rem_inf = max(0, int(high_tier_pool.get("infantry", 0)))
+    rem_cav = max(0, int(high_tier_pool.get("cavalry", 0)))
+    rem_arc = max(0, int(high_tier_pool.get("archers", 0)))
+
+    def take_tier(req_inf, req_cav, req_arc):
+        nonlocal rem_inf, rem_cav, rem_arc
+        h_inf = min(req_inf, rem_inf)
+        h_cav = min(req_cav, rem_cav)
+        h_arc = min(req_arc, rem_arc)
+        rem_inf -= h_inf
+        rem_cav -= h_cav
+        rem_arc -= h_arc
+        return {
+            "high": {"infantry": h_inf, "cavalry": h_cav, "archers": h_arc, "total": h_inf + h_cav + h_arc},
+            "low": {
+                "infantry": req_inf - h_inf,
+                "cavalry": req_cav - h_cav,
+                "archers": req_arc - h_arc,
+                "total": (req_inf - h_inf) + (req_cav - h_cav) + (req_arc - h_arc),
+            },
+        }
+
+    leader_tiers = take_tier(leader_march["infantry"], leader_march["cavalry"], leader_march["archers"]) if leader_march else None
+    march_tiers = [take_tier(m["infantry"], m["cavalry"], m["archers"]) for m in marches]
+    return {
+        "leaderTiers": leader_tiers,
+        "marchTiers": march_tiers,
+        "remainingHighTier": {"infantry": rem_inf, "cavalry": rem_cav, "archers": rem_arc},
+    }
 
 if __name__ == "__main__":
     print("--- Running Full Regression Test Suite ---")
@@ -566,6 +656,111 @@ if __name__ == "__main__":
     assert cp5["reserve"]["infantry"] == 200000                # All 200k Inf reserved
     assert cp5["reserve"]["cavalry"] == 0
     print("Cav Priority 5 PASSED")
+
+    # 6-March Real Scenario Test (Kemal 4x80K + 2x71.8K VIP Setup)
+    print("Kemal Real 6-March Scenario (4x80K + 2x71.8K = 463,600)...")
+    m6_test = optimize_marches(155000, 155000, 155000, custom_capacities=[80000, 80000, 80000, 80000, 71800, 71800])
+    assert m6_test["totalCapacity"] == 463600, "6M Total Capacity must be 463,600"
+    assert m6_test["totalDeployed"] == 463600, "6M Total Deployed must be 463,600"
+    assert m6_test["reserve"]["total"] == 1400, "6M Total Reserve must be 1,400"
+    for i in range(4):
+        assert m6_test["marches"][i]["total"] == 80000, f"March {i+1} must be exactly 80,000"
+    assert m6_test["marches"][4]["total"] == 71800, "March 5 must be exactly 71,800 (100% full)"
+    assert m6_test["marches"][5]["total"] == 71800, "March 6 must be exactly 71,800 (100% full)"
+    assert sum(m["archers"] for m in m6_test["marches"]) == 155000, "All 155k archers must be deployed"
+    print("Kemal Real 6-March Scenario PASSED (All 6 marches 100.0% filled with zero deficit!)")
+
+    # Kemal Rally Leader Scenario Test (143K Leader march deducted from total pool + 6 Marches)
+    print("Kemal Rally Leader Scenario (143K Leader @ 10/10/80 deducted from 170k/170k/270k)...")
+    leader_inf = 14300
+    leader_cav = 14300
+    leader_arc = 114400
+    rem_inf = 170000 - leader_inf
+    rem_cav = 170000 - leader_cav
+    rem_arc = 270000 - leader_arc
+    leader_test = optimize_marches(rem_inf, rem_cav, rem_arc, custom_capacities=[80000, 80000, 80000, 80000, 71800, 71800])
+    assert leader_test["totalCapacity"] == 463600
+    assert leader_test["totalDeployed"] == 463600
+    assert leader_test["reserve"]["total"] == 3400
+    for i in range(4):
+        assert leader_test["marches"][i]["total"] == 80000
+    assert leader_test["marches"][4]["total"] == 71800
+    assert leader_test["marches"][5]["total"] == 71800
+    assert sum(m["archers"] for m in leader_test["marches"]) == 155600
+    assert 143000 + leader_test["totalDeployed"] + leader_test["reserve"]["total"] == 610000
+    print("Kemal Rally Leader Scenario PASSED (Zero leak: 143K Leader + 463.6K in 6 marches + 3.4K reserve = 610K exact!)")
+
+    # Variable Leader Capacity Test (131,520 @ 10/10/80 = 13,152 / 13,152 / 105,216)
+    print("Kemal Variable Rally Leader Scenario (131,520 Leader @ 10/10/80 deducted from 170k/170k/270k)...")
+    v_cap = 131520
+    v_inf = round(v_cap * 0.10)
+    v_cav = round(v_cap * 0.10)
+    v_arc = v_cap - (v_inf + v_cav)
+    assert v_inf == 13152 and v_cav == 13152 and v_arc == 105216
+    v_test = optimize_marches(170000 - v_inf, 170000 - v_cav, 270000 - v_arc, custom_capacities=[80000, 80000, 80000, 80000, 71800, 71800])
+    assert v_test["totalDeployed"] == 463600
+    assert v_cap + v_test["totalDeployed"] + v_test["reserve"]["total"] == 610000
+    print("Kemal Variable Rally Leader Scenario PASSED (Zero leak: 131.52K Leader + 463.6K in 6 marches = exact total army preserved!)")
+
+    # S4 Tests: NONE bug fix, TOTAL_PERCENT 2% (all Cavalry used), 2/8/90 & 1/9/90, 90% Archer cap
+    s4_bug_fix = optimize_marches(200000, 200000, 200000, 5, 80000, non_archer_strategy="CAVALRY_PRIORITY", min_infantry_mode="NONE", min_infantry_pct=10)
+    assert sum(m["infantry"] for m in s4_bug_fix["marches"]) == 0
+    assert sum(m["cavalry"] for m in s4_bug_fix["marches"]) == 200000
+
+    s4_abundant_cav = optimize_marches(200000, 350000, 200000, custom_capacities=[80000, 80000, 80000, 80000, 71800, 71800], non_archer_strategy="CAVALRY_PRIORITY", min_infantry_mode="TOTAL_PERCENT", min_infantry_pct=2)
+    assert sum(m["infantry"] for m in s4_abundant_cav["marches"]) == 9272
+    assert sum(m["cavalry"] for m in s4_abundant_cav["marches"]) == 254328
+    assert sum(m["archers"] for m in s4_abundant_cav["marches"]) == 200000
+
+    s4_all_cav = optimize_marches(200000, 180000, 200000, custom_capacities=[80000, 80000, 80000, 80000, 71800, 71800], non_archer_strategy="CAVALRY_PRIORITY", min_infantry_mode="TOTAL_PERCENT", min_infantry_pct=2)
+    assert sum(m["cavalry"] for m in s4_all_cav["marches"]) == 180000
+    assert s4_all_cav["reserve"]["cavalry"] == 0
+    assert s4_all_cav["totalDeployed"] == 463600
+
+    s4_cap_2890 = optimize_marches(200000, 200000, 450000, 5, 80000, non_archer_strategy="CAVALRY_PRIORITY", min_infantry_mode="TOTAL_PERCENT", min_infantry_pct=2, max_archer_pct=90)
+    assert all(m["infantry"] == 1600 and m["cavalry"] == 6400 and m["archers"] == 72000 for m in s4_cap_2890["marches"])
+    assert s4_cap_2890["reserve"]["archers"] == 90000
+
+    s4_cap_1990 = optimize_marches(200000, 200000, 360000, 5, 80000, non_archer_strategy="CAVALRY_PRIORITY", min_infantry_mode="TOTAL_PERCENT", min_infantry_pct=1)
+    assert all(m["infantry"] == 800 and m["cavalry"] == 7200 and m["archers"] == 72000 for m in s4_cap_1990["marches"])
+
+    s4_no_empty = optimize_marches(5000, 5000, 400000, 5, 80000, non_archer_strategy="CAVALRY_PRIORITY", min_infantry_mode="TOTAL_PERCENT", min_infantry_pct=2, max_archer_pct=90)
+    assert s4_no_empty["totalDeployed"] == 400000
+
+    s4_clamp = optimize_marches(200000, 200000, 396000, 5, 80000, non_archer_strategy="CAVALRY_PRIORITY", min_infantry_mode="TOTAL_PERCENT", min_infantry_pct=2)
+    assert sum(m["infantry"] for m in s4_clamp["marches"]) == 2000
+    assert sum(m["cavalry"] for m in s4_clamp["marches"]) == 2000
+
+    print("S4 Cavalry Priority (2/8/90, 1/9/90, TOTAL_PERCENT, NONE bugfix, 90% Archer Cap) tests PASSED!")
+
+    # Alliance Joiner Cap + Tier Assignment tests
+    j_cap = optimize_marches(200000, 300000, 250000, custom_capacities=[80000, 80000, 80000, 80000, 71800, 71800], non_archer_strategy="CAVALRY_PRIORITY", min_infantry_mode="TOTAL_PERCENT", min_infantry_pct=2, alliance_joiner_cap=75000)
+    assert j_cap["totalCapacity"] == 443600
+    assert all(m["total"] == 75000 for m in j_cap["marches"][:4])
+    assert j_cap["marches"][4]["total"] == 71800 and j_cap["marches"][5]["total"] == 71800
+
+    t_res = assign_tiers_to_marches(j_cap["marches"], leader_march={"infantry": 2630, "cavalry": 10522, "archers": 118368}, high_tier_pool={"infantry": 5000, "cavalry": 100000, "archers": 150000})
+    assert t_res["leaderTiers"]["high"]["archers"] == 118368
+    assert t_res["leaderTiers"]["high"]["archers"] + sum(t["high"]["archers"] for t in t_res["marchTiers"]) == 150000
+    print("Alliance Joiner Cap & High-Tier Assignment tests PASSED!")
+
+    # Margot 90K 5th March Scenario (4x80K + 90K + 71.8K = 481,800)
+    margot_6m = optimize_marches(
+        200000,
+        320000,
+        280000,
+        custom_capacities=[80000, 80000, 80000, 80000, 90000, 71800],
+        non_archer_strategy="CAVALRY_PRIORITY",
+        min_infantry_mode="TOTAL_PERCENT",
+        min_infantry_pct=2,
+    )
+    assert margot_6m["totalCapacity"] == 481800
+    assert margot_6m["totalDeployed"] == 481800
+    assert all(m["total"] == 80000 for m in margot_6m["marches"][:4])
+    assert margot_6m["marches"][4]["total"] == 90000
+    assert margot_6m["marches"][5]["total"] == 71800
+    assert sum(m["archers"] for m in margot_6m["marches"]) == 280000
+    print("Margot 90K 5th March (4x80K + 90K + 71.8K) test PASSED!")
 
     print("\nALL REGRESSION, ADVERSARIAL, CUSTOM CAPACITY & CAVALRY PRIORITY TESTS PASSED SUCCESSFULLY!")
 

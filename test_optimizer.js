@@ -79,8 +79,10 @@ function optimizeMarches({
   customCapacities = null,
   archerThreshold = 100 / 3,
   nonArcherStrategy = 'BALANCED',
-  minInfantryMode = 'NONE',
-  minInfantryPct = 0
+  minInfantryMode = null,
+  minInfantryPct = 0,
+  maxArcherPct = 100,
+  allianceJoinerCap = null
 }) {
   const inf = Math.max(0, Math.floor(Number(infantry) || 0));
   const cav = Math.max(0, Math.floor(Number(cavalry) || 0));
@@ -97,6 +99,14 @@ function optimizeMarches({
     capacities = new Array(M_val).fill(C_val);
   }
 
+  const capLimit = (allianceJoinerCap !== null && allianceJoinerCap !== undefined && Number(allianceJoinerCap) > 0)
+    ? Math.max(1, Math.floor(Number(allianceJoinerCap)))
+    : null;
+  if (capLimit !== null) {
+    capacities = capacities.map(c => Math.min(c, capLimit));
+    isUniform = capacities.every(c => c === capacities[0]);
+  }
+
   const M = capacities.length;
   const C = capacities[0];
   const threshPct = Math.max(0, Math.min(100, Number(archerThreshold) || (100 / 3)));
@@ -107,22 +117,41 @@ function optimizeMarches({
 
   const mode = (arc <= thresholdArchers) ? 'BALANCED' : 'ARCHER_PRIORITY';
 
-  const deployedArchers = Math.min(arc, totalCapacity);
-  const reserveArchers = arc - deployedArchers;
-
   const totalDeployed = Math.min(totalAvailable, totalCapacity);
+  const availableNonArchers = inf + cav;
+
+  const rawMaxArcPct = (maxArcherPct === null || maxArcherPct === undefined) ? 100 : Number(maxArcherPct);
+  const capArcPct = Math.max(0, Math.min(100, isNaN(rawMaxArcPct) ? 100 : rawMaxArcPct));
+  let deployedArchers;
+  if (capArcPct >= 100) {
+    deployedArchers = Math.min(arc, totalCapacity);
+  } else {
+    const targetMaxArchers = Math.round(totalDeployed * (capArcPct / 100));
+    const minArchersNeededToFill = Math.max(0, totalDeployed - availableNonArchers);
+    const allowedArchers = Math.max(targetMaxArchers, minArchersNeededToFill);
+    deployedArchers = Math.min(arc, Math.min(totalCapacity, allowedArchers));
+  }
+  const reserveArchers = arc - deployedArchers;
   const neededNonArchers = totalDeployed - deployedArchers;
 
-  const availableNonArchers = inf + cav;
+  const effMinInfMode = (minInfantryMode === null || minInfantryMode === undefined)
+    ? ((Number(minInfantryPct) > 0) ? 'PERCENT' : 'NONE')
+    : minInfantryMode;
+
   let deployedInfantry = 0;
   let deployedCavalry = 0;
 
   if (availableNonArchers > 0 && neededNonArchers > 0) {
     if (nonArcherStrategy === 'CAVALRY_PRIORITY') {
       let guaranteedInf = 0;
-      if (minInfantryMode === 'ONE_PER_MARCH') {
+      if (effMinInfMode === 'ONE_PER_MARCH') {
         guaranteedInf = Math.min(inf, Math.min(neededNonArchers, M));
-      } else if (minInfantryMode === 'PERCENT' || (minInfantryPct !== undefined && Number(minInfantryPct) > 0)) {
+      } else if (effMinInfMode === 'TOTAL_PERCENT') {
+        const pct = Math.max(0, Math.min(50, Number(minInfantryPct) || 0));
+        const maxAllowedInf = Math.floor(neededNonArchers / 2);
+        const targetInf = Math.round(totalDeployed * (pct / 100));
+        guaranteedInf = Math.min(inf, Math.min(maxAllowedInf, targetInf));
+      } else if (effMinInfMode === 'PERCENT') {
         const pct = Math.max(0, Math.min(50, Number(minInfantryPct) || 0));
         const maxAllowedInf = Math.floor(neededNonArchers / 2);
         const targetInf = Math.round(neededNonArchers * (pct / 100));
@@ -276,6 +305,7 @@ function optimizeMarches({
 
   return {
     mode,
+    allianceJoinerCap: capLimit,
     totalCapacity,
     totalAvailable,
     totalDeployed,
@@ -301,6 +331,39 @@ function optimizeMarches({
       valid: errors.length === 0,
       errors
     }
+  };
+}
+
+function assignTiersToMarches({ marches, leaderMarch = null, highTierPool = null }) {
+  if (!highTierPool) return { leaderTiers: null, marchTiers: marches.map(() => null), remainingHighTier: null };
+  let remInf = Math.max(0, Math.floor(Number(highTierPool.infantry) || 0));
+  let remCav = Math.max(0, Math.floor(Number(highTierPool.cavalry) || 0));
+  let remArc = Math.max(0, Math.floor(Number(highTierPool.archers) || 0));
+
+  const takeTier = (reqInf, reqCav, reqArc) => {
+    const hInf = Math.min(reqInf, remInf);
+    const hCav = Math.min(reqCav, remCav);
+    const hArc = Math.min(reqArc, remArc);
+    remInf -= hInf;
+    remCav -= hCav;
+    remArc -= hArc;
+    return {
+      high: { infantry: hInf, cavalry: hCav, archers: hArc, total: hInf + hCav + hArc },
+      low: {
+        infantry: reqInf - hInf,
+        cavalry: reqCav - hCav,
+        archers: reqArc - hArc,
+        total: (reqInf - hInf) + (reqCav - hCav) + (reqArc - hArc)
+      }
+    };
+  };
+
+  const leaderTiers = leaderMarch ? takeTier(leaderMarch.infantry, leaderMarch.cavalry, leaderMarch.archers) : null;
+  const marchTiers = marches.map(m => takeTier(m.infantry, m.cavalry, m.archers));
+  return {
+    leaderTiers,
+    marchTiers,
+    remainingHighTier: { infantry: remInf, cavalry: remCav, archers: remArc }
   };
 }
 
@@ -630,5 +693,211 @@ console.assert(cp5.marches.reduce((s, m) => s + m.infantry, 0) === 0, 'CP5 Inf')
 console.assert(cp5.reserve.infantry === 200000, 'CP5 Inf Reserve');
 console.assert(cp5.reserve.cavalry === 0, 'CP5 Cav Reserve');
 console.log("Cav Priority 5 PASSED");
+
+// 6-March Real Scenario Test (Kemal 4x80K + 2x71.8K VIP Setup)
+console.log("Running Kemal Real 6-March Scenario (4x80K + 2x71.8K)...");
+const m6Test = optimizeMarches({
+  infantry: 155000,
+  cavalry: 155000,
+  archers: 155000,
+  customCapacities: [80000, 80000, 80000, 80000, 71800, 71800]
+});
+console.assert(m6Test.totalCapacity === 463600, '6M Total Capacity must be 463,600');
+console.assert(m6Test.totalDeployed === 463600, '6M Total Deployed must be 463,600');
+console.assert(m6Test.reserve.total === 1400, '6M Total Reserve must be 1,400');
+for (let i = 0; i < 4; i++) {
+  console.assert(m6Test.marches[i].total === 80000, `March ${i+1} must be exactly 80,000`);
+}
+console.assert(m6Test.marches[4].total === 71800, 'March 5 must be exactly 71,800 (100% full)');
+console.assert(m6Test.marches[5].total === 71800, 'March 6 must be exactly 71,800 (100% full)');
+console.assert(m6Test.marches.reduce((s, m) => s + m.archers, 0) === 155000, 'All 155k archers must be deployed');
+console.assert(m6Test.validation.valid, '6M Validation failed: ' + m6Test.validation.errors.join(', '));
+console.log("Kemal Real 6-March Scenario PASSED (All 6 marches 100.0% filled with zero deficit!)");
+
+// Kemal Rally Leader Scenario Test (143K Leader march deducted from total pool + 6 Marches)
+console.log("Running Kemal Rally Leader Scenario (143K Leader @ 10/10/80 deducted from 170k/170k/270k)...");
+const leaderInf = 14300;
+const leaderCav = 14300;
+const leaderArc = 114400;
+const remInf = 170000 - leaderInf;
+const remCav = 170000 - leaderCav;
+const remArc = 270000 - leaderArc;
+const leaderTest = optimizeMarches({
+  infantry: remInf,
+  cavalry: remCav,
+  archers: remArc,
+  customCapacities: [80000, 80000, 80000, 80000, 71800, 71800]
+});
+console.assert(leaderTest.totalCapacity === 463600, 'Leader test capacity must be 463,600');
+console.assert(leaderTest.totalDeployed === 463600, 'Leader test deployed must be 463,600');
+console.assert(leaderTest.reserve.total === 3400, 'Leader test reserve must be 3,400');
+for (let i = 0; i < 4; i++) {
+  console.assert(leaderTest.marches[i].total === 80000, `March ${i+1} must be 80,000`);
+}
+console.assert(leaderTest.marches[4].total === 71800, 'March 5 must be 71,800');
+console.assert(leaderTest.marches[5].total === 71800, 'March 6 must be 71,800');
+console.assert(leaderTest.marches.reduce((s, m) => s + m.archers, 0) === 155600, 'All remaining 155.6k archers deployed');
+console.assert(143000 + leaderTest.totalDeployed + leaderTest.reserve.total === 610000, 'Total army invariant preserved');
+console.assert(leaderTest.validation.valid, 'Leader test validation failed: ' + leaderTest.validation.errors.join(', '));
+console.log("Kemal Rally Leader Scenario PASSED (Zero leak: 143K Leader + 463.6K in 6 marches + 3.4K reserve = 610K exact!)");
+
+// Variable Leader Capacity Test (131,520 @ 10/10/80 = 13,152 / 13,152 / 105,216)
+console.log("Running Kemal Variable Rally Leader Scenario (131,520 Leader @ 10/10/80 deducted from 170k/170k/270k)...");
+const vCap = 131520;
+const vInf = Math.round(vCap * 0.10);
+const vCav = Math.round(vCap * 0.10);
+const vArc = vCap - (vInf + vCav);
+console.assert(vInf === 13152 && vCav === 13152 && vArc === 105216, 'Leader 10/10/80 calculation correct');
+const vTest = optimizeMarches({
+  infantry: 170000 - vInf,
+  cavalry: 170000 - vCav,
+  archers: 270000 - vArc,
+  marchCount: 6,
+  customCapacities: [80000, 80000, 80000, 80000, 71800, 71800]
+});
+console.assert(vTest.totalDeployed === 463600, 'All 6 marches deployed to capacity');
+console.assert(vCap + vTest.totalDeployed + vTest.reserve.total === 610000, 'Total army invariant preserved with variable capacity');
+console.assert(vTest.validation.valid, 'Variable leader test validation passed');
+console.log("Kemal Variable Rally Leader Scenario PASSED (Zero leak: 131.52K Leader + 463.6K in 6 marches = exact total army preserved!)");
+
+// S4 Tests: NONE bug fix, TOTAL_PERCENT 2% (all Cavalry used), 2/8/90 & 1/9/90, 90% Archer cap
+const s4BugFix = optimizeMarches({
+  infantry: 200000,
+  cavalry: 200000,
+  archers: 200000,
+  marchCount: 5,
+  maxTroopsPerMarch: 80000,
+  nonArcherStrategy: 'CAVALRY_PRIORITY',
+  minInfantryMode: 'NONE',
+  minInfantryPct: 10
+});
+console.assert(s4BugFix.marches.reduce((s, m) => s + m.infantry, 0) === 0, 'S4 NONE mode must ignore minInfantryPct');
+console.assert(s4BugFix.marches.reduce((s, m) => s + m.cavalry, 0) === 200000, 'S4 NONE mode Cav must be 200k');
+
+const s4AbundantCav = optimizeMarches({
+  infantry: 200000,
+  cavalry: 350000,
+  archers: 200000,
+  customCapacities: [80000, 80000, 80000, 80000, 71800, 71800],
+  nonArcherStrategy: 'CAVALRY_PRIORITY',
+  minInfantryMode: 'TOTAL_PERCENT',
+  minInfantryPct: 2
+});
+console.assert(s4AbundantCav.marches.reduce((s, m) => s + m.infantry, 0) === 9272, 'S4 2% Inf must be 9,272');
+console.assert(s4AbundantCav.marches.reduce((s, m) => s + m.cavalry, 0) === 254328, 'S4 remaining Cav must be 254,328');
+console.assert(s4AbundantCav.marches.reduce((s, m) => s + m.archers, 0) === 200000, 'S4 Arc must be 200,000');
+
+const s4AllCavUsed = optimizeMarches({
+  infantry: 200000,
+  cavalry: 180000,
+  archers: 200000,
+  customCapacities: [80000, 80000, 80000, 80000, 71800, 71800],
+  nonArcherStrategy: 'CAVALRY_PRIORITY',
+  minInfantryMode: 'TOTAL_PERCENT',
+  minInfantryPct: 2
+});
+console.assert(s4AllCavUsed.marches.reduce((s, m) => s + m.cavalry, 0) === 180000, 'S4 must deploy 100% of Cavalry');
+console.assert(s4AllCavUsed.reserve.cavalry === 0, 'S4 Cav reserve must be 0');
+console.assert(s4AllCavUsed.totalDeployed === 463600, 'S4 marches must stay 100% full');
+
+const s4Cap2890 = optimizeMarches({
+  infantry: 200000,
+  cavalry: 200000,
+  archers: 450000,
+  marchCount: 5,
+  maxTroopsPerMarch: 80000,
+  nonArcherStrategy: 'CAVALRY_PRIORITY',
+  minInfantryMode: 'TOTAL_PERCENT',
+  minInfantryPct: 2,
+  maxArcherPct: 90
+});
+console.assert(s4Cap2890.marches.every(m => m.infantry === 1600 && m.cavalry === 6400 && m.archers === 72000), 'S4 2/8/90 exact');
+console.assert(s4Cap2890.reserve.archers === 90000, 'S4 90% cap reserve archers');
+
+const s4Cap1990 = optimizeMarches({
+  infantry: 200000,
+  cavalry: 200000,
+  archers: 360000,
+  marchCount: 5,
+  maxTroopsPerMarch: 80000,
+  nonArcherStrategy: 'CAVALRY_PRIORITY',
+  minInfantryMode: 'TOTAL_PERCENT',
+  minInfantryPct: 1
+});
+console.assert(s4Cap1990.marches.every(m => m.infantry === 800 && m.cavalry === 7200 && m.archers === 72000), 'S4 1/9/90 exact');
+
+const s4NoEmptyGuard = optimizeMarches({
+  infantry: 5000,
+  cavalry: 5000,
+  archers: 400000,
+  marchCount: 5,
+  maxTroopsPerMarch: 80000,
+  nonArcherStrategy: 'CAVALRY_PRIORITY',
+  minInfantryMode: 'TOTAL_PERCENT',
+  minInfantryPct: 2,
+  maxArcherPct: 90
+});
+console.assert(s4NoEmptyGuard.totalDeployed === 400000, 'S4 90% cap must never leave empty march slots');
+
+const s4ClampHighArc = optimizeMarches({
+  infantry: 200000,
+  cavalry: 200000,
+  archers: 396000,
+  marchCount: 5,
+  maxTroopsPerMarch: 80000,
+  nonArcherStrategy: 'CAVALRY_PRIORITY',
+  minInfantryMode: 'TOTAL_PERCENT',
+  minInfantryPct: 2
+});
+console.assert(s4ClampHighArc.marches.reduce((s, m) => s + m.infantry, 0) === 2000, 'S4 high-arc clamp Inf');
+console.assert(s4ClampHighArc.marches.reduce((s, m) => s + m.cavalry, 0) === 2000, 'S4 high-arc clamp Cav');
+
+console.log("S4 Cavalry Priority (2/8/90, 1/9/90, TOTAL_PERCENT, NONE bugfix, 90% Archer Cap) tests PASSED!");
+
+// Alliance Joiner Cap + Tier Assignment tests
+const jCapTest = optimizeMarches({
+  infantry: 200000,
+  cavalry: 300000,
+  archers: 250000,
+  customCapacities: [80000, 80000, 80000, 80000, 71800, 71800],
+  nonArcherStrategy: 'CAVALRY_PRIORITY',
+  minInfantryMode: 'TOTAL_PERCENT',
+  minInfantryPct: 2,
+  allianceJoinerCap: 75000
+});
+console.assert(jCapTest.totalCapacity === 443600, 'Alliance cap 75k total capacity 443,600');
+console.assert(jCapTest.marches.slice(0, 4).every(m => m.total === 75000), 'Marches 1..4 capped at 75,000');
+console.assert(jCapTest.marches[4].total === 71800 && jCapTest.marches[5].total === 71800, 'Marches 5..6 stay at 71,800');
+
+const tierRes = assignTiersToMarches({
+  marches: jCapTest.marches,
+  leaderMarch: { infantry: 2630, cavalry: 10522, archers: 118368 },
+  highTierPool: { infantry: 5000, cavalry: 100000, archers: 150000 }
+});
+console.assert(tierRes.leaderTiers.high.archers === 118368, 'Leader gets high-tier archers first');
+console.assert(
+  tierRes.leaderTiers.high.archers + tierRes.marchTiers.reduce((s, t) => s + t.high.archers, 0) === 150000,
+  'Exact conservation of high-tier archers'
+);
+console.log("Alliance Joiner Cap & High-Tier Assignment tests PASSED!");
+
+// Margot 90K 5th March Scenario (4x80K + 90K + 71.8K = 481,800)
+const margot6mTest = optimizeMarches({
+  infantry: 200000,
+  cavalry: 320000,
+  archers: 280000,
+  customCapacities: [80000, 80000, 80000, 80000, 90000, 71800],
+  nonArcherStrategy: 'CAVALRY_PRIORITY',
+  minInfantryMode: 'TOTAL_PERCENT',
+  minInfantryPct: 2
+});
+console.assert(margot6mTest.totalCapacity === 481800, 'Margot 6m total capacity 481,800');
+console.assert(margot6mTest.totalDeployed === 481800, 'Margot 6m full capacity deployed');
+console.assert(margot6mTest.marches.slice(0, 4).every(m => m.total === 80000), 'Marches 1..4 at 80,000');
+console.assert(margot6mTest.marches[4].total === 90000, 'March 5 (Margot) at 90,000');
+console.assert(margot6mTest.marches[5].total === 71800, 'March 6 (No Hero) at 71,800');
+console.assert(margot6mTest.marches.reduce((s, m) => s + m.archers, 0) === 280000, 'All 280,000 archers deployed');
+console.assert(margot6mTest.validation.valid, 'Margot 6m validation passed');
+console.log("Margot 90K 5th March (4x80K + 90K + 71.8K) test PASSED!");
 
 console.log("\nALL REGRESSION, ADVERSARIAL, CUSTOM CAPACITY & CAVALRY PRIORITY TESTS PASSED SUCCESSFULLY IN NODE.JS!");

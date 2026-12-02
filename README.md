@@ -14,14 +14,15 @@ Kingshot Ayı Avı (Bear Hunt) etkinliği için özel olarak geliştirilmiş, mo
    - Strateji Eşiği: Toplam yürüyüş kapasitesinin **%33.33'ü** (Gelişmiş ayarlardan değiştirilebilir). Bu eşik yapay bir kırılma değil, oyuncunun ordusunun gelişim durumunu gösteren bir **strateji göstergesidir**.
    - Dağıtım formülü eşiğin altında ve üstünde süreklidir: Kullanılabilir tüm okçular önce yürüyüşlere eşit olarak paylaştırılır; kalan kapasite Piyade ve Süvari ile doldurulur.
 
-3. **Gelişmiş Piyade / Süvari (Okçu Dışı) Kuralı**:
-   - Okçular yerleştirildikten sonra kalan kapasite için öncelikli hedef **50/50 Piyade / Süvari** dağılımıdır.
-   - Her iki birlik havuzu da kalan kapasitenin yarısını karşılayabiliyorsa eşit (50/50) bölünür (Örn. 500k P / 250k S / 240k O $\rightarrow$ 80k P + 80k S = temiz 20/20/60 oluşumu).
-   - Birlik türlerinden birinin stoğu %50 hedefinin altındaysa, o **kıt birlik türünün TAMAMI konuşlandırılır** (0 yedek kalır); kalan tüm açık diğer tür ile tamamlanır (Örn. 1M P / 1K S / 150K O $\rightarrow$ 1.000 Süvarinin tamamı savaşa dahil edilir, 0 Süvari yedeği kalır).
+3. **Gelişmiş Piyade / Süvari (Okçu Dışı) Kuralı & S4 Süvari Önceliği**:
+   - Okçular yerleştirildikten sonra kalan kapasite için iki mod bulunur:
+     - **S4 Süvari Öncelikli (Varsayılan Arayüz Modu)**: Piyadeyi toplam yürüyüşün minimum **%2** (2/8/90 hedefi) veya **%1** (1/9/90 hedefi) seviyesinde tutar (veya yürüyüş başı 1 piyade / %0 piyade); kalan TÜM kontenjanı öncelikle **Süvari** ile doldurarak mümkün olan tüm süvarileri savaşa sokar. Süvari stoğu biterse kalan açık Piyade ile tamamlanır. İsteğe bağlı *%90 Okçu Tavanı* ile Okçu > %90 durumunda da tam 2/8/90 veya 1/9/90 korunabilir.
+     - **50/50 Dengeli (Klasik)**: Her iki birlik havuzu da kalan kapasitenin yarısını karşılayabiliyorsa eşit (50/50) bölünür (Örn. 500k P / 250k S / 240k O $\rightarrow$ 80k P + 80k S = temiz 20/20/60 oluşumu).
+   - Birlik türlerinden birinin stoğu hedefin altındaysa, o **kıt birlik türünün TAMAMI konuşlandırılır** (0 yedek kalır); kalan tüm açık diğer tür ile tamamlanır.
 
-4. **10/10/80 Doğal Bir Referanstır, Zorunlu Kural Değildir**:
-   - 10/10/80 oranı okçuların toplam yürüyüş kapasitesinin %80'ine ulaştığı ve yeterli piyade/süvari bulunduğu durumda kendiliğinden oluşan doğal bir sonuçtur.
-   - Uygulama okçu sayınız arttıkça (örn. 50% -> 60% -> 70% -> 80%) kademeli olarak yürüyüşlerdeki okçu yoğunluğunu artırır.
+4. **10/10/80 ve 2/8/90 (1/9/90) Doğal Referanslardır**:
+   - **10/10/80**, Dengeli modda okçular kapasitenin %80'ine ulaştığında kendiliğinden oluşur; **2/8/90** (veya **1/9/90**) ise S4 Süvari Öncelikli modda okçular kapasitenin %90'ına ulaştığında kendiliğinden oluşan doğal bir sonuçtur.
+   - Uygulama okçu sayınız arttıkça kademeli olarak yürüyüşlerdeki okçu yoğunluğunu artırır.
 
 5. **Kusursuz Tamsayı Tahsisi (Integer Apportionment)**:
    - Kesirli birlik veya yuvarlama hatası yüzünden dışarıda kalan okçu olmaz.
